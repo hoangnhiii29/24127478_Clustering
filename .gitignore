@@ -4,4 +4,4 @@ __pycache__/
 .env
 wandb/
 *.pyc
-/paper.pdf
+/clustering-paper.md
