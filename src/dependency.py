@@ -95,7 +95,56 @@ def build_dependency(A, rho):
     return leaders, ranks, weights
 
 
-def build_dependency_matrix(leaders, weights):
+def dependency_weights(A, leaders, ranks, strategy="rank"):
+    """Weight a fixed initial forest without changing leaders or density.
+
+    ``rank`` is Equation (6). The remaining strategies are EXP05 controls:
+    ``similarity`` divides edge similarities by the global off-diagonal maximum
+    of A; ``uniform_matched`` uses the mean rank weight on this forest;
+    ``uniform`` removes attenuation; ``similarity_scale_matched`` maps edge
+    similarity monotonically to the observed rank-weight range. If every edge
+    similarity is tied, the latter uses the mean rank weight. No labels enter
+    any transformation. Roots retain zero weights, including an empty forest.
+    """
+    strategies = {"rank", "similarity", "uniform_matched", "uniform",
+                  "similarity_scale_matched"}
+    if strategy not in strategies:
+        raise ValueError(f"Unknown dependency weighting: {strategy}")
+    A = validate_similarity(A)
+    n = A.shape[0]
+    leaders = validate_leaders(leaders, n)
+    ranks = np.asarray(ranks)
+    if ranks.shape != (n,) or ranks.dtype.kind not in "iu":
+        raise ValueError("ranks must be an integer vector of length n")
+    children = np.flatnonzero(leaders >= 0)
+    if (np.any(ranks[leaders < 0] != 0)
+            or np.any(ranks[children] <= 0)):
+        raise ValueError("ranks must be positive for children and zero at roots")
+    weights = np.zeros(n)
+    if not children.size:
+        return weights
+    values = np.asarray(A[children, leaders[children]]).ravel()
+    if np.any(values <= 0):
+        raise ValueError("Dependency edges must have positive SNN similarity")
+    rank_weights = np.exp(-(ranks[children] / ranks[children].max()) ** 2)
+    if strategy == "rank":
+        weights[children] = rank_weights
+    elif strategy == "similarity":
+        weights[children] = values / A.data.max()
+    elif strategy == "uniform_matched":
+        weights[children] = rank_weights.mean()
+    elif strategy == "uniform":
+        weights[children] = 1.
+    elif values.max() == values.min():
+        weights[children] = rank_weights.mean()
+    else:
+        fraction = (values - values.min()) / (values.max() - values.min())
+        weights[children] = (rank_weights.min()
+                             + (rank_weights.max() - rank_weights.min()) * fraction)
+    return weights
+
+
+def build_dependency_matrix(leaders, weights, *, allow_unit=False):
     """Convert compact dependency vectors to sparse B for inspection.
 
     Parameters
@@ -104,6 +153,9 @@ def build_dependency_matrix(leaders, weights):
         Parent indices (-1 for roots).
     weights : array-like of shape (n_samples,)
         Zero at roots and strictly between zero and one elsewhere.
+    allow_unit : bool, default=False
+        Accept weights equal to one for the explicit EXP05 controls. The
+        original rank-based API retains its strict default validation.
 
     Returns
     -------
@@ -121,7 +173,9 @@ def build_dependency_matrix(leaders, weights):
     has_leader = leaders >= 0
     if (np.any(weights[~has_leader] != 0)
             or np.any(weights[has_leader] <= 0)
-            or np.any(weights[has_leader] >= 1)):
-        raise ValueError("Dependency weights must be in (0, 1), and zero at roots")
+            or np.any(weights[has_leader] > 1 if allow_unit
+                      else weights[has_leader] >= 1)):
+        interval = "(0, 1]" if allow_unit else "(0, 1)"
+        raise ValueError(f"Dependency weights must be in {interval}, and zero at roots")
     rows = np.flatnonzero(has_leader)
     return csr_matrix((weights[rows], (rows, leaders[rows])), shape=(n, n))

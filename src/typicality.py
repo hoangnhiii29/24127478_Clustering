@@ -17,7 +17,7 @@ def _validate_hierarchy(rho, leaders):
     return rho, leaders
 
 
-def compute_typicality(rho, leaders, weights):
+def compute_typicality(rho, leaders, weights, *, allow_unit=False):
     """Solve T = B.T @ T + rho by density-ascending propagation.
 
     Parameters
@@ -28,6 +28,10 @@ def compute_typicality(rho, leaders, weights):
         Strictly higher-density parent index, or -1 for roots.
     weights : array-like of shape (n_samples,)
         Dependency weights in (0, 1), with zero at roots.
+    allow_unit : bool, default=False
+        Explicitly admit unit weights for EXP05 similarity/uniform controls.
+        A finite strict-density forest remains acyclic and has a unique
+        solution even with unit weights; Appendix B's tail claim is not assumed.
 
     Returns
     -------
@@ -47,7 +51,7 @@ def compute_typicality(rho, leaders, weights):
     """
     rho, leaders = _validate_hierarchy(rho, leaders)
     # This sparse validation checks weight/root conventions without inversion.
-    build_dependency_matrix(leaders, weights)
+    build_dependency_matrix(leaders, weights, allow_unit=allow_unit)
     weights = np.asarray(weights, dtype=float)
     typicality = rho.copy()
     for i in np.argsort(rho, kind="stable"):

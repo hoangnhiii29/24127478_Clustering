@@ -9,8 +9,8 @@ from scipy.sparse.csgraph import connected_components
 from sklearn.base import BaseEstimator, ClusterMixin
 from sklearn.cluster import SpectralClustering
 
-from .dependency import build_dependency, compute_density
-from .path_similarity import build_intercluster_edges, kruskal_path_similarity
+from .dependency import build_dependency, compute_density, dependency_weights
+from .path_similarity import aggregation_scale, build_intercluster_edges, kruskal_path_similarity
 from .resources import check_affinity_memory
 from .similarity import build_similarity
 from .typicality import compute_typicality, find_modes
@@ -114,6 +114,14 @@ class TANGO(ClusterMixin, BaseEstimator):
         Positive dense affinity and spectral workspace budget in GiB, also
         limited to 60 percent of currently available physical memory. Memory
         preflight raises before allocating PBSim; no approximation is used.
+    dependency_weighting : str, default="rank"
+        Equation (6), or EXP05 controls: similarity, uniform_matched, uniform,
+        similarity_scale_matched. Only dependency edge weights change.
+    density_weighted_path_similarity : bool, default=True
+        Weight inter-sub-cluster similarities by endpoint density products.
+    aggregation_normalization : {"none", "global_max"}, default="none"
+        Preserve raw contracted baseline, or divide inter similarities by
+        max(1,max(A)) for the explicitly normalized EXP05 formulation.
 
     Attributes
     ----------
@@ -146,11 +154,16 @@ class TANGO(ClusterMixin, BaseEstimator):
     ground truth, evaluation and visualization remain outside the core model.
     """
 
-    def __init__(self, k=20, n_clusters=2, random_state=42, max_memory_gb=2.0):
+    def __init__(self, k=20, n_clusters=2, random_state=42, max_memory_gb=2.0,
+                 *, dependency_weighting="rank", density_weighted_path_similarity=True,
+                 aggregation_normalization="none"):
         self.k = k
         self.n_clusters = n_clusters
         self.random_state = random_state
         self.max_memory_gb = max_memory_gb
+        self.dependency_weighting = dependency_weighting
+        self.density_weighted_path_similarity = density_weighted_path_similarity
+        self.aggregation_normalization = aggregation_normalization
 
     def fit(self, X):
         """Fit Algorithm 3 using only feature observations.
@@ -183,14 +196,21 @@ class TANGO(ClusterMixin, BaseEstimator):
         stage_start = perf_counter()
         rho = compute_density(similarity.A, k)
         leaders, ranks, weights = build_dependency(similarity.A, rho)
+        if self.dependency_weighting != "rank":
+            weights = dependency_weights(similarity.A, leaders, ranks,
+                                         self.dependency_weighting)
         timings["dependency"] = perf_counter() - stage_start
         stage_start = perf_counter()
-        typicality = compute_typicality(rho, leaders, weights)
+        typicality = compute_typicality(rho, leaders, weights,
+            allow_unit=self.dependency_weighting in ("similarity", "uniform"))
         parents, roots, modes, sub_labels = find_modes(rho, leaders, typicality)
         timings["typicality_modes"] = perf_counter() - stage_start
         stage_start = perf_counter()
         check_affinity_memory(len(modes), self.max_memory_gb)
-        edges = build_intercluster_edges(similarity.A, rho, sub_labels)
+        scale = aggregation_scale(similarity.A, self.aggregation_normalization)
+        edges = build_intercluster_edges(similarity.A, rho, sub_labels,
+            density_weighted=self.density_weighted_path_similarity,
+            normalization=self.aggregation_normalization)
         pbsim = kruskal_path_similarity(edges, len(modes))
         timings["path_similarity"] = perf_counter() - stage_start
         stage_start = perf_counter()
@@ -208,6 +228,7 @@ class TANGO(ClusterMixin, BaseEstimator):
         self.modes_, self.sub_labels_ = modes, sub_labels
         self.n_modes_, self.n_samples_, self.n_features_in_ = len(modes), n, X.shape[1]
         self.intercluster_edges_, self.pbsim_ = edges, pbsim
+        self.aggregation_scale_ = scale
         self.mode_labels_, self.labels_ = mode_labels, labels
         self.stage_timings_ = timings
         return self

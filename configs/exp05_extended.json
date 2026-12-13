@@ -1,0 +1,12 @@
+{
+  "schema_version":1,"scope":"extended","protocol_version":"EXP05-extended-v1",
+  "dataset_seeds":[110,111,112,113,114,115,116,117,118,119],
+  "algorithm_seeds":[42],"bootstrap_seed":90210,
+  "k_values":[10,20,30,50],"n_per_cluster":200,"n_clusters":2,
+  "aggregation_normalization":"global_max","preprocessing":"none",
+  "primary_metric":"ARI","max_memory_gb":1.0,
+  "A":{"variants":["rank","similarity","uniform_matched","uniform","similarity_scale_matched"],
+    "datasets":[{"family":"gaussian","density_ratio":16},{"family":"surrounding","density_ratio":64},{"family":"moons","density_ratio":4}]},
+  "B":{"variants":["density","no_density"],
+    "datasets":[{"family":"bridge","bridge_ratio":0.1,"noise_ratio":0.05},{"family":"bridge","bridge_ratio":0.1,"noise_ratio":0.1},{"family":"bridge","bridge_ratio":0.1,"noise_ratio":0.2},{"family":"bridge","bridge_ratio":0.1,"noise_ratio":0.3},{"family":"legitimate","bridge_ratio":0.1}]}
+}

@@ -118,7 +118,45 @@ def _validate_sub_labels(sub_labels, n):
     return labels, len(counts)
 
 
-def build_intercluster_edges(A, rho, sub_labels):
+def aggregation_scale(A, normalization="none"):
+    """Return a common label-free aggregation scale without modifying raw A.
+
+    ``none`` preserves the verified original contracted interpretation.
+    ``global_max`` uses max(1, max(A)), so inter-sub-cluster edges cannot exceed
+    unit intra-sub-cluster connectivity when normalized densities are used.
+    """
+    if normalization not in ("none", "global_max"):
+        raise ValueError("aggregation_normalization must be 'none' or 'global_max'")
+    A = validate_similarity(A)
+    return max(1., float(A.data.max())) if normalization == "global_max" and A.nnz else 1.
+
+
+def build_adjusted_similarity(A, rho, sub_labels, *, density_weighted=True,
+                              normalization="none"):
+    """Expose sparse point-edge C, preserving original graph edge support.
+
+    Existing intra-sub-cluster edges are assigned one. Inter edges receive
+    A/s times endpoint densities, or A/s for NoDensity. Nonedges stay absent;
+    connected dependency trees supply all required internal unit paths.
+    This utility is intended for diagnostics and tiny reference validations.
+    """
+    A = validate_similarity(A)
+    rho = validate_vector(rho, "rho", A.shape[0])
+    labels, _ = _validate_sub_labels(sub_labels, A.shape[0])
+    scale = aggregation_scale(A, normalization)
+    C = A.tocoo(copy=True)
+    within = labels[C.row] == labels[C.col]
+    C.data /= scale
+    if density_weighted:
+        C.data *= rho[C.row] * rho[C.col]
+    C.data[within] = 1.
+    C = C.tocsr()
+    C.eliminate_zeros()
+    return C
+
+
+def build_intercluster_edges(A, rho, sub_labels, *, density_weighted=True,
+                             normalization="none"):
     """Contract weighted similarity edges between mode-centered sub-clusters.
 
     Parameters
@@ -147,11 +185,16 @@ def build_intercluster_edges(A, rho, sub_labels):
     Definition 5 and Appendix A.2. Keeping only the strongest parallel edge
     preserves every maximum path bottleneck: a weaker parallel edge can always
     be replaced by the stronger one. Inter-cluster weights equal to one or
-    above one are retained, without clipping or normalization.
+    above one are retained. Defaults use raw similarities. EXP05 explicitly
+    sets normalization to ``global_max`` in both variants, toggling only
+    ``density_weighted``.
     """
     A = validate_similarity(A)
     rho = validate_vector(rho, "rho", A.shape[0])
     labels, _ = _validate_sub_labels(sub_labels, A.shape[0])
+    if not isinstance(density_weighted, (bool, np.bool_)):
+        raise ValueError("density_weighted must be boolean")
+    scale = aggregation_scale(A, normalization)
     upper = sparse.triu(A, k=1, format="coo")
     maxima = {}
     for i, j, similarity in zip(upper.row, upper.col, upper.data):
@@ -160,7 +203,11 @@ def build_intercluster_edges(A, rho, sub_labels):
             continue
         if u > v:
             u, v = v, u
-        weight = float(similarity) * float(rho[i]) * float(rho[j])
+        # Preserve the original multiplication order in the default baseline.
+        weight = float(similarity)
+        if density_weighted:
+            weight = weight * float(rho[i]) * float(rho[j])
+        weight /= scale
         if not np.isfinite(weight):
             raise ValueError("density-weighted similarities must be finite")
         if weight > maxima.get((u, v), 0.0):
@@ -226,7 +273,8 @@ def kruskal_path_similarity(edges, q):
     return pbsim
 
 
-def compute_path_similarity(A, rho, sub_labels, q):
+def compute_path_similarity(A, rho, sub_labels, q, *, density_weighted=True,
+                            normalization="none"):
     """Build contracted graph and compute its path-based similarity matrix.
 
     Parameters
@@ -251,7 +299,8 @@ def compute_path_similarity(A, rho, sub_labels, q):
         If inputs are invalid or ``q`` disagrees with the sub-cluster labels.
     """
     q = validate_integer(q, "q")
-    edges = build_intercluster_edges(A, rho, sub_labels)
+    edges = build_intercluster_edges(A, rho, sub_labels,
+        density_weighted=density_weighted, normalization=normalization)
     if int(np.max(sub_labels)) + 1 != q:
         raise ValueError("q must match the number of sub-clusters in sub_labels")
     return kruskal_path_similarity(edges, q)
