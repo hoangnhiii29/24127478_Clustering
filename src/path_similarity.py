@@ -1,0 +1,257 @@
+"""Contracted maximum-bottleneck similarity (Algorithm 3, Appendix A.2).
+
+The contracted graph interpretation is intentional. Since Definition 1 permits
+similarities above one, it is not always equivalent to literal point-level paths
+with intra-sub-cluster edges fixed at one; see the implementation notes.
+"""
+
+from numbers import Real
+
+import numpy as np
+from scipy import sparse
+
+from .utils import validate_integer, validate_similarity, validate_vector
+
+
+class DisjointSetUnion:
+    """Maintain graph components with compression and union by size.
+
+    Parameters
+    ----------
+    n : int
+        Number of vertices, indexed from zero.
+
+    Attributes
+    ----------
+    parent : ndarray of shape (n,)
+        Parent links in the disjoint-set forest.
+    size : ndarray of shape (n,)
+        Component sizes, meaningful at component roots.
+    members : list of list of int
+        Members indexed by component root; nonroot entries are empty.
+
+    Raises
+    ------
+    ValueError
+        If ``n`` is not a positive integer.
+    """
+
+    def __init__(self, n):
+        n = validate_integer(n, "n")
+        self.parent = np.arange(n, dtype=np.intp)
+        self.size = np.ones(n, dtype=np.intp)
+        self.members = [[vertex] for vertex in range(n)]
+
+    def find(self, vertex):
+        """Find a component root, compressing the traversed parent links.
+
+        Parameters
+        ----------
+        vertex : int
+            Vertex index in ``[0, n)``.
+
+        Returns
+        -------
+        int
+            Representative of the vertex's component.
+
+        Raises
+        ------
+        ValueError
+            If the index is invalid.
+        """
+        vertex = validate_integer(
+            vertex, "vertex", minimum=0, maximum=len(self.parent) - 1
+        )
+        root = vertex
+        while self.parent[root] != root:
+            root = int(self.parent[root])
+        while self.parent[vertex] != vertex:
+            following = int(self.parent[vertex])
+            self.parent[vertex] = root
+            vertex = following
+        return root
+
+    def union(self, u, v):
+        """Merge two components and return their representative.
+
+        Parameters
+        ----------
+        u, v : int
+            Valid vertex indices. They may already share a component.
+
+        Returns
+        -------
+        int
+            Root of the merged component. The smaller component is attached to
+            the larger one; equal sizes choose the smaller root index.
+
+        Raises
+        ------
+        ValueError
+            If either vertex index is invalid.
+        """
+        root_u, root_v = self.find(u), self.find(v)
+        if root_u == root_v:
+            return root_u
+        if (self.size[root_u] < self.size[root_v]
+                or (self.size[root_u] == self.size[root_v] and root_u > root_v)):
+            root_u, root_v = root_v, root_u
+        self.parent[root_v] = root_u
+        self.size[root_u] += self.size[root_v]
+        self.members[root_u].extend(self.members[root_v])
+        self.members[root_v] = []
+        return root_u
+
+
+def _validate_sub_labels(sub_labels, n):
+    """Return contiguous sub-cluster indices and their count in linear time."""
+    labels = np.asarray(sub_labels)
+    if labels.shape != (n,) or labels.dtype.kind not in "iu":
+        raise ValueError("sub_labels must be an integer vector of length n")
+    if np.any(labels < 0) or np.any(labels >= n):
+        raise ValueError("sub_labels must be in [0, n_samples)")
+    labels = labels.astype(np.intp, copy=False)
+    counts = np.bincount(labels)
+    if np.any(counts == 0):
+        raise ValueError("sub_labels must be contiguous starting at zero")
+    return labels, len(counts)
+
+
+def build_intercluster_edges(A, rho, sub_labels):
+    """Contract weighted similarity edges between mode-centered sub-clusters.
+
+    Parameters
+    ----------
+    A : scipy sparse matrix of shape (n_samples, n_samples)
+        Finite, symmetric, nonnegative similarity graph with zero diagonal.
+    rho : array-like of shape (n_samples,)
+        Normalized densities from Equation (3), finite and nonnegative.
+    sub_labels : integer array-like of shape (n_samples,)
+        Contiguous sub-cluster indices in ``[0, q)``.
+
+    Returns
+    -------
+    list of tuple of (float, int, int)
+        Edges ``(weight, u, v)`` with ``u < v``, ordered by endpoints. Each
+        weight is the largest ``A[i, j] * rho[i] * rho[j]`` connecting this
+        pair of sub-clusters. Zero weights and intra-sub-cluster edges vanish.
+
+    Raises
+    ------
+    ValueError
+        If graph, density, labels or resulting weights are invalid.
+
+    Notes
+    -----
+    Definition 5 and Appendix A.2. Keeping only the strongest parallel edge
+    preserves every maximum path bottleneck: a weaker parallel edge can always
+    be replaced by the stronger one. Inter-cluster weights equal to one or
+    above one are retained, without clipping or normalization.
+    """
+    A = validate_similarity(A)
+    rho = validate_vector(rho, "rho", A.shape[0])
+    labels, _ = _validate_sub_labels(sub_labels, A.shape[0])
+    upper = sparse.triu(A, k=1, format="coo")
+    maxima = {}
+    for i, j, similarity in zip(upper.row, upper.col, upper.data):
+        u, v = int(labels[i]), int(labels[j])
+        if u == v:
+            continue
+        if u > v:
+            u, v = v, u
+        weight = float(similarity) * float(rho[i]) * float(rho[j])
+        if not np.isfinite(weight):
+            raise ValueError("density-weighted similarities must be finite")
+        if weight > maxima.get((u, v), 0.0):
+            maxima[u, v] = weight
+    return [(weight, u, v) for (u, v), weight in sorted(maxima.items())]
+
+
+def kruskal_path_similarity(edges, q):
+    """Compute maximum-bottleneck connectivity with descending Kruskal.
+
+    Parameters
+    ----------
+    edges : iterable of tuple of (float, int, int)
+        Nonnegative finite weighted edges ``(weight, u, v)``. Duplicate edges
+        and either endpoint orientation are accepted; self-loops have no effect.
+    q : int
+        Positive number of sub-cluster vertices, including isolated vertices.
+
+    Returns
+    -------
+    ndarray of shape (q, q)
+        Symmetric path-based affinities. The diagonal and disconnected pairs
+        are zero, following Algorithm 3's initialization.
+
+    Raises
+    ------
+    ValueError
+        If the vertex count, an edge, a weight or an endpoint is invalid.
+
+    Notes
+    -----
+    When an edge first joins two components, its weight is the maximum possible
+    minimum edge weight for every cross-component pair. Each matrix entry is
+    filled once. Time is ``O(e log e + q**2)`` and space ``O(e + q**2)`` for
+    ``e`` input edges, retaining the quadratic output cost from Appendix A.2.
+    """
+    q = validate_integer(q, "q")
+    ordered = []
+    for edge in edges:
+        try:
+            weight, u, v = edge
+        except (TypeError, ValueError) as error:
+            raise ValueError("each edge must contain (weight, u, v)") from error
+        if (isinstance(weight, (bool, np.bool_)) or not isinstance(weight, Real)
+                or not np.isfinite(weight) or weight < 0):
+            raise ValueError("edge weights must be finite nonnegative real numbers")
+        u = validate_integer(u, "edge endpoint", minimum=0, maximum=q - 1)
+        v = validate_integer(v, "edge endpoint", minimum=0, maximum=q - 1)
+        ordered.append((float(weight), min(u, v), max(u, v)))
+    ordered.sort(key=lambda edge: (-edge[0], edge[1], edge[2]))
+    components = DisjointSetUnion(q)
+    pbsim = np.zeros((q, q), dtype=float)
+    for weight, u, v in ordered:
+        if weight == 0:
+            continue
+        root_u, root_v = components.find(u), components.find(v)
+        if root_u == root_v:
+            continue
+        members_u, members_v = components.members[root_u], components.members[root_v]
+        pbsim[np.ix_(members_u, members_v)] = weight
+        pbsim[np.ix_(members_v, members_u)] = weight
+        components.union(root_u, root_v)
+    return pbsim
+
+
+def compute_path_similarity(A, rho, sub_labels, q):
+    """Build contracted graph and compute its path-based similarity matrix.
+
+    Parameters
+    ----------
+    A : scipy sparse matrix of shape (n_samples, n_samples)
+        Point-level similarity graph from Definition 1.
+    rho : array-like of shape (n_samples,)
+        Normalized density vector from Equation (3).
+    sub_labels : integer array-like of shape (n_samples,)
+        Contiguous mode-centered sub-cluster labels.
+    q : int
+        Number of modes; must match the observed number of sub-clusters.
+
+    Returns
+    -------
+    ndarray of shape (q, q)
+        Contracted max-min affinities from Algorithm 3 and Appendix A.2.
+
+    Raises
+    ------
+    ValueError
+        If inputs are invalid or ``q`` disagrees with the sub-cluster labels.
+    """
+    q = validate_integer(q, "q")
+    edges = build_intercluster_edges(A, rho, sub_labels)
+    if int(np.max(sub_labels)) + 1 != q:
+        raise ValueError("q must match the number of sub-clusters in sub_labels")
+    return kruskal_path_similarity(edges, q)

@@ -1,7 +1,13 @@
 .venv/
 __pycache__/
 .pytest_cache/
+.ipynb_checkpoints/
 .env
 wandb/
 *.pyc
 /clustering-paper.md
+/data/official/Synthetic/*.txt
+/data/official/Real-world/*.txt
+/results/
+/notebooks/__marimo__/
+/data/paper_extracted.txt
