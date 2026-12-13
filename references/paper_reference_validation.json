@@ -1,0 +1,38 @@
+{
+  "table2_rows": 176,
+  "figure5_metric_cells_independently_checked": 528,
+  "different_cells": [
+    {
+      "dataset": "banknote",
+      "algorithm": "TANGO",
+      "metric": "ARI",
+      "table2_percent": 96.53,
+      "figure5_percent": 96.24
+    },
+    {
+      "dataset": "banknote",
+      "algorithm": "TANGO",
+      "metric": "NMI",
+      "table2_percent": 93.59,
+      "figure5_percent": 93.17
+    },
+    {
+      "dataset": "banknote",
+      "algorithm": "TANGO",
+      "metric": "ACC",
+      "table2_percent": 99.13,
+      "figure5_percent": 99.05
+    }
+  ],
+  "paper_na_dataset_algorithm_pairs": [
+    [
+      "isolet1234",
+      "LDP-MST"
+    ],
+    [
+      "ionosphereEW",
+      "NDP-Kmeans"
+    ]
+  ],
+  "extraction_tool": "pdftotext -layout -enc UTF-8; numeric/NA cells compared in original dataset/algorithm/metric order"
+}

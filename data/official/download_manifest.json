@@ -1,0 +1,182 @@
+[
+  {
+    "path": "Real-world/CongressEW.txt",
+    "url": "https://raw.githubusercontent.com/SWJTU-ML/TANGO_code/8ce4d380293b29853f4e4cbb13679e8e1f6722aa/Datasets/Real-world/CongressEW.txt",
+    "revision": "8ce4d380293b29853f4e4cbb13679e8e1f6722aa",
+    "git_blob_sha1": "514b6fa1d5983c4501462177fa8733171d94a581",
+    "sha256": "6f4459e94a440cbb86ec12d969d4d04e717c90b8459c58eff8848e07fbc95347",
+    "bytes": 185310,
+    "verified_at_utc": "2026-12-12T20:50:12.028798+00:00"
+  },
+  {
+    "path": "Real-world/Leukemia.txt",
+    "url": "https://raw.githubusercontent.com/SWJTU-ML/TANGO_code/8ce4d380293b29853f4e4cbb13679e8e1f6722aa/Datasets/Real-world/Leukemia.txt",
+    "revision": "8ce4d380293b29853f4e4cbb13679e8e1f6722aa",
+    "git_blob_sha1": "9110292944f239919cf52a6bc83c4a3924fcff76",
+    "sha256": "220c9c8ea9123dff1711ef6bffecbe1434de6e1e9f31a447c2d8768fad68a77d",
+    "bytes": 6429672,
+    "verified_at_utc": "2026-12-12T20:50:13.050302+00:00"
+  },
+  {
+    "path": "Real-world/MNIST(AE).txt",
+    "url": "https://raw.githubusercontent.com/SWJTU-ML/TANGO_code/8ce4d380293b29853f4e4cbb13679e8e1f6722aa/Datasets/Real-world/MNIST%28AE%29.txt",
+    "revision": "8ce4d380293b29853f4e4cbb13679e8e1f6722aa",
+    "git_blob_sha1": "0c88507e96a87beec6f1c8b4d0c1c66da0bdde33",
+    "sha256": "9335d9dab267ad03b9b513f5b1429f7981b800e717460428d92d2a915807f8a9",
+    "bytes": 6158066,
+    "verified_at_utc": "2026-12-12T20:50:12.495646+00:00"
+  },
+  {
+    "path": "Real-world/Umist(AE).txt",
+    "url": "https://raw.githubusercontent.com/SWJTU-ML/TANGO_code/8ce4d380293b29853f4e4cbb13679e8e1f6722aa/Datasets/Real-world/Umist%28AE%29.txt",
+    "revision": "8ce4d380293b29853f4e4cbb13679e8e1f6722aa",
+    "git_blob_sha1": "3d851d6d3664c5ea670449d555121ee2183ffe86",
+    "sha256": "df561b92d1c5b9b0c8d9af9b6bf7163e244522169e13adbccb978767d95efe1f",
+    "bytes": 358232,
+    "verified_at_utc": "2026-12-12T20:50:12.928590+00:00"
+  },
+  {
+    "path": "Real-world/banknote.txt",
+    "url": "https://raw.githubusercontent.com/SWJTU-ML/TANGO_code/8ce4d380293b29853f4e4cbb13679e8e1f6722aa/Datasets/Real-world/banknote.txt",
+    "revision": "8ce4d380293b29853f4e4cbb13679e8e1f6722aa",
+    "git_blob_sha1": "7cab132166d513fccc21885dcb0ecd23b56bfbb5",
+    "sha256": "33a88605beae562411d2601e0504af2f3bbeb8a376d8293be2199a3a57ef1c92",
+    "bytes": 172872,
+    "verified_at_utc": "2026-12-12T20:50:12.465676+00:00"
+  },
+  {
+    "path": "Real-world/heartEW.txt",
+    "url": "https://raw.githubusercontent.com/SWJTU-ML/TANGO_code/8ce4d380293b29853f4e4cbb13679e8e1f6722aa/Datasets/Real-world/heartEW.txt",
+    "revision": "8ce4d380293b29853f4e4cbb13679e8e1f6722aa",
+    "git_blob_sha1": "78326b54a6c19aff3f2208098426541266ebffa5",
+    "sha256": "1c1afa8ad33db6ede15eeb2354b8ea10d950ac1fe5e9810a598c078cab52cebb",
+    "bytes": 94770,
+    "verified_at_utc": "2026-12-12T20:50:12.897582+00:00"
+  },
+  {
+    "path": "Real-world/ionosphereEW.txt",
+    "url": "https://raw.githubusercontent.com/SWJTU-ML/TANGO_code/8ce4d380293b29853f4e4cbb13679e8e1f6722aa/Datasets/Real-world/ionosphereEW.txt",
+    "revision": "8ce4d380293b29853f4e4cbb13679e8e1f6722aa",
+    "git_blob_sha1": "608b2cce9f4a6ca97a3665c92596fae4ac4aaf6b",
+    "sha256": "3c57b4106b29e028e7473e3a59bd85a69ef6f0d77c08440ea25c252641c5c402",
+    "bytes": 307476,
+    "verified_at_utc": "2026-12-12T20:50:12.982055+00:00"
+  },
+  {
+    "path": "Real-world/isolet1234.txt",
+    "url": "https://raw.githubusercontent.com/SWJTU-ML/TANGO_code/8ce4d380293b29853f4e4cbb13679e8e1f6722aa/Datasets/Real-world/isolet1234.txt",
+    "revision": "8ce4d380293b29853f4e4cbb13679e8e1f6722aa",
+    "git_blob_sha1": "de5a832b2c48e1c5f0b4ddc5e94af3cfc6a1e5c3",
+    "sha256": "ede8bd357b8cc4ab7da009e5ce04444167625b8eb33afa3eacb3a5a0ceca1d88",
+    "bytes": 96383338,
+    "verified_at_utc": "2026-12-12T20:50:23.808978+00:00"
+  },
+  {
+    "path": "Real-world/mfeat-zer.txt",
+    "url": "https://raw.githubusercontent.com/SWJTU-ML/TANGO_code/8ce4d380293b29853f4e4cbb13679e8e1f6722aa/Datasets/Real-world/mfeat-zer.txt",
+    "revision": "8ce4d380293b29853f4e4cbb13679e8e1f6722aa",
+    "git_blob_sha1": "b19f0a006c29ce8f811f178c7dc161dd75823f4d",
+    "sha256": "d5921dd75a7a10ceeb027cd175c86882be6178ce1200616792ed3ceed20fc086",
+    "bytes": 2402000,
+    "verified_at_utc": "2026-12-12T20:50:14.852598+00:00"
+  },
+  {
+    "path": "Real-world/segmentation.txt",
+    "url": "https://raw.githubusercontent.com/SWJTU-ML/TANGO_code/8ce4d380293b29853f4e4cbb13679e8e1f6722aa/Datasets/Real-world/segmentation.txt",
+    "revision": "8ce4d380293b29853f4e4cbb13679e8e1f6722aa",
+    "git_blob_sha1": "e9b82e54da00275bfb9358e5d6150428041eacb4",
+    "sha256": "73f097127799af8486262d50842514b5b69c83c7cca6bd727a7eefe5ec3ae81a",
+    "bytes": 1052100,
+    "verified_at_utc": "2026-12-12T20:50:13.565565+00:00"
+  },
+  {
+    "path": "Real-world/semeion.txt",
+    "url": "https://raw.githubusercontent.com/SWJTU-ML/TANGO_code/8ce4d380293b29853f4e4cbb13679e8e1f6722aa/Datasets/Real-world/semeion.txt",
+    "revision": "8ce4d380293b29853f4e4cbb13679e8e1f6722aa",
+    "git_blob_sha1": "c3f93aca469eb6d6680373354dc339e745abd1bf",
+    "sha256": "0e76baa2e5f7dd1dcfa6e425e1e4ee92e105876f4fc900116de13ac641e400f7",
+    "bytes": 10236618,
+    "verified_at_utc": "2026-12-12T20:50:15.282566+00:00"
+  },
+  {
+    "path": "Real-world/semeionEW.txt",
+    "url": "https://raw.githubusercontent.com/SWJTU-ML/TANGO_code/8ce4d380293b29853f4e4cbb13679e8e1f6722aa/Datasets/Real-world/semeionEW.txt",
+    "revision": "8ce4d380293b29853f4e4cbb13679e8e1f6722aa",
+    "git_blob_sha1": "be77209ebdac77a469a07e4a2263b89d0487f5e5",
+    "sha256": "8e371a56bccf2b40c6d647b4e481e5ac62d49beece0bdbd341d459b4359f1cf8",
+    "bytes": 10236618,
+    "verified_at_utc": "2026-12-12T20:50:14.689637+00:00"
+  },
+  {
+    "path": "Real-world/synthetic-control.txt",
+    "url": "https://raw.githubusercontent.com/SWJTU-ML/TANGO_code/8ce4d380293b29853f4e4cbb13679e8e1f6722aa/Datasets/Real-world/synthetic-control.txt",
+    "revision": "8ce4d380293b29853f4e4cbb13679e8e1f6722aa",
+    "git_blob_sha1": "feead5af8ce805381f117bc5d060d5dcacde86dd",
+    "sha256": "3d2071de441b416c9f58636cdcafa2589098e7d34867ec401a2775f73efa0ebf",
+    "bytes": 915600,
+    "verified_at_utc": "2026-12-12T20:50:15.260653+00:00"
+  },
+  {
+    "path": "Real-world/ver2.txt",
+    "url": "https://raw.githubusercontent.com/SWJTU-ML/TANGO_code/8ce4d380293b29853f4e4cbb13679e8e1f6722aa/Datasets/Real-world/ver2.txt",
+    "revision": "8ce4d380293b29853f4e4cbb13679e8e1f6722aa",
+    "git_blob_sha1": "773f52977cf0c9e2b08356f00bedee3fa4ac4bf9",
+    "sha256": "5acf4ec134f2ee97d711be7eecac485727f5f310de11ffceb2f94d9b84d36ef3",
+    "bytes": 54560,
+    "verified_at_utc": "2026-12-12T20:50:15.388458+00:00"
+  },
+  {
+    "path": "Real-world/waveform.txt",
+    "url": "https://raw.githubusercontent.com/SWJTU-ML/TANGO_code/8ce4d380293b29853f4e4cbb13679e8e1f6722aa/Datasets/Real-world/waveform.txt",
+    "revision": "8ce4d380293b29853f4e4cbb13679e8e1f6722aa",
+    "git_blob_sha1": "bc51955ded2b5d30510bae14f0205b9c6bf6a832",
+    "sha256": "b0d054bdd140cfba32ba2583f1b518b71023d7cd3d0ca70b906e6539f370df35",
+    "bytes": 2755000,
+    "verified_at_utc": "2026-12-12T20:50:17.021678+00:00"
+  },
+  {
+    "path": "Real-world/wdbc.txt",
+    "url": "https://raw.githubusercontent.com/SWJTU-ML/TANGO_code/8ce4d380293b29853f4e4cbb13679e8e1f6722aa/Datasets/Real-world/wdbc.txt",
+    "revision": "8ce4d380293b29853f4e4cbb13679e8e1f6722aa",
+    "git_blob_sha1": "f98e1e16e46c17531974af5374182220eb8f063e",
+    "sha256": "e96937ae14ca5fcab145cefa2bec99969e313ae1235a7780502972618089331a",
+    "bytes": 441544,
+    "verified_at_utc": "2026-12-12T20:50:15.774876+00:00"
+  },
+  {
+    "path": "Synthetic/DS1.txt",
+    "url": "https://raw.githubusercontent.com/SWJTU-ML/TANGO_code/8ce4d380293b29853f4e4cbb13679e8e1f6722aa/Datasets/Synthetic/DS1.txt",
+    "revision": "8ce4d380293b29853f4e4cbb13679e8e1f6722aa",
+    "git_blob_sha1": "3a7c178444a57d392cfc79a2af03e6496d76e44e",
+    "sha256": "23b91d5386f6e3ce932b969cee725a1872ce4774b0687493b6944d987ba31dfb",
+    "bytes": 3897,
+    "verified_at_utc": "2026-12-12T20:50:15.879892+00:00"
+  },
+  {
+    "path": "Synthetic/DS2.txt",
+    "url": "https://raw.githubusercontent.com/SWJTU-ML/TANGO_code/8ce4d380293b29853f4e4cbb13679e8e1f6722aa/Datasets/Synthetic/DS2.txt",
+    "revision": "8ce4d380293b29853f4e4cbb13679e8e1f6722aa",
+    "git_blob_sha1": "8c4582b051edc3acbdc747e14d1c488362aea9c1",
+    "sha256": "177181ccdc3d67d9bb4ce91a043461c56249aaa7b74f4f3d7f7d7a5728c28e5a",
+    "bytes": 2171,
+    "verified_at_utc": "2026-12-12T20:50:16.212361+00:00"
+  },
+  {
+    "path": "Synthetic/DS3.txt",
+    "url": "https://raw.githubusercontent.com/SWJTU-ML/TANGO_code/8ce4d380293b29853f4e4cbb13679e8e1f6722aa/Datasets/Synthetic/DS3.txt",
+    "revision": "8ce4d380293b29853f4e4cbb13679e8e1f6722aa",
+    "git_blob_sha1": "526e330ef77833599ad32cac6434198f882ca582",
+    "sha256": "7ac9c18120b83d065997b5fc6a8a5431d60c57e6586c57eb3fd821b1b37d39d3",
+    "bytes": 28007,
+    "verified_at_utc": "2026-12-12T20:50:16.273409+00:00"
+  },
+  {
+    "path": "Synthetic/DS4.txt",
+    "url": "https://raw.githubusercontent.com/SWJTU-ML/TANGO_code/8ce4d380293b29853f4e4cbb13679e8e1f6722aa/Datasets/Synthetic/DS4.txt",
+    "revision": "8ce4d380293b29853f4e4cbb13679e8e1f6722aa",
+    "git_blob_sha1": "38bbc12de79fbcf71385318e1c3314f7a62c3a70",
+    "sha256": "81693d3156311a2cd63fe126b527c0c82235a1dab7b1dff2979aea1ad0a929d3",
+    "bytes": 12897,
+    "verified_at_utc": "2026-12-12T20:50:16.584244+00:00"
+  }
+]

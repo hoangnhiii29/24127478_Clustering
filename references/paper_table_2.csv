@@ -1,0 +1,177 @@
+dataset,algorithm,paper_ari,paper_nmi,paper_acc,reported_parameters,parameters_json,reference_location,score_units,provenance_category,paper_status
+wdbc,LDP-SC,0.7609999999999999,0.654,0.9367,4,"{""k"": 4}","Table 2, p.14",raw score; paper displayed percent,PAPER_EXPLICIT,reported
+wdbc,DCDP-ASC,0.0024,0.0052,0.6292,0,"{""noise_ratio"": 0.0}","Table 2, p.14",raw score; paper displayed percent,PAPER_EXPLICIT,reported
+wdbc,LDP-MST,0.2872,0.3191,0.7786,/,"{""minimum_proportion"": 0.018}","Table 2, p.14",raw score; paper displayed percent,PAPER_EXPLICIT,reported
+wdbc,NDP-Kmeans,0.44020000000000004,0.4388,0.8366,0,"{""noise_ratio"": 0.0}","Table 2, p.14",raw score; paper displayed percent,PAPER_EXPLICIT,reported
+wdbc,DEMOS,0.49119999999999997,0.4782,0.8541,2,"{""k"": 2}","Table 2, p.14",raw score; paper displayed percent,PAPER_EXPLICIT,reported
+wdbc,CPF,0.43810000000000004,0.39380000000000004,0.8084,12 / 0.1,"{""beta"": 0.1, ""k"": 12}","Table 2, p.14",raw score; paper displayed percent,PAPER_EXPLICIT,reported
+wdbc,QKSPP,0.5246,0.4294,0.7645000000000001,13 / 0.7,"{""beta"": 0.7, ""k"": 13}","Table 2, p.14",raw score; paper displayed percent,PAPER_EXPLICIT,reported
+wdbc,DPC-DBFN,0.7989,0.6914,0.9473,198,"{""k"": 198}","Table 2, p.14",raw score; paper displayed percent,PAPER_EXPLICIT,reported
+wdbc,USPEC,0.7926000000000001,0.6833,0.9455,13 / 300,"{""k"": 13, ""n_representatives"": 300}","Table 2, p.14",raw score; paper displayed percent,PAPER_EXPLICIT,reported
+wdbc,KNN-SC,0.8176000000000001,0.7389,0.9525,9,"{""k"": 9}","Table 2, p.14",raw score; paper displayed percent,PAPER_EXPLICIT,reported
+wdbc,TANGO,0.8501000000000001,0.7735,0.9612999999999999,86,"{""k"": 86}","Table 2, p.14",raw score; paper displayed percent,PAPER_EXPLICIT,reported
+heartEW,LDP-SC,0.20800000000000002,0.16260000000000002,0.7295999999999999,9,"{""k"": 9}","Table 2, p.14",raw score; paper displayed percent,PAPER_EXPLICIT,reported
+heartEW,DCDP-ASC,0.0967,0.1413,0.6593000000000001,0,"{""noise_ratio"": 0.0}","Table 2, p.14",raw score; paper displayed percent,PAPER_EXPLICIT,reported
+heartEW,LDP-MST,-0.0019,0.0204,0.5333,/,"{""minimum_proportion"": 0.018}","Table 2, p.14",raw score; paper displayed percent,PAPER_EXPLICIT,reported
+heartEW,NDP-Kmeans,0.22899999999999998,0.1772,0.7406999999999999,0,"{""noise_ratio"": 0.0}","Table 2, p.14",raw score; paper displayed percent,PAPER_EXPLICIT,reported
+heartEW,DEMOS,0.0803,0.1272,0.2889,16,"{""k"": 16}","Table 2, p.14",raw score; paper displayed percent,PAPER_EXPLICIT,reported
+heartEW,CPF,0.2709,0.21239999999999998,0.7295999999999999,12 / 0.1,"{""beta"": 0.1, ""k"": 12}","Table 2, p.14",raw score; paper displayed percent,PAPER_EXPLICIT,reported
+heartEW,QKSPP,0.36619999999999997,0.2887,0.8037000000000001,30 / 0.4,"{""beta"": 0.4, ""k"": 30}","Table 2, p.14",raw score; paper displayed percent,PAPER_EXPLICIT,reported
+heartEW,DPC-DBFN,0.2007,0.2157,0.7259,13,"{""k"": 13}","Table 2, p.14",raw score; paper displayed percent,PAPER_EXPLICIT,reported
+heartEW,USPEC,0.13369999999999999,0.09539999999999998,0.6851999999999999,4 / 100,"{""k"": 4, ""n_representatives"": 100}","Table 2, p.14",raw score; paper displayed percent,PAPER_EXPLICIT,reported
+heartEW,KNN-SC,0.3576,0.27949999999999997,0.8,42,"{""k"": 42}","Table 2, p.14",raw score; paper displayed percent,PAPER_EXPLICIT,reported
+heartEW,TANGO,0.39399999999999996,0.307,0.8148000000000001,35,"{""k"": 35}","Table 2, p.14",raw score; paper displayed percent,PAPER_EXPLICIT,reported
+segmentation,LDP-SC,0.5287,0.6616,0.7281,10,"{""k"": 10}","Table 2, p.14",raw score; paper displayed percent,PAPER_EXPLICIT,reported
+segmentation,DCDP-ASC,0.4384,0.616,0.5733,0,"{""noise_ratio"": 0.0}","Table 2, p.14",raw score; paper displayed percent,PAPER_EXPLICIT,reported
+segmentation,LDP-MST,0.2879,0.5913,0.49810000000000004,/,"{""minimum_proportion"": 0.018}","Table 2, p.14",raw score; paper displayed percent,PAPER_EXPLICIT,reported
+segmentation,NDP-Kmeans,0.22719999999999999,0.5538000000000001,0.4424,0.2,"{""noise_ratio"": 0.2}","Table 2, p.14",raw score; paper displayed percent,PAPER_EXPLICIT,reported
+segmentation,DEMOS,0.6119,0.7040000000000001,0.7186,46,"{""k"": 46}","Table 2, p.14",raw score; paper displayed percent,PAPER_EXPLICIT,reported
+segmentation,CPF,0.58,0.7182999999999999,0.6795,64 / 0.3,"{""beta"": 0.3, ""k"": 64}","Table 2, p.14",raw score; paper displayed percent,PAPER_EXPLICIT,reported
+segmentation,QKSPP,0.5655,0.6817,0.6829000000000001,50 / 0.9,"{""beta"": 0.9, ""k"": 50}","Table 2, p.14",raw score; paper displayed percent,PAPER_EXPLICIT,reported
+segmentation,DPC-DBFN,0.5555,0.6999,0.6724,5,"{""k"": 5}","Table 2, p.14",raw score; paper displayed percent,PAPER_EXPLICIT,reported
+segmentation,USPEC,0.5943,0.7034,0.6505,28 / 1000,"{""k"": 28, ""n_representatives"": 1000}","Table 2, p.14",raw score; paper displayed percent,PAPER_EXPLICIT,reported
+segmentation,KNN-SC,0.5777,0.6859999999999999,0.6570999999999999,40,"{""k"": 40}","Table 2, p.14",raw score; paper displayed percent,PAPER_EXPLICIT,reported
+segmentation,TANGO,0.6420999999999999,0.7187,0.7319,98,"{""k"": 98}","Table 2, p.14",raw score; paper displayed percent,PAPER_EXPLICIT,reported
+semeion,LDP-SC,0.5558,0.6615000000000001,0.7006,18,"{""k"": 18}","Table 2, p.14",raw score; paper displayed percent,PAPER_EXPLICIT,reported
+semeion,DCDP-ASC,0.34369999999999995,0.4953,0.5311,0.2,"{""noise_ratio"": 0.2}","Table 2, p.14",raw score; paper displayed percent,PAPER_EXPLICIT,reported
+semeion,LDP-MST,0.1532,0.4557,0.3641,/,"{""minimum_proportion"": 0.018}","Table 2, p.14",raw score; paper displayed percent,PAPER_EXPLICIT,reported
+semeion,NDP-Kmeans,0.19329999999999997,0.4036,0.33770000000000006,0,"{""noise_ratio"": 0.0}","Table 2, p.14",raw score; paper displayed percent,PAPER_EXPLICIT,reported
+semeion,DEMOS,0.44079999999999997,0.6353,0.5611999999999999,20,"{""k"": 20}","Table 2, p.14",raw score; paper displayed percent,PAPER_EXPLICIT,reported
+semeion,CPF,0.36200000000000004,0.5268999999999999,0.4796,14 / 0.1,"{""beta"": 0.1, ""k"": 14}","Table 2, p.14",raw score; paper displayed percent,PAPER_EXPLICIT,reported
+semeion,QKSPP,0.4875,0.6485,0.5938,13 / 0.0,"{""beta"": 0.0, ""k"": 13}","Table 2, p.14",raw score; paper displayed percent,PAPER_EXPLICIT,reported
+semeion,DPC-DBFN,0.2985,0.41369999999999996,0.4802,3,"{""k"": 3}","Table 2, p.14",raw score; paper displayed percent,PAPER_EXPLICIT,reported
+semeion,USPEC,0.5396,0.6670999999999999,0.6817,6 / 1000,"{""k"": 6, ""n_representatives"": 1000}","Table 2, p.14",raw score; paper displayed percent,PAPER_EXPLICIT,reported
+semeion,KNN-SC,0.4682,0.6124,0.6328,72,"{""k"": 72}","Table 2, p.14",raw score; paper displayed percent,PAPER_EXPLICIT,reported
+semeion,TANGO,0.6537000000000001,0.7189,0.8142,19,"{""k"": 19}","Table 2, p.14",raw score; paper displayed percent,PAPER_EXPLICIT,reported
+semeionEW,LDP-SC,0.5492,0.6733,0.7406999999999999,4,"{""k"": 4}","Table 2, p.14",raw score; paper displayed percent,PAPER_EXPLICIT,reported
+semeionEW,DCDP-ASC,0.34149999999999997,0.4736,0.5524,0.2,"{""noise_ratio"": 0.2}","Table 2, p.14",raw score; paper displayed percent,PAPER_EXPLICIT,reported
+semeionEW,LDP-MST,0.1401,0.4349,0.3741,/,"{""minimum_proportion"": 0.018}","Table 2, p.14",raw score; paper displayed percent,PAPER_EXPLICIT,reported
+semeionEW,NDP-Kmeans,0.3104,0.4621,0.5197999999999999,0,"{""noise_ratio"": 0.0}","Table 2, p.14",raw score; paper displayed percent,PAPER_EXPLICIT,reported
+semeionEW,DEMOS,0.4414,0.6354,0.5543,20,"{""k"": 20}","Table 2, p.14",raw score; paper displayed percent,PAPER_EXPLICIT,reported
+semeionEW,CPF,0.3604,0.5214,0.4802,14 / 0.1,"{""beta"": 0.1, ""k"": 14}","Table 2, p.14",raw score; paper displayed percent,PAPER_EXPLICIT,reported
+semeionEW,QKSPP,0.4905,0.6417,0.5775,13 / 0.0,"{""beta"": 0.0, ""k"": 13}","Table 2, p.14",raw score; paper displayed percent,PAPER_EXPLICIT,reported
+semeionEW,DPC-DBFN,0.2969,0.4204,0.4796,3,"{""k"": 3}","Table 2, p.14",raw score; paper displayed percent,PAPER_EXPLICIT,reported
+semeionEW,USPEC,0.5595,0.6764,0.6943,3 / 1000,"{""k"": 3, ""n_representatives"": 1000}","Table 2, p.14",raw score; paper displayed percent,PAPER_EXPLICIT,reported
+semeionEW,KNN-SC,0.4653,0.6049,0.629,75,"{""k"": 75}","Table 2, p.14",raw score; paper displayed percent,PAPER_EXPLICIT,reported
+semeionEW,TANGO,0.6349,0.7111,0.7935,21,"{""k"": 21}","Table 2, p.14",raw score; paper displayed percent,PAPER_EXPLICIT,reported
+ver2,LDP-SC,0.22920000000000001,0.2803,0.5516,5,"{""k"": 5}","Table 2, p.14",raw score; paper displayed percent,PAPER_EXPLICIT,reported
+ver2,DCDP-ASC,-0.0066,0.0129,0.4742,0,"{""noise_ratio"": 0.0}","Table 2, p.14",raw score; paper displayed percent,PAPER_EXPLICIT,reported
+ver2,LDP-MST,0.3335,0.27399999999999997,0.6452,/,"{""minimum_proportion"": 0.018}","Table 2, p.14",raw score; paper displayed percent,PAPER_EXPLICIT,reported
+ver2,NDP-Kmeans,-0.031,0.0653,0.4194,0,"{""noise_ratio"": 0.0}","Table 2, p.14",raw score; paper displayed percent,PAPER_EXPLICIT,reported
+ver2,DEMOS,0.2838,0.3024,0.6484000000000001,18,"{""k"": 18}","Table 2, p.14",raw score; paper displayed percent,PAPER_EXPLICIT,reported
+ver2,CPF,0.3482,0.3032,0.5257999999999999,14 / 1.0,"{""beta"": 1.0, ""k"": 14}","Table 2, p.14",raw score; paper displayed percent,PAPER_EXPLICIT,reported
+ver2,QKSPP,0.3762,0.3222,0.6903,20 / 0.1,"{""beta"": 0.1, ""k"": 20}","Table 2, p.14",raw score; paper displayed percent,PAPER_EXPLICIT,reported
+ver2,DPC-DBFN,0.3317,0.2696,0.6968000000000001,67,"{""k"": 67}","Table 2, p.14",raw score; paper displayed percent,PAPER_EXPLICIT,reported
+ver2,USPEC,0.3154,0.3031,0.6032,5 / 100,"{""k"": 5, ""n_representatives"": 100}","Table 2, p.14",raw score; paper displayed percent,PAPER_EXPLICIT,reported
+ver2,KNN-SC,0.2527,0.3019,0.5,190,"{""k"": 190}","Table 2, p.14",raw score; paper displayed percent,PAPER_EXPLICIT,reported
+ver2,TANGO,0.4285,0.32409999999999994,0.7354999999999999,13,"{""k"": 13}","Table 2, p.14",raw score; paper displayed percent,PAPER_EXPLICIT,reported
+synthetic-control,LDP-SC,0.6158,0.8006,0.5733,7,"{""k"": 7}","Table 2, p.14",raw score; paper displayed percent,PAPER_EXPLICIT,reported
+synthetic-control,DCDP-ASC,0.6003000000000001,0.7511,0.64,0,"{""noise_ratio"": 0.0}","Table 2, p.14",raw score; paper displayed percent,PAPER_EXPLICIT,reported
+synthetic-control,LDP-MST,0.401,0.6556000000000001,0.38170000000000004,/,"{""minimum_proportion"": 0.018}","Table 2, p.14",raw score; paper displayed percent,PAPER_EXPLICIT,reported
+synthetic-control,NDP-Kmeans,0.5124,0.6668000000000001,0.555,0.2,"{""noise_ratio"": 0.2}","Table 2, p.14",raw score; paper displayed percent,PAPER_EXPLICIT,reported
+synthetic-control,DEMOS,0.5818,0.7458,0.64,24,"{""k"": 24}","Table 2, p.14",raw score; paper displayed percent,PAPER_EXPLICIT,reported
+synthetic-control,CPF,0.6633,0.8192,0.6667000000000001,82 / 0.1,"{""beta"": 0.1, ""k"": 82}","Table 2, p.14",raw score; paper displayed percent,PAPER_EXPLICIT,reported
+synthetic-control,QKSPP,0.6273,0.7973,0.625,39 / 0.9,"{""beta"": 0.9, ""k"": 39}","Table 2, p.14",raw score; paper displayed percent,PAPER_EXPLICIT,reported
+synthetic-control,DPC-DBFN,0.5553,0.7278,0.595,13,"{""k"": 13}","Table 2, p.14",raw score; paper displayed percent,PAPER_EXPLICIT,reported
+synthetic-control,USPEC,0.6886,0.8222,0.7167,5 / 200,"{""k"": 5, ""n_representatives"": 200}","Table 2, p.14",raw score; paper displayed percent,PAPER_EXPLICIT,reported
+synthetic-control,KNN-SC,0.6502,0.8129000000000001,0.6817,24,"{""k"": 24}","Table 2, p.14",raw score; paper displayed percent,PAPER_EXPLICIT,reported
+synthetic-control,TANGO,0.7223,0.8465,0.8,18,"{""k"": 18}","Table 2, p.14",raw score; paper displayed percent,PAPER_EXPLICIT,reported
+waveform,LDP-SC,0.28350000000000003,0.36310000000000003,0.6126,27,"{""k"": 27}","Table 2, p.14",raw score; paper displayed percent,PAPER_EXPLICIT,reported
+waveform,DCDP-ASC,0.24559999999999998,0.3564,0.46740000000000004,0.2,"{""noise_ratio"": 0.2}","Table 2, p.14",raw score; paper displayed percent,PAPER_EXPLICIT,reported
+waveform,LDP-MST,0.3134,0.3488,0.6829999999999999,/,"{""minimum_proportion"": 0.018}","Table 2, p.14",raw score; paper displayed percent,PAPER_EXPLICIT,reported
+waveform,NDP-Kmeans,0.2809,0.2998,0.6397999999999999,0,"{""noise_ratio"": 0.0}","Table 2, p.14",raw score; paper displayed percent,PAPER_EXPLICIT,reported
+waveform,DEMOS,0.3102,0.3925,0.5706,71,"{""k"": 71}","Table 2, p.14",raw score; paper displayed percent,PAPER_EXPLICIT,reported
+waveform,CPF,0.3074,0.3914,0.5676,65 / 0.8,"{""beta"": 0.8, ""k"": 65}","Table 2, p.14",raw score; paper displayed percent,PAPER_EXPLICIT,reported
+waveform,QKSPP,0.2985,0.36840000000000006,0.5792,38 / 0.5,"{""beta"": 0.5, ""k"": 38}","Table 2, p.14",raw score; paper displayed percent,PAPER_EXPLICIT,reported
+waveform,DPC-DBFN,0.006500000000000001,0.056299999999999996,0.3834,2,"{""k"": 2}","Table 2, p.14",raw score; paper displayed percent,PAPER_EXPLICIT,reported
+waveform,USPEC,0.25170000000000003,0.369,0.5207999999999999,11 / 1000,"{""k"": 11, ""n_representatives"": 1000}","Table 2, p.14",raw score; paper displayed percent,PAPER_EXPLICIT,reported
+waveform,KNN-SC,0.2522,0.3704,0.5094,14,"{""k"": 14}","Table 2, p.14",raw score; paper displayed percent,PAPER_EXPLICIT,reported
+waveform,TANGO,0.39770000000000005,0.41490000000000005,0.7312000000000001,50,"{""k"": 50}","Table 2, p.14",raw score; paper displayed percent,PAPER_EXPLICIT,reported
+CongressEW,LDP-SC,0.6064,0.5311,0.8896999999999999,8,"{""k"": 8}","Table 2, p.14",raw score; paper displayed percent,PAPER_EXPLICIT,reported
+CongressEW,DCDP-ASC,0.0037,0.0031,0.6161,0,"{""noise_ratio"": 0.0}","Table 2, p.14",raw score; paper displayed percent,PAPER_EXPLICIT,reported
+CongressEW,LDP-MST,-0.0166,0.0215,0.5861999999999999,/,"{""minimum_proportion"": 0.018}","Table 2, p.14",raw score; paper displayed percent,PAPER_EXPLICIT,reported
+CongressEW,NDP-Kmeans,0.0027,0.0064,0.6161,0,"{""noise_ratio"": 0.0}","Table 2, p.14",raw score; paper displayed percent,PAPER_EXPLICIT,reported
+CongressEW,DEMOS,0.2339,0.28309999999999996,0.5448,26,"{""k"": 26}","Table 2, p.14",raw score; paper displayed percent,PAPER_EXPLICIT,reported
+CongressEW,CPF,0.2546,0.3098,0.5816,21 / 0.1,"{""beta"": 0.1, ""k"": 21}","Table 2, p.14",raw score; paper displayed percent,PAPER_EXPLICIT,reported
+CongressEW,QKSPP,0.5834,0.5071,0.8782,41 / 0.7,"{""beta"": 0.7, ""k"": 41}","Table 2, p.14",raw score; paper displayed percent,PAPER_EXPLICIT,reported
+CongressEW,DPC-DBFN,0.5363,0.4329,0.8667,2,"{""k"": 2}","Table 2, p.14",raw score; paper displayed percent,PAPER_EXPLICIT,reported
+CongressEW,USPEC,0.6064,0.5311,0.8896999999999999,6 / 300,"{""k"": 6, ""n_representatives"": 300}","Table 2, p.14",raw score; paper displayed percent,PAPER_EXPLICIT,reported
+CongressEW,KNN-SC,0.6135,0.5265,0.892,16,"{""k"": 16}","Table 2, p.14",raw score; paper displayed percent,PAPER_EXPLICIT,reported
+CongressEW,TANGO,0.6954,0.598,0.9172,9,"{""k"": 9}","Table 2, p.14",raw score; paper displayed percent,PAPER_EXPLICIT,reported
+mfeat-zer,LDP-SC,0.627,0.7152,0.7675,10,"{""k"": 10}","Table 2, p.14",raw score; paper displayed percent,PAPER_EXPLICIT,reported
+mfeat-zer,DCDP-ASC,0.5242,0.6191,0.684,0,"{""noise_ratio"": 0.0}","Table 2, p.14",raw score; paper displayed percent,PAPER_EXPLICIT,reported
+mfeat-zer,LDP-MST,0.1802,0.48869999999999997,0.365,/,"{""minimum_proportion"": 0.018}","Table 2, p.14",raw score; paper displayed percent,PAPER_EXPLICIT,reported
+mfeat-zer,NDP-Kmeans,0.2568,0.5193,0.505,0,"{""noise_ratio"": 0.0}","Table 2, p.14",raw score; paper displayed percent,PAPER_EXPLICIT,reported
+mfeat-zer,DEMOS,0.4119,0.6154,0.596,8,"{""k"": 8}","Table 2, p.14",raw score; paper displayed percent,PAPER_EXPLICIT,reported
+mfeat-zer,CPF,0.5882999999999999,0.6909000000000001,0.6884999999999999,32 / 0.8,"{""beta"": 0.8, ""k"": 32}","Table 2, p.14",raw score; paper displayed percent,PAPER_EXPLICIT,reported
+mfeat-zer,QKSPP,0.6121,0.7114,0.7165,27 / 0.1,"{""beta"": 0.1, ""k"": 27}","Table 2, p.14",raw score; paper displayed percent,PAPER_EXPLICIT,reported
+mfeat-zer,DPC-DBFN,0.3682,0.5451,0.40399999999999997,5,"{""k"": 5}","Table 2, p.14",raw score; paper displayed percent,PAPER_EXPLICIT,reported
+mfeat-zer,USPEC,0.5605,0.6492,0.705,20 / 1000,"{""k"": 20, ""n_representatives"": 1000}","Table 2, p.14",raw score; paper displayed percent,PAPER_EXPLICIT,reported
+mfeat-zer,KNN-SC,0.5207999999999999,0.6837000000000001,0.6425,4,"{""k"": 4}","Table 2, p.14",raw score; paper displayed percent,PAPER_EXPLICIT,reported
+mfeat-zer,TANGO,0.6633,0.7241,0.7865000000000001,40,"{""k"": 40}","Table 2, p.14",raw score; paper displayed percent,PAPER_EXPLICIT,reported
+ionosphereEW,LDP-SC,0.039599999999999996,0.0692,0.6068,3,"{""k"": 3}","Table 2, p.14",raw score; paper displayed percent,PAPER_EXPLICIT,reported
+ionosphereEW,DCDP-ASC,0.0182,0.033,0.6524,0,"{""noise_ratio"": 0.0}","Table 2, p.14",raw score; paper displayed percent,PAPER_EXPLICIT,reported
+ionosphereEW,LDP-MST,0.1243,0.11720000000000001,0.6781,/,"{""minimum_proportion"": 0.018}","Table 2, p.14",raw score; paper displayed percent,PAPER_EXPLICIT,reported
+ionosphereEW,NDP-Kmeans,,,,/,{},"Table 2, p.14",raw score; paper displayed percent,PAPER_EXPLICIT,not_produced
+ionosphereEW,DEMOS,0.2482,0.249,0.7236,4,"{""k"": 4}","Table 2, p.14",raw score; paper displayed percent,PAPER_EXPLICIT,reported
+ionosphereEW,CPF,0.2516,0.1911,0.7094,50 / 0.1,"{""beta"": 0.1, ""k"": 50}","Table 2, p.14",raw score; paper displayed percent,PAPER_EXPLICIT,reported
+ionosphereEW,QKSPP,0.2288,0.2006,0.6182,50 / 0.7,"{""beta"": 0.7, ""k"": 50}","Table 2, p.14",raw score; paper displayed percent,PAPER_EXPLICIT,reported
+ionosphereEW,DPC-DBFN,0.26289999999999997,0.1883,0.7664,37,"{""k"": 37}","Table 2, p.14",raw score; paper displayed percent,PAPER_EXPLICIT,reported
+ionosphereEW,USPEC,0.1362,0.0973,0.6866,8 / 200,"{""k"": 8, ""n_representatives"": 200}","Table 2, p.14",raw score; paper displayed percent,PAPER_EXPLICIT,reported
+ionosphereEW,KNN-SC,0.15789999999999998,0.1103,0.7009000000000001,6,"{""k"": 6}","Table 2, p.14",raw score; paper displayed percent,PAPER_EXPLICIT,reported
+ionosphereEW,TANGO,0.4915,0.4139,0.8547,15,"{""k"": 15}","Table 2, p.14",raw score; paper displayed percent,PAPER_EXPLICIT,reported
+banknote,LDP-SC,0.8271999999999999,0.7440000000000001,0.9548000000000001,13,"{""k"": 13}","Table 2, p.14",raw score; paper displayed percent,PAPER_EXPLICIT,reported
+banknote,DCDP-ASC,0.6285000000000001,0.6128,0.8965000000000001,0,"{""noise_ratio"": 0.0}","Table 2, p.14",raw score; paper displayed percent,PAPER_EXPLICIT,reported
+banknote,LDP-MST,0.0127,0.0455,0.5772999999999999,/,"{""minimum_proportion"": 0.018}","Table 2, p.14",raw score; paper displayed percent,PAPER_EXPLICIT,reported
+banknote,NDP-Kmeans,-0.009899999999999999,0.076,0.5007,0,"{""noise_ratio"": 0.0}","Table 2, p.14",raw score; paper displayed percent,PAPER_EXPLICIT,reported
+banknote,DEMOS,0.705,0.716,0.8397,4,"{""k"": 4}","Table 2, p.14",raw score; paper displayed percent,PAPER_EXPLICIT,reported
+banknote,CPF,0.9539,0.9194,0.9883,65 / 0.3,"{""beta"": 0.3, ""k"": 65}","Table 2, p.14",raw score; paper displayed percent,PAPER_EXPLICIT,reported
+banknote,QKSPP,0.6960999999999999,0.7071,0.8039000000000001,29 / 0.8,"{""beta"": 0.8, ""k"": 29}","Table 2, p.14",raw score; paper displayed percent,PAPER_EXPLICIT,reported
+banknote,DPC-DBFN,0.1015,0.1291,0.664,83,"{""k"": 83}","Table 2, p.14",raw score; paper displayed percent,PAPER_EXPLICIT,reported
+banknote,USPEC,0.6262,0.6111,0.8957999999999999,10 / 1000,"{""k"": 10, ""n_representatives"": 1000}","Table 2, p.14",raw score; paper displayed percent,PAPER_EXPLICIT,reported
+banknote,KNN-SC,0.46299999999999997,0.3936,0.8404,13,"{""k"": 13}","Table 2, p.14",raw score; paper displayed percent,PAPER_EXPLICIT,reported
+banknote,TANGO,0.9653,0.9359000000000001,0.9913,66,"{""k"": 66}","Table 2, p.14",raw score; paper displayed percent,PAPER_EXPLICIT,reported
+isolet1234,LDP-SC,0.5349,0.7561,0.5912,4,"{""k"": 4}","Table 2, p.14",raw score; paper displayed percent,PAPER_EXPLICIT,reported
+isolet1234,DCDP-ASC,0.21660000000000001,0.5617,0.3023,0,"{""noise_ratio"": 0.0}","Table 2, p.14",raw score; paper displayed percent,PAPER_EXPLICIT,reported
+isolet1234,LDP-MST,,,,/,"{""minimum_proportion"": 0.018}","Table 2, p.14",raw score; paper displayed percent,PAPER_EXPLICIT,not_produced
+isolet1234,NDP-Kmeans,0.2432,0.6075,0.3971,0,"{""noise_ratio"": 0.0}","Table 2, p.14",raw score; paper displayed percent,PAPER_EXPLICIT,reported
+isolet1234,DEMOS,0.16519999999999999,0.5769,0.3081,9,"{""k"": 9}","Table 2, p.14",raw score; paper displayed percent,PAPER_EXPLICIT,reported
+isolet1234,CPF,0.47240000000000004,0.7062999999999999,0.5165,21 / 0.4,"{""beta"": 0.4, ""k"": 21}","Table 2, p.14",raw score; paper displayed percent,PAPER_EXPLICIT,reported
+isolet1234,QKSPP,0.5274,0.7424,0.5745,28 / 0.8,"{""beta"": 0.8, ""k"": 28}","Table 2, p.14",raw score; paper displayed percent,PAPER_EXPLICIT,reported
+isolet1234,DPC-DBFN,0.038,0.228,0.1329,23,"{""k"": 23}","Table 2, p.14",raw score; paper displayed percent,PAPER_EXPLICIT,reported
+isolet1234,USPEC,0.5527000000000001,0.7603,0.604,18 / 1000,"{""k"": 18, ""n_representatives"": 1000}","Table 2, p.14",raw score; paper displayed percent,PAPER_EXPLICIT,reported
+isolet1234,KNN-SC,0.5017,0.7626999999999999,0.5524,26,"{""k"": 26}","Table 2, p.14",raw score; paper displayed percent,PAPER_EXPLICIT,reported
+isolet1234,TANGO,0.5957,0.7791,0.6043999999999999,48,"{""k"": 48}","Table 2, p.14",raw score; paper displayed percent,PAPER_EXPLICIT,reported
+Leukemia,LDP-SC,0.7376,0.6912999999999999,0.9306,6,"{""k"": 6}","Table 2, p.14",raw score; paper displayed percent,PAPER_EXPLICIT,reported
+Leukemia,DCDP-ASC,-0.0582,0.1026,0.5417000000000001,0,"{""noise_ratio"": 0.0}","Table 2, p.14",raw score; paper displayed percent,PAPER_EXPLICIT,reported
+Leukemia,LDP-MST,-0.0582,0.1026,0.5417000000000001,/,"{""minimum_proportion"": 0.018}","Table 2, p.14",raw score; paper displayed percent,PAPER_EXPLICIT,reported
+Leukemia,NDP-Kmeans,-0.0483,0.069,0.5832999999999999,0,"{""noise_ratio"": 0.0}","Table 2, p.14",raw score; paper displayed percent,PAPER_EXPLICIT,reported
+Leukemia,DEMOS,0.4372,0.48100000000000004,0.8332999999999999,2,"{""k"": 2}","Table 2, p.14",raw score; paper displayed percent,PAPER_EXPLICIT,reported
+Leukemia,CPF,0.6898000000000001,0.5489999999999999,0.9167000000000001,12 / 0.1,"{""beta"": 0.1, ""k"": 12}","Table 2, p.14",raw score; paper displayed percent,PAPER_EXPLICIT,reported
+Leukemia,QKSPP,0.7227,0.5972,0.9028,12 / 0.0,"{""beta"": 0.0, ""k"": 12}","Table 2, p.14",raw score; paper displayed percent,PAPER_EXPLICIT,reported
+Leukemia,DPC-DBFN,0.36210000000000003,0.2638,0.8056,20,"{""k"": 20}","Table 2, p.14",raw score; paper displayed percent,PAPER_EXPLICIT,reported
+Leukemia,USPEC,0.7371,0.6392,0.9306,6 / 70,"{""k"": 6, ""n_representatives"": 70}","Table 2, p.14",raw score; paper displayed percent,PAPER_EXPLICIT,reported
+Leukemia,KNN-SC,0.7371,0.6392,0.9306,6,"{""k"": 6}","Table 2, p.14",raw score; paper displayed percent,PAPER_EXPLICIT,reported
+Leukemia,TANGO,0.8371999999999999,0.7399,0.9582999999999999,10,"{""k"": 10}","Table 2, p.14",raw score; paper displayed percent,PAPER_EXPLICIT,reported
+MNIST (AE),LDP-SC,0.7283,0.8061,0.7829,4,"{""k"": 4}","Table 2, p.14",raw score; paper displayed percent,PAPER_EXPLICIT,reported
+MNIST (AE),DCDP-ASC,0.4537,0.56,0.5977,0.2,"{""noise_ratio"": 0.2}","Table 2, p.14",raw score; paper displayed percent,PAPER_EXPLICIT,reported
+MNIST (AE),LDP-MST,0.3075,0.5943,0.4539,/,"{""minimum_proportion"": 0.018}","Table 2, p.14",raw score; paper displayed percent,PAPER_EXPLICIT,reported
+MNIST (AE),NDP-Kmeans,0.2633,0.505,0.3605,0,"{""noise_ratio"": 0.0}","Table 2, p.14",raw score; paper displayed percent,PAPER_EXPLICIT,reported
+MNIST (AE),DEMOS,0.5715,0.7119,0.6543000000000001,100,"{""k"": 100}","Table 2, p.14",raw score; paper displayed percent,PAPER_EXPLICIT,reported
+MNIST (AE),CPF,0.6515000000000001,0.7424,0.7221,21 / 0.4,"{""beta"": 0.4, ""k"": 21}","Table 2, p.14",raw score; paper displayed percent,PAPER_EXPLICIT,reported
+MNIST (AE),QKSPP,0.7108,0.7659999999999999,0.7703,22 / 0.9,"{""beta"": 0.9, ""k"": 22}","Table 2, p.14",raw score; paper displayed percent,PAPER_EXPLICIT,reported
+MNIST (AE),DPC-DBFN,0.23010000000000003,0.41200000000000003,0.3943,2,"{""k"": 2}","Table 2, p.14",raw score; paper displayed percent,PAPER_EXPLICIT,reported
+MNIST (AE),USPEC,0.738,0.777,0.8568000000000001,3 / 1000,"{""k"": 3, ""n_representatives"": 1000}","Table 2, p.14",raw score; paper displayed percent,PAPER_EXPLICIT,reported
+MNIST (AE),KNN-SC,0.5966,0.7735,0.6491,9,"{""k"": 9}","Table 2, p.14",raw score; paper displayed percent,PAPER_EXPLICIT,reported
+MNIST (AE),TANGO,0.8340000000000001,0.8395,0.9201,33,"{""k"": 33}","Table 2, p.14",raw score; paper displayed percent,PAPER_EXPLICIT,reported
+Umist (AE),LDP-SC,0.6846,0.8848999999999999,0.7304,7,"{""k"": 7}","Table 2, p.14",raw score; paper displayed percent,PAPER_EXPLICIT,reported
+Umist (AE),DCDP-ASC,0.505,0.7713,0.5513,0.2,"{""noise_ratio"": 0.2}","Table 2, p.14",raw score; paper displayed percent,PAPER_EXPLICIT,reported
+Umist (AE),LDP-MST,0.4891,0.7804000000000001,0.56,/,"{""minimum_proportion"": 0.018}","Table 2, p.14",raw score; paper displayed percent,PAPER_EXPLICIT,reported
+Umist (AE),NDP-Kmeans,0.4689,0.7804000000000001,0.6035,0.2,"{""noise_ratio"": 0.2}","Table 2, p.14",raw score; paper displayed percent,PAPER_EXPLICIT,reported
+Umist (AE),DEMOS,0.37450000000000006,0.7189,0.4557,24,"{""k"": 24}","Table 2, p.14",raw score; paper displayed percent,PAPER_EXPLICIT,reported
+Umist (AE),CPF,0.6258,0.8414,0.6313,10 / 0.5,"{""beta"": 0.5, ""k"": 10}","Table 2, p.14",raw score; paper displayed percent,PAPER_EXPLICIT,reported
+Umist (AE),QKSPP,0.7166,0.8614,0.7495999999999999,12 / 0.1,"{""beta"": 0.1, ""k"": 12}","Table 2, p.14",raw score; paper displayed percent,PAPER_EXPLICIT,reported
+Umist (AE),DPC-DBFN,0.3961,0.6847,0.4765,5,"{""k"": 5}","Table 2, p.14",raw score; paper displayed percent,PAPER_EXPLICIT,reported
+Umist (AE),USPEC,0.6979000000000001,0.8916,0.7443000000000001,3 / 300,"{""k"": 3, ""n_representatives"": 300}","Table 2, p.14",raw score; paper displayed percent,PAPER_EXPLICIT,reported
+Umist (AE),KNN-SC,0.5084000000000001,0.7767000000000001,0.5896,8,"{""k"": 8}","Table 2, p.14",raw score; paper displayed percent,PAPER_EXPLICIT,reported
+Umist (AE),TANGO,0.8288,0.9187000000000001,0.8522,6,"{""k"": 6}","Table 2, p.14",raw score; paper displayed percent,PAPER_EXPLICIT,reported
