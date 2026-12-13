@@ -2,13 +2,18 @@
 
 Ngày làm việc: 13/12/2026 (Asia/Saigon). Báo cáo này được tạo từ các checkpoint thực tế; không điền điểm paper vào các kết quả chưa chạy.
 
+Điều chỉnh nền tảng ngày 14/12/2026: giảng viên chấp thuận Jupyter Notebook +
+Google Colab. Các notebook hiện hành đã chuyển sang `.ipynb`; các HTML/session
+logs riêng của nền tảng cũ đã được dọn sau khi kiểm tra notebook thay thế.
+Bằng chứng Jupyter và đối chiếu tương đương được giữ trong [hồ sơ chuyển đổi](notebook_platform_migration.md).
+
 Mốc chụp trạng thái: `2026-12-12T21:29:12.121811+00:00`. Nếu tiến trình continuation còn chạy, số lượng mới nhất nằm trong manifests và state.json; báo cáo sẽ được cập nhật khi chuỗi continuation kết thúc.
 
 ## A. Implementation và kiểm chứng
 
 Đã đọc đầy đủ paper 19 trang, rubric và yêu cầu đính kèm; tái sử dụng core độc lập có sẵn. Không đọc, sao chép, import hoặc chạy mã TANGO gốc. Đã tải đúng 20 data assets từ commit `8ce4d380293b29853f4e4cbb13679e8e1f6722aa`; 16 benchmark khớp toàn bộ shape/số lớp Table 1, bao gồm đặc trưng AE 64 chiều gốc.
 
-Core sửa `src/model.py` (memory preflight, optional budget), `src/typicality.py` (báo lỗi overflow). Module mới: `datasets.py`, `baselines.py`, `resources.py`, `experiment_variants.py`, `experiment_store.py`, `experiment_artifacts.py`. Thêm package `experiments/` với bốn runner và shared protocol, scripts chuẩn bị dữ liệu/reference, tracking offline và notebook validation, bốn notebook marimo, configs/references/manifests và tests.
+Core sửa `src/model.py` (memory preflight, optional budget), `src/typicality.py` (báo lỗi overflow). Module mới: `datasets.py`, `baselines.py`, `resources.py`, `experiment_variants.py`, `experiment_store.py`, `experiment_artifacts.py`. Thêm package `experiments/` với bốn runner và shared protocol, scripts chuẩn bị dữ liệu/reference, tracking offline và notebook validation, bốn notebook (nay là Jupyter), configs/references/manifests và tests.
 
 README và .gitignore được bổ sung; requirements hiện có đã đáp ứng môi trường, không cài thêm package. Giữ nguyên notebook debug và kết quả validation cũ, không reset/commit/push Git.
 
@@ -104,7 +109,7 @@ Giữ tám dataset và bốn variants. TANGO-a trực tiếp point-level PBSim/s
 
 ## D. Reproduction, tracking và validation
 
-Lệnh PowerShell đầy đủ: [reproduction_execution.md](reproduction_execution.md). Bốn notebook marimo đọc/check artifacts, chạy headless export sạch, không cần giữ UI cho benchmark. Chưa publish Molab hoặc tạo W&B public project. W&B offline tables chứa actual configuration rows, status, metrics, params, seed, runtime, modes, dataset/source versions và environment; không upload raw datasets/labels/credentials. Evidence trong `results/reproduction_tracking/`.
+Lệnh PowerShell đầy đủ: [reproduction_execution.md](reproduction_execution.md). Bốn notebook Jupyter đọc/check artifacts, không cần giữ UI cho benchmark. Kiểm tra notebook hiện hành dùng schema validation và Run All trong fresh kernel; các export riêng của nền tảng cũ đã được dọn, hồ sơ tương đương và bằng chứng Jupyter được giữ lại. Chưa xác minh Google Colab execution hoặc tạo W&B public project. W&B offline tables chứa actual configuration rows, status, metrics, params, seed, runtime, modes, dataset/source versions và environment; không upload raw datasets/labels/credentials. Evidence trong `results/reproduction_tracking/`.
 
 | Run | Provenance hợp lệ | Configurations kiểm tra | Artifacts kiểm tra |
 |---|---|---:|---:|
@@ -114,7 +119,7 @@ Lệnh PowerShell đầy đủ: [reproduction_execution.md](reproduction_executi
 | exp03_full | True | 612 | 1224 |
 | exp04_full | True | 32 | 107 |
 
-Evidence unit/integration tests nằm trong `results/reproduction_validation/`; notebook clean-export logs/HTML nằm trong `results/reproduction_notebook_validation_full/`. Memory preflight dùng ước lượng sáu ma trận float64 q², không phải peak RAM measurement. Runtime một lần đo, một thread, chịu ảnh hưởng tải máy; không dùng để tuyên bố performance benchmark cùng hardware với paper.
+Evidence unit/integration tests nằm trong `results/reproduction_validation/`; bằng chứng fresh-kernel Jupyter tại `results/notebook_platform_migration/`. Các log/export riêng của nền tảng cũ đã được dọn, không ảnh hưởng raw predictions, metrics hoặc checkpoints khoa học. Memory preflight dùng ước lượng sáu ma trận float64 q², không phải peak RAM measurement. Runtime một lần đo, một thread, chịu ảnh hưởng tải máy; không dùng để tuyên bố performance benchmark cùng hardware với paper.
 
 ## E. Phần còn lại và tiếp tục đúng checkpoint
 
@@ -144,14 +149,10 @@ Continuation đã được khởi chạy sau mốc chụp này. PID wrapper **54
 - `experiments/exp02_benchmark.py`
 - `experiments/exp03_sensitivity.py`
 - `experiments/exp04_ablation.py`
-- `notebooks/01_synthetic_datasets.py`
-- `notebooks/02_real_world_benchmark.py`
-- `notebooks/03_parameter_sensitivity.py`
-- `notebooks/04_original_ablation.py`
-- `notebooks/__marimo__/session/01_synthetic_datasets.py.json`
-- `notebooks/__marimo__/session/02_real_world_benchmark.py.json`
-- `notebooks/__marimo__/session/03_parameter_sensitivity.py.json`
-- `notebooks/__marimo__/session/04_original_ablation.py.json`
+- `notebooks/01_synthetic_datasets.ipynb`
+- `notebooks/02_real_world_benchmark.ipynb`
+- `notebooks/03_parameter_sensitivity.ipynb`
+- `notebooks/04_original_ablation.ipynb`
 - `references/baseline_manifest.csv`
 - `references/dataset_manifest.csv`
 - `references/paper_discrepancies.md`

@@ -22,4 +22,7 @@ Quyết định sơ bộ: tie KNN theo (distance,index), similarity ties theo in
 raise khi d_max=0 hoặc toàn bộ raw density=0; model yêu cầu k>=2; tách leaders
 và parents; giữ A không chuẩn hóa và C liên cụm >=1; mặc định contracted graph
 theo Appendix A.2. Không đồng nhất cách này với literal Definition 5 khi C>1.
-Notebook dùng `.ipynb` theo mục 21, ưu tiên hơn các nhắc Marimo cũ trong yêu cầu.
+Notebook dùng Jupyter `.ipynb` và Google Colab theo quyết định đã được giảng viên
+xác nhận trong `AGENTS.md`, ưu tiên hơn yêu cầu nền tảng gốc trong
+`clustering-paper.md`. Giữ nguyên W&B, logic và cấu hình khoa học; xem
+[hồ sơ chuyển đổi](notebook_platform_migration.md) cho inventory và kiểm tra.

@@ -9,6 +9,8 @@ from textwrap import dedent
 
 import nbformat as nbf
 
+from scripts.notebook_common import environment_cells
+
 
 def build_notebook():
     """Return an unexecuted notebook explaining the three TANGO stages.
@@ -74,6 +76,7 @@ def build_notebook():
     Root tự tìm theo working directory/các thư mục cha; có thể đặt biến môi trường
     `TANGO_PROJECT_ROOT` trỏ tới repository khi lưu notebook ở vị trí khác.
     """)
+    cells.extend(environment_cells())
     code(r"""
     import importlib.metadata as metadata
     import json

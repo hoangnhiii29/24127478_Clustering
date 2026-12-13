@@ -9,5 +9,5 @@ wandb/
 /data/official/Synthetic/*.txt
 /data/official/Real-world/*.txt
 /results/
-/notebooks/__marimo__/
 /data/paper_extracted.txt
+/notebooks/*.executed.ipynb

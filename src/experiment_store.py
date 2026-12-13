@@ -116,7 +116,7 @@ def implementation_version():
 def environment_metadata():
     """Capture actual interpreter, packages, CPU, RAM, native-thread policy and Git."""
     packages = ("numpy", "scipy", "scikit-learn", "pandas", "matplotlib",
-                "marimo", "wandb", "psutil", "threadpoolctl", "pytest")
+                "nbformat", "nbclient", "ipykernel", "wandb", "psutil", "threadpoolctl", "pytest")
     versions = {}
     for name in packages:
         try:

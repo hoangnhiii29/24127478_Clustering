@@ -85,11 +85,11 @@ Kiểm tra provenance và mở notebook:
 .\.venv\Scripts\python.exe -m experiments.exp02_benchmark --output results/reproduction/exp02_grid --validate-only
 .\.venv\Scripts\python.exe -m experiments.exp03_sensitivity --output results/reproduction/exp03_full --validate-only
 .\.venv\Scripts\python.exe -m experiments.exp04_ablation --output results/reproduction/exp04_full --validate-only
-.\.venv\Scripts\python.exe -m marimo check notebooks/01_synthetic_datasets.py notebooks/02_real_world_benchmark.py notebooks/03_parameter_sensitivity.py notebooks/04_original_ablation.py
-.\.venv\Scripts\python.exe -m marimo edit notebooks/01_synthetic_datasets.py
-.\.venv\Scripts\python.exe -m marimo edit notebooks/02_real_world_benchmark.py
-.\.venv\Scripts\python.exe -m marimo edit notebooks/03_parameter_sensitivity.py
-.\.venv\Scripts\python.exe -m marimo edit notebooks/04_original_ablation.py
+.\.venv\Scripts\python.exe -m scripts.validate_reproduction_notebooks
+.\.venv\Scripts\python.exe -m jupyterlab notebooks/01_synthetic_datasets.ipynb
+.\.venv\Scripts\python.exe -m jupyterlab notebooks/02_real_world_benchmark.ipynb
+.\.venv\Scripts\python.exe -m jupyterlab notebooks/03_parameter_sensitivity.ipynb
+.\.venv\Scripts\python.exe -m jupyterlab notebooks/04_original_ablation.ipynb
 ```
 
 Trong mỗi run, xem `manifest.json`, `results.csv`, `configurations/`,
@@ -119,8 +119,19 @@ Có thể chạy trực tiếp `--wandb online --wandb-project TEN_PROJECT
 không thay visibility. [W&B SDK](https://github.com/wandb/wandb/blob/main/wandb/env.py)
 cung cấp biến môi trường cho thư mục config/cache/data; helper dùng thư mục local
 cho các vị trí này. Online/sync gửi metrics và metadata lên project được chỉ định;
-phiên hiện tại chỉ kiểm tra offline. Molab cần xuất bản notebook và điền link thật
-sau khi account của nhóm được cấu hình; chưa tự tạo public resource.
+phiên hiện tại chỉ kiểm tra offline. Nền tảng hosted là Google Colab theo quyết
+định đã được giảng viên xác nhận; chưa có link Colab public hoặc hosted execution
+đã xác minh. Chỉ điền link thật sau khi đã thực sự kiểm tra.
+
+Để chạy trên Google Colab, mở notebook `.ipynb`, đưa toàn bộ checkout cùng các
+artifacts cần xem vào runtime và cấu hình `TANGO_PROJECT_ROOT` hoặc chuyển cwd
+về project root. Cell môi trường dùng `requirements-colab.txt` cho Linux;
+không dùng Windows freeze. Sau khi thiết lập môi trường, Restart Runtime nếu
+cần và Run All. Mỗi notebook có configuration riêng và Markdown giải thích;
+default review không chạy grid đầy đủ. Thiếu/sai provenance giữ trạng thái
+pending/invalid. W&B offline không cần tài khoản; online/sync cần project/entity
+thật. Xem [hồ sơ chuyển đổi](notebook_platform_migration.md) để phân biệt kiểm
+tra local fresh-kernel và bằng chứng Colab.
 
 Tiếp tục toàn bộ cấu hình khả thi mà không giữ notebook mở:
 
@@ -128,7 +139,7 @@ Tiếp tục toàn bộ cấu hình khả thi mà không giữ notebook mở:
 .\.venv\Scripts\python.exe -m scripts.continue_reproduction
 ```
 
-Helper lần lượt resume EXP02 grid, EXP03 và EXP04, kiểm tra provenance, export
+Helper lần lượt resume EXP02 grid, EXP03 và EXP04, kiểm tra provenance, chạy sạch
 notebooks, ghi W&B offline và cập nhật báo cáo. Mỗi bước có stdout/stderr log và
 PID trong `results/reproduction_continuation/<timestamp_pid>/state.json`.
 Helper không đổi code hoặc protocol. Nó dừng khi source/data không còn tương

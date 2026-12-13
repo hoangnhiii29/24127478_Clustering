@@ -1,0 +1,406 @@
+"""Build independent Jupyter EXP05 review notebooks for Google Colab.
+
+Only the presentation and execution platform change. Scientific descriptions,
+frozen configurations and W&B tracking remain unchanged. Generation never runs
+experiments or publishes artifacts.
+"""
+
+from pathlib import Path
+import textwrap
+
+import nbformat
+
+from scripts.notebook_common import environment_cells
+
+
+ROOT = Path(__file__).resolve().parents[1]
+
+STUDIES = {
+    "A": {
+        "filename": "05a_dependency_weighting.ipynb",
+        "title": "EXP05A — Rank versus Similarity Dependency",
+        "objective": """Thử nghiệm bốn dependency weighting strategies trên cùng initial
+        leader forest để kiểm tra density bias, attenuation và ảnh hưởng của rank.
+        Đây là custom ablation: vẫn giữ Typicality-aware Mode-seeking và
+        aggregation. Appendix C.6 của paper bỏ cả mode-seeking (TANGO-a), bỏ
+        typicality (TANGO-b), hoặc bỏ aggregation (TANGO-c); EXP05A không trùng
+        những thí nghiệm đó. H1–H5 là hypotheses, không phải kết luận có sẵn.""",
+        "math": r"""Giữ nguyên direct SNN similarity $A$, density $\rho$, leader, rank
+        và initial edge set $E_B$. Chỉ thay weight trên cạnh $i\to j=leader(i)$:
+
+        | Variant | Weight trên cạnh tồn tại |
+        |---|---|
+        | TANGO-Rank | $\exp[-(rank(i)/R_{max})^2]$ — Equation (6) |
+        | TANGO-Similarity | $A_{ij}/\max_{u\ne v}A_{uv}$ — custom |
+        | TANGO-Uniform-Matched | $c=|E_B|^{-1}\sum_{(i,j)\in E_B}B^{rank}_{ij}$ — custom |
+        | TANGO-Uniform | $1$ — extreme control |
+
+        Rank là vị trí **one-based** của leader trong tất cả positive-similarity
+        neighbors được sắp giảm theo similarity, không chỉ higher-density
+        neighbors. $R_{max}$ dùng toàn dataset. Ties dùng point index. Roots
+        không có outgoing edge; khi $E_B$ rỗng, $B=0$, không chia cho 0.
+
+        Tính $T=\rho+B^\top T$ bằng density-ascending propagation; chỉ phá cạnh
+        khi $T_i\ge T_j$. Với Uniform, $T_j=T_i+\rho_j+\sum_{h\ne i}T_h>T_i$:
+        không cạnh hợp lệ nào bị phá và modes là initial roots. Vì thế $q<K$
+        là mathematical infeasibility, không phải lý do để chỉnh threshold/k/K.
+        Appendix B giả sử $B<1$, nên không chuyển kết luận tail sang Uniform.
+
+        Similarity weights có scale khác Rank; Uniform-Matched chỉ match mean,
+        không match toàn distribution hoặc path products. Range-matched
+        Similarity được khai báo trong Core như sensitivity check; không kết luận mạnh về density bias nếu
+        chưa kiểm tra scale confounding.""",
+        "datasets": r"""Core study gồm Gaussian density-contrast sweep và surrounding
+        structure lấy cảm hứng từ Appendix C.7.2, không phải exact Figure 12.
+        Với Gaussian 2D có cùng số mẫu, density ratio $r$ cần
+        $\sigma_{low}=\sqrt r\,\sigma_{high}$; tỷ lệ sigma không phải density ratio.
+        Cần đọc cấu hình đã đóng băng để biết chính xác levels, n, seeds, k và K.
+        Separation, overlap, empirical density và TANGO estimated density là các
+        đại lượng khác nhau. Covariance có thể làm đổi overlap; không gán toàn bộ
+        thay đổi ARI cho density. Extended data và sensitivity được báo cáo riêng.
+
+        Các variants ghép cặp theo dataset seed và algorithm seed; không tune
+        riêng k bằng final labels. Ground truth chỉ dùng sau clustering cho
+        evaluation/diagnostics. Downstream T, modes và sub-clusters được phép
+        thay đổi tự nhiên vì đó là tác động cần đo.""",
+        "mechanism": r"""RQ1: so sánh dependency weight–source-density association và
+        cross-cluster dependencies. RQ2: so sánh ARI/NMI/ACC theo density contrast.
+        RQ3: đối chiếu Rank với Uniform-Matched để kiểm soát mean attenuation.
+        RQ4: xem $T_i-T_j$ (cut khi margin $\ge0$), relative margin,
+        weight distributions, số cạnh bị phá,
+        modes, sub-cluster purity và fragmentation. RQ5: xem các cross-region
+        dependencies còn giữ trong surrounding case. Cần tách within/cross ground
+        truth edges và xét scale-matched sensitivity trước causal interpretation.
+
+        Uniform có thể thất bại vì q<K; bảng vẫn giữ các failure đó. Không gán
+        ARI=0 cho run không có final labels. Một weighting strategy có thể tốt hơn
+        Rank; mọi negative result phải được giữ. Kết luận H1–H5 chỉ được điền từ
+        dữ liệu thực tế, với supported / partially supported / not supported /
+        insufficient evidence.""",
+        "limitations": """Giới hạn: số independent datasets/seeds, geometry và overlap
+        confounding, k và K biết trước, normalization choice, mean matching chưa
+        kiểm soát toàn weight distribution, estimated density khác theoretical
+        density, và failure-dependent success-only scores. Synthetic evidence
+        không chứng minh tính tổng quát trên real-world data.""",
+    },
+    "B": {
+        "filename": "05b_density_weighting.ipynb",
+        "title": "EXP05B — Density-weighted Path-based Similarity",
+        "objective": """Kiểm tra endpoint density weighting trong aggregation qua
+        spurious bridges và legitimate low-density connections. Đây là custom
+        ablation của thành phần trong Definition 5, khác TANGO-c của Appendix
+        C.6: EXP05B vẫn giữ aggregation. H6–H10 là hypotheses có thể bị dữ liệu
+        bác bỏ; Density không mặc định tốt hơn NoDensity.""",
+        "math": r"""Tính upstream rank-based pipeline một lần, dùng cùng $A$, $\rho$,
+        leaders, ranks, $B$, $T$, parents, modes và sub-cluster labels $g(i)$ cho
+        cả hai arms. Chỉ thay inter-sub-cluster edge weight:
+
+        $$C^{density}_{ij}=\begin{cases}1,&g(i)=g(j)\\
+        A^{agg}_{ij}\rho_i\rho_j,&g(i)\ne g(j)\end{cases}$$
+        $$C^{no-density}_{ij}=\begin{cases}1,&g(i)=g(j)\\
+        A^{agg}_{ij},&g(i)\ne g(j).\end{cases}$$
+
+        Không thay toàn bộ $C$ bằng $A$. Chỉ giữ graph support từ $A>0$ và lọc
+        inter edges bằng $g(i)\ne g(j)$: cạnh cross có weight đúng 1 vẫn hợp lệ.
+        $A$ là **direct SNN similarity**, $C$ là adjusted edge similarity,
+        $PBSim$ là **path-based similarity**, $W$ là affinity đưa vào spectral.
+
+        $$PBSim(r_s,r_t)=\max_{P:r_s\leadsto r_t}\min_{(i,j)\in P}C_{ij}.$$
+
+        Descending Kruskal trên contracted graph tính maximum bottleneck;
+        strongest parallel edge đủ để bảo toàn connectivity. Disconnected pairs
+        bằng 0; diagonal W bằng 0. Không thêm artificial edges. Khi q<K,
+        aggregation không thể split sub-clusters: lưu failure, giữ diagnostics,
+        không tạo final labels hay metrics giả.""",
+        "datasets": r"""Core study gồm spurious bridge-ratio sweep (control ratio 0)
+        và legitimate low-density connections. Bridge ratio được định nghĩa
+        $n_{bridge}/n_{core}$. Core samples giữ nguyên theo dataset seed khi đổi
+        bridge ratio. Bridge width/length, density, cluster separation và sample
+        count phải được đọc trong frozen configuration. Bridge ít điểm không tự
+        động đồng nghĩa estimated density thấp: kiểm tra rho theo point roles.
+
+        Spurious bridge/background points được đưa vào clustering graph nhưng
+        evaluation mask loại khỏi core ARI/NMI/ACC theo protocol. Legitimate
+        corridor points mang nhãn cluster thật từ lúc generate và được đánh giá
+        như thành viên hợp lệ. Không gọi một unlabeled bridge là cluster riêng.
+        Extended background noise và real-world validation không được lẫn vào
+        core evidence. Dataset/algorithm seeds, preprocessing, k, K và spectral
+        settings ghép cặp giữa hai arms.""",
+        "mechanism": r"""RQ6/RQ10: xem distributions của cross-edge weights và PBSim,
+        within/cross ground-truth sub-cluster pairs, bottleneck connectivity,
+        matrix differences và final affinity. RQ7: xét bridge-involved inter
+        edges, pairwise false merging và q<K/failure rates. RQ8 cần background
+        noise runs thực sự; nếu chưa chạy, ghi insufficient evidence. RQ9: xem
+        legitimate low-density edges và pairwise false splitting.
+
+        Density weighting tác động trực tiếp lên **hai endpoint của inter edge**,
+        không nhân density mọi intermediate point trên đường đi. Bridge nằm
+        trong một sub-cluster có unit internal connectivity; aggregation không
+        sửa được ground-truth clusters đã gộp sai upstream. Một bridge có thể
+        không phải bottleneck. Cross-edge attenuation chỉ là direct mechanism;
+        final partition còn phụ thuộc global Normalized Cut. Phân biệt direct
+        evidence, indirect evidence và correlation. NoDensity có thể tốt hơn;
+        conclusions H6–H10 chỉ dựa vào measured results.""",
+        "limitations": """Giới hạn: upstream sub-cluster purity, mixed labels trong
+        sub-clusters, trade-off noise robustness versus legitimate connectivity,
+        synthetic bridge geometry, finite independent seeds, k/K, evaluation
+        mask và chưa có broad real-world evidence. Không suy rộng rằng density
+        weighting phạt mọi sparse path hoặc luôn giảm false merging.""",
+    },
+}
+
+
+COMMON_MARKDOWN = {3: '## 3. Shared normalization and verified baseline\n'
+    '\n'
+    'Definition 1 là tổng contributions nên raw $A$ có thể vượt 1; Definition 5\n'
+    'đặt intra $C=1$ và gọi đây là maximum. Existing TANGO default giữ raw\n'
+    'contracted Algorithm 3/A.2 interpretation. EXP05 dùng **normalized\n'
+    'experimental formulation**, ghi rõ trong manifest:\n'
+    '\n'
+    '$$s=\\max(1,\\max_{i\\ne j}A_{ij}),\\qquad A^{agg}=A/s.$$\n'
+    '\n'
+    'Raw A dùng upstream không đổi. Cùng s cho cả arms, không dùng ground truth.\n'
+    'Cross C <= 1 và positive-A dependency tree kết nối mỗi sub-cluster nên\n'
+    'contraction tương đương literal mode-to-mode max-min. Với partition cố định,\n'
+    '$PBSim_{norm}=PBSim_{raw}/s$; Normalized Cut bất biến dưới global positive\n'
+    'scaling. Regression/literal point-graph tests kiểm tra điều kiện này.\n'
+    'Default EXP01–EXP04 và artifacts trước vẫn được giữ. Xem\n'
+    '`docs/exp05_paper_audit.md` để đọc audit paper và mapping toàn pipeline.',
+ 6: '## 6. Evaluation and failure accounting\n'
+    '\n'
+    'Primary metric là ARI; secondary metrics là arithmetic-average NMI và ACC với Hungarian '
+    'matching,\n'
+    'tính trên cùng evaluation mask. Metrics ở raw [0,1] scale (ARI có thể âm).\n'
+    'Mọi run/failure status được giữ; q<K không có final labels và không được\n'
+    'thay bằng score 0. Bảng conditional-success scores phải đọc cùng completion\n'
+    'rate và paired-complete count. Không dùng ground truth để cluster, normalize,\n'
+    'set weights hoặc chọn hyperparameters.',
+ 8: '## 8. Statistical analysis\n'
+    '\n'
+    'So sánh paired differences trên cùng dataset instance và algorithm seed.\n'
+    'Primary unit là independent dataset seed, không phải từng algorithm repeat.\n'
+    'Dùng paired-complete runs, đồng thời báo failures và paired missingness;\n'
+    'không bỏ failure để tuyên bố superiority. Bootstrap confidence intervals và\n'
+    'effect sizes chỉ có nghĩa trong sampled design, không chứng minh universal\n'
+    'ordering. Smoke sample không dùng làm final inferential evidence. Cần đọc\n'
+    'exact resampling/pairing plan trong frozen config/report.',
+ 9: '## 9. Figures from actual executions\n'
+    '\n'
+    'Figures dưới đây đọc từ artifacts đã kiểm tra integrity. Dataset overview,\n'
+    'metric sweeps, weight/typicality distributions, dependency cuts, margins,\n'
+    'limitation cases, bottleneck/affinity comparisons và failure rates được tạo\n'
+    'lại từ raw diagnostic arrays. Không sao chép figures của paper, không dùng\n'
+    'reference scores để lấp missing run. Figure title/scope phân biệt smoke,\n'
+    'core và extended; trường hợp failed được hiển thị bằng status. Figure chưa\n'
+    'xuất hiện vẫn là pending; danh sách loại figure ở đây không phải chứng nhận\n'
+    'rằng mọi figure đã được tạo.'}
+
+def markdown_cell(text):
+    """Render explanatory text as a genuine notebook Markdown cell."""
+    lines = text.strip().splitlines()
+    return nbformat.v4.new_markdown_cell(
+        "\n".join([lines[0], *[line[8:] if line.startswith("        ") else line
+                              for line in lines[1:]]]))
+
+
+def code_cell(source):
+    """Build executable Python cells with no reactive UI dependencies."""
+    return nbformat.v4.new_code_cell(textwrap.dedent(source).strip())
+
+
+def build(study, metadata):
+    """Return one study notebook, preserving the frozen artifact protocol."""
+    cells = [markdown_cell(f'# 1. {metadata["title"]}\n\n' + metadata["objective"])]
+    cells.extend(environment_cells())
+    cells.append(markdown_cell("""### Source identity for saved results
+
+Artifact review uses the exact source recorded by the selected manifest. If the
+current checkout has changed, a saved source snapshot is selected only after all
+source/config hashes and numerical package versions validate. The original
+artifact loader still enforces its full source fingerprint. The selected source
+root is printed below; result manifests and metrics are never rewritten.
+
+Requested experiment execution uses the current checkout. Restart the kernel
+before switching between historical review and a new experiment execution."""))
+    cells.append(code_cell("""
+        from scripts.preserve_result_source import choose_review_source
+
+        _requested_output = project_root / os.environ.get(
+            "TANGO_EXP05_OUTPUT", "results/exp05_custom_ablation/core")
+        review_source_root = choose_review_source(
+            project_root, _requested_output,
+            execute=os.environ.get("TANGO_EXP05_EXECUTE_SMOKE") == "1")
+        if review_source_root != project_root:
+            sys.path.insert(0, str(review_source_root))
+        print("Artifact review source:", review_source_root)
+        print("Experiment execution root:", project_root)
+    """))
+    cells.append(code_cell("""
+        import subprocess
+        import pandas as pd
+        from IPython.display import Image, Markdown, display
+        from src.ablation_artifacts import load_bundle
+    """))
+    cells.append(markdown_cell("## 2. Mathematical formulation\n\n" + metadata["math"]))
+    cells.append(markdown_cell(COMMON_MARKDOWN[3]))
+    cells.append(markdown_cell("## 4. Dataset and controlled protocol\n\n" + metadata["datasets"]))
+    cells.append(markdown_cell(f"""## 5. Execute or load reproducible artifacts
+
+Default Run All reads frozen Core outputs and checks hashes/provenance.
+Set <code>TANGO_EXP05_OUTPUT</code> or edit <code>output_directory</code> in the
+configuration cell to select another smoke/core/extended scope. Missing or
+invalid artifacts are shown as pending; the notebook never invents metrics.
+
+Set <code>smoke_requested = True</code> (or
+<code>TANGO_EXP05_EXECUTE_SMOKE=1</code>) to run small smoke study {study} in its
+own output directory with W&B offline. Its directory includes the source
+fingerprint so a new source version preserves earlier smoke checkpoints.
+Smoke is separate from final scientific
+evidence. Seeds, hyperparameters and evaluation stay in frozen configuration.
+
+The CLI remains unchanged; invoke it with the project interpreter on Colab or
+locally. The optional smoke cell below uses the same reusable runner.
+The manifest records source/config/dataset identity, status and artifact hashes.
+Resume keeps the frozen config. Do not rescue failed runs by changing k/K.
+The runner uses reusable independent TANGO components, without author code."""))
+    cells.append(code_cell(f"""
+        # Configuration selects scope only; scientific settings remain frozen.
+        output_directory = project_root / os.environ.get(
+            "TANGO_EXP05_OUTPUT", "results/exp05_custom_ablation/core")
+        smoke_requested = os.environ.get("TANGO_EXP05_EXECUTE_SMOKE") == "1"
+        study = "{study}"
+        # For a full study, invoke the same runner with --mode core or --mode extended.
+        # Use --mode resume to continue an existing frozen output scope.
+    """))
+    cells.append(code_cell("""
+        if smoke_requested:
+            from src.experiment_store import implementation_version
+            _source_suffix = implementation_version()["sha256"][:12]
+            output_directory = project_root / (
+                f"results/exp05_custom_ablation/notebook_smoke_{study.lower()}_{_source_suffix}")
+            _execution_mode = "resume" if (output_directory / "manifest.json").is_file() else "smoke"
+            _environment = os.environ.copy()
+            _environment["PYTHONUTF8"] = "1"
+            # Keep W&B artifact staging/cache/config inside the writable project,
+            # matching docs/exp05_reproducibility.md. Explicit paths still win.
+            _wandb_root = project_root / "results/exp05_custom_ablation/wandb_local"
+            for _variable, _folder in (("WANDB_DATA_DIR", "data"),
+                                       ("WANDB_CACHE_DIR", "cache"),
+                                       ("WANDB_CONFIG_DIR", "config")):
+                _target = Path(_environment.setdefault(_variable, str(_wandb_root / _folder)))
+                _target.mkdir(parents=True, exist_ok=True)
+            _execution = subprocess.run(
+                [sys.executable, "-m", "experiments.exp05_ablation", "--study", study,
+                 "--mode", _execution_mode, "--output", str(output_directory), "--wandb", "offline"],
+                cwd=project_root, env=_environment, capture_output=True, text=True,
+                encoding="utf-8", errors="replace", timeout=600)
+            if _execution.returncode:
+                raise RuntimeError("Smoke runner failed: " + _execution.stdout[-3000:] + _execution.stderr[-3000:])
+    """))
+    cells.append(code_cell("""
+        bundle = load_bundle(output_directory, study=f"EXP05{study}")
+        result_verified = bool(bundle.get("manifest")) and not bundle.get("errors")
+        _manifest = bundle.get("manifest", {})
+        _mode = _manifest.get("scope", _manifest.get("mode", _manifest.get("execution_mode", "PENDING")))
+        _status = "VERIFIED artifact/source/config identity" if result_verified else "PENDING / INVALID - results withheld"
+        display(Markdown(
+            f"**{_status}**. Output: {output_directory}. "
+            f"Mode: **{_mode}**; requested smoke: **{smoke_requested}**. "
+            f"Validation errors: {bundle.get('errors', [])}. "
+            "A completed artifact set does not itself establish a hypothesis; inspect paired evidence and failures."))
+    """))
+    cells.append(markdown_cell(COMMON_MARKDOWN[6]))
+    cells.append(code_cell("""
+        raw_results = pd.DataFrame(bundle.get("records", [])) if result_verified else pd.DataFrame()
+        display(raw_results if not raw_results.empty else Markdown(
+            "**Pending:** no valid raw results are available for this study."))
+    """))
+    cells.append(code_cell("""
+        _summary = pd.DataFrame(bundle.get("summary", [])) if result_verified else pd.DataFrame()
+        display(Markdown("### Summary - all statuses retained"))
+        display(_summary if not _summary.empty else Markdown("Summary pending."))
+    """))
+    cells.append(markdown_cell("## 7. Mechanism-level analysis and research questions\n\n" + metadata["mechanism"]))
+    cells.append(code_cell("""
+        _path = output_directory / f"EXP05{study}" / "mechanism_metrics.csv"
+        _mechanism = pd.read_csv(_path) if result_verified and _path.is_file() else pd.DataFrame()
+        display(_mechanism if not _mechanism.empty else Markdown("Mechanism diagnostics pending."))
+    """))
+    cells.append(markdown_cell(COMMON_MARKDOWN[8]))
+    cells.append(code_cell("""
+        _statistics = pd.DataFrame(bundle.get("statistics", [])) if result_verified else pd.DataFrame()
+        display(_statistics if not _statistics.empty else Markdown("Statistical evidence pending."))
+    """))
+    cells.append(markdown_cell(COMMON_MARKDOWN[9]))
+    cells.append(code_cell("""
+        _figures = sorted((output_directory / f"EXP05{study}" / "figures").glob("*.png")) if result_verified else []
+        if _figures:
+            for _figure in _figures:
+                display(Markdown(f"**{_figure.stem.replace('_', ' ')}**"))
+                display(Image(filename=str(_figure)))
+        else:
+            display(Markdown("Verified figures pending."))
+    """))
+    cells.append(markdown_cell(
+        "## 10. Discussion, limitations and evidence-based conclusion\n\n" + metadata["limitations"] + """
+
+The report below is generated analysis from the exact verified artifact scope.
+Hypothesis statuses must follow observed mechanisms and paired evidence.
+Absent data mean insufficient evidence. Do not write conclusions before results
+or interpret absence of significance as proof of equivalence."""))
+    cells.append(code_cell("""
+        _report = output_directory / f"EXP05{study}" / "report.md"
+        display(Markdown(_report.read_text(encoding="utf-8"))
+                if result_verified and _report.is_file()
+                else Markdown("**Conclusion pending:** no verified report available."))
+    """))
+    cells.append(markdown_cell(f"""## 11. Reproduction, W&B and Google Colab
+
+All experimental notebooks use **Jupyter Notebook (.ipynb) + Google Colab**
+under the instructor-approved platform override. Open
+<code>notebooks/{metadata["filename"]}</code>, run environment setup cells,
+then choose **Runtime > Run all**. Keep reusable source modules,
+experiments, configurations, references and selected artifacts with the
+repository; the notebook imports modules and verifies provenance.
+
+Locally open <code>python -m jupyterlab</code>; validate clean execution with
+<code>python -m scripts.validate_exp05_notebooks</code>. Colab uses
+<code>requirements-colab.txt</code> rather than the Windows freeze.
+GPU is not required.
+
+Optional smoke execution records W&B offline evidence. Sync deliberately with
+<code>python -m wandb sync &lt;verified-offline-run-directory&gt;</code> using
+the actual directory recorded by the runner. Never store credentials in the
+repository. Offline status does not imply an online run or public W&B URL.
+Local clean execution is not reported as hosted Colab execution.
+
+Mathematical source: paper/TANGO.pdf, Sections 3-4, Definitions 1-5,
+Equations (1)-(7), Algorithms 2-3, Appendices A/B/C.5/C.6/C.7.
+Project constraints: clustering-paper.md with the platform override in
+AGENTS.md. EXP05 remains an independently implemented custom experiment."""))
+    notebook = nbformat.v4.new_notebook(cells=cells, metadata={
+        "kernelspec": {"display_name": "Python 3", "language": "python", "name": "python3"},
+        "language_info": {"name": "python", "version": "3.11"},
+        "colab": {"name": metadata["filename"], "provenance": []},
+        "tango": {"study": f"EXP05{study}", "platform": "Jupyter Notebook / Google Colab",
+                  "default_execution": "verified artifact review",
+                  "legacy_source_sha256": {
+                      "A": "653d6f9b560ed6dcc5273d599b00b628140dd27aa20e5481e42eb7f0e8b59061",
+                      "B": "34850084884bb7c94d51446bc514302f95f32b06d9e5241d3c384907705ceda4",
+                  }[study]},
+    })
+    for index, cell in enumerate(notebook.cells):
+        cell.id = f"exp05{study.lower()}-{index:02d}"
+    return notebook
+
+
+def main():
+    """Write both notebook sources deterministically without experiments."""
+    for study, metadata in STUDIES.items():
+        path = ROOT / "notebooks" / metadata["filename"]
+        nbformat.write(build(study, metadata), path)
+        print(path.relative_to(ROOT))
+
+
+if __name__ == "__main__":
+    main()

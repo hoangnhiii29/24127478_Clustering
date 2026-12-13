@@ -1,9 +1,11 @@
 # EXP01–EXP04 reproduction plan
 
-Audit date: 2026-12-13 (Asia/Saigon). Source of truth: the complete local
-`paper/TANGO.pdf` (19 pages), then `clustering-paper.md`, then the attached task.
-The latest task explicitly requires marimo; the older README's Jupyter-only
-scope describes earlier validation work and does not govern these experiments.
+Audit date: 2026-12-13 (Asia/Saigon). Platform correction: 2026-12-14.
+Scientific specifications come from the complete local `paper/TANGO.pdf`
+(19 pages) and `clustering-paper.md`. The instructor-approved correction in
+`AGENTS.md` overrides the original platform requirement: all experimental
+notebooks use Jupyter `.ipynb`, with Google Colab as the hosted platform.
+The original experiment design, parameters, seeds, results and W&B remain intact.
 
 ## Current repository status
 
@@ -17,11 +19,14 @@ smoke data, WDBC at k=86, and a Jupyter debug notebook. Those old artifacts are
 historical evidence, not EXP01–EXP04 outputs.
 
 `.venv/Scripts/python.exe` is Python 3.11.14. NumPy 2.4.6, SciPy 1.17.1,
-scikit-learn 1.9.1, pandas 3.1.2, matplotlib 3.11.2, marimo 0.26.1,
+scikit-learn 1.9.1, pandas 3.1.2, matplotlib 3.11.2,
 wandb 0.31.3, pytest 9.2.0 and psutil 7.2.2 are installed. The uv environment
 has no pip module. No dependency installation is necessary for initial work.
 Initially `data/` contains extracted paper text, no benchmark data assets.
 There are no experiment configs/runners or benchmark baseline integrations.
+These statements describe the original audit snapshot. The former notebook
+platform is no longer used. Use `requirements-colab.txt` for hosted setup and
+the [migration record](notebook_platform_migration.md) for current validation.
 
 ## Paper requirements and specifications
 
@@ -45,7 +50,7 @@ Verify and extend the existing math tests, including an independent linear solve
 for typicality, max-min oracle for widest paths and normalized spectral checks.
 Do not rewrite correct core modules. Build shared standalone runners, atomic
 checkpoints, content-based cache/provenance validation, dataset manifests,
-baseline availability registry, W&B modes, plots and four marimo notebooks.
+baseline availability registry, W&B modes, plots and four Jupyter notebooks.
 
 `UNRESOLVED`: exact TANGO-b mode rule, Figure10 k per variant, Figure4 baseline
 search ranges, seeds, tie-breaking, AE training details if features unavailable,

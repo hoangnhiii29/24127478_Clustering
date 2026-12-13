@@ -67,7 +67,9 @@ def main():
         "(báo lỗi overflow). Module mới: `datasets.py`, `baselines.py`, `resources.py`, "
         "`experiment_variants.py`, `experiment_store.py`, `experiment_artifacts.py`. "
         "Thêm package `experiments/` với bốn runner và shared protocol, scripts chuẩn bị dữ liệu/reference, "
-        "tracking offline và notebook validation, bốn notebook marimo, configs/references/manifests và tests.", "",
+        "tracking offline và notebook validation, bốn notebook Jupyter `.ipynb` cho Google Colab, "
+        "configs/references/manifests và tests. Quyết định nền tảng đã được giảng viên chấp thuận "
+        "và ưu tiên hơn yêu cầu nền tảng ban đầu trong rubric.", "",
         "README và .gitignore được bổ sung; requirements hiện có đã đáp ứng môi trường, không cài thêm package. "
         "Giữ nguyên notebook debug và kết quả validation cũ, không reset/commit/push Git.", "",
         tests, "",
@@ -184,8 +186,12 @@ def main():
         "ngăn mọi claim FULL_REPRODUCTION.", "",
         "## D. Reproduction, tracking và validation", "",
         "Lệnh PowerShell đầy đủ: [reproduction_execution.md](reproduction_execution.md). "
-        "Bốn notebook marimo đọc/check artifacts, chạy headless export sạch, không cần giữ UI cho benchmark. "
-        "Chưa publish Molab hoặc tạo W&B public project. W&B offline tables chứa actual configuration rows, "
+        "Bốn notebook Jupyter đọc/check artifacts và gọi runner độc lập khi được cấu hình; "
+        "Google Colab là nền tảng hosted đã được chấp thuận. Kiểm tra local bằng "
+        "`python -m scripts.validate_reproduction_notebooks` dùng kernel sạch và Run All. "
+        "Kiểm tra notebook `.ipynb` được ghi riêng với execution scope và không chứng nhận "
+        "thực thi trên Google Colab. Chưa có W&B public project đã xác minh. "
+        "W&B offline tables chứa actual configuration rows, "
         "status, metrics, params, seed, runtime, modes, dataset/source versions và environment; "
         "không upload raw datasets/labels/credentials. Evidence trong `results/reproduction_tracking/`.", "",
         "| Run | Provenance hợp lệ | Configurations kiểm tra | Artifacts kiểm tra |", "|---|---|---:|---:|"]
@@ -196,7 +202,8 @@ def main():
             validation_label = "Checkpoint hợp lệ; artifact inventory đang chờ"
         lines.append(f"| {row['run']} | {validation_label} | {v['checked_configurations']} | {v['checked_artifacts']} |")
     lines += ["", "Evidence unit/integration tests nằm trong `results/reproduction_validation/`; "
-        "notebook clean-export logs/HTML nằm trong `results/reproduction_notebook_validation_full/`. "
+        "Bằng chứng Jupyter gồm notebook đã thực thi và `validation.json` tại output được "
+        "chọn khi chạy validator; local execution không thay thế hosted Colab verification. "
         "Memory preflight dùng ước lượng sáu ma trận float64 q², không phải peak RAM measurement. "
         "Runtime một lần đo, một thread, chịu ảnh hưởng tải máy; không dùng để tuyên bố performance benchmark "
         "cùng hardware với paper.", "",
@@ -236,7 +243,10 @@ def main():
     for directory in ("src", "tests", "scripts", "docs", "notebooks", "experiments", "configs", "references"):
         for path in (ROOT / directory).rglob("*"):
             relative = path.relative_to(ROOT).as_posix()
-            if path.is_file() and path.suffix in (".py", ".md", ".json", ".csv") and relative not in legacy:
+            if (path.is_file() and path.suffix in (".py", ".ipynb", ".md", ".json", ".csv")
+                    and relative not in legacy
+                    and "__pycache__" not in path.parts
+                    and ".ipynb_checkpoints" not in path.parts):
                 new_files.add(relative)
     new_files.add("docs/experimental_reproduction_report.md")
     lines += [f"- `{name}`" for name in sorted(new_files)]

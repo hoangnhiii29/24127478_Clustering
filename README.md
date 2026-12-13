@@ -71,13 +71,13 @@ Xem [báo cáo validation](docs/validation_report.md) để biết trạng thái
 
 ## Mở và chạy notebook
 
-Notebook debug lịch sử sử dụng **Jupyter/Google Colab**. Theo yêu cầu EXP01–EXP04 hiện tại, bốn notebook thực nghiệm mới sử dụng **marimo**, phù hợp rubric; hướng dẫn Jupyter bên dưới chỉ dành cho `00_algorithm_debug.ipynb`.
+Giảng viên đã xác nhận sử dụng **Jupyter Notebook (`.ipynb`) + Google Colab** cho toàn bộ thực nghiệm vì nền tảng cũ đang waitlist. Quyết định này ưu tiên hơn yêu cầu nền tảng trong `clustering-paper.md`; logic thuật toán, protocol, hyperparameters, seeds, kết quả và W&B được giữ nguyên. Xem [hồ sơ chuyển đổi](docs/notebook_platform_migration.md) và [hồ sơ dọn nền tảng cũ](docs/platform_cleanup.md).
 
 ```powershell
 .\.venv\Scripts\python.exe -m jupyterlab
 ```
 
-Mở `notebooks/00_algorithm_debug.ipynb`, chọn kernel của `.venv`, rồi **Restart Kernel and Run All Cells**. Tập trung dataset/seed/k/target clusters ở configuration cell. Notebook import trực tiếp `src/`, giải thích và vẽ các stages, kiểm tra mathematical invariants, rồi báo ARI/NMI/ACC. Outputs đã lưu cần được đọc cùng environment/configuration của lần chạy.
+Mở một notebook `.ipynb` trong `notebooks/`, chọn kernel của `.venv`, rồi **Restart Kernel and Run All Cells**. Mỗi notebook có Markdown giải thích từng bước, cell môi trường, configuration và code import các module dùng chung. Debug notebook giải thích và vẽ các stages, kiểm tra mathematical invariants, rồi báo ARI/NMI/ACC. Outputs đã lưu cần được đọc cùng environment/configuration của lần chạy.
 
 Để tự clean-execute bản mới qua command line:
 
@@ -92,13 +92,22 @@ trở lại notebook. Cũng có thể dùng nbconvert nếu kernel `.venv` đã 
 .\.venv\Scripts\python.exe -m jupyter nbconvert --to notebook --execute --ExecutePreprocessor.timeout=600 --output 00_algorithm_debug.executed.ipynb notebooks\00_algorithm_debug.ipynb
 ```
 
-Google Colab: tải repository lên runtime hoặc clone **URL repository thật của nhóm** khi đã công bố, chuyển working directory đến thư mục chứa `src/`, rồi mở notebook và Run All. Không cần GPU hoặc mount Drive. Chưa có URL public được cung cấp nên không đưa link giả. Windows freeze chứa packages riêng Windows như `pywinpty`; trên Colab dùng các dependency cần thiết, chẳng hạn:
+Google Colab: mở notebook `.ipynb`, tải/clone toàn bộ repository từ **URL thật của nhóm** vào runtime, gồm `src/`, `experiments/`, `scripts/`, `configs/`, `references/` và artifacts muốn xem. Đặt `TANGO_PROJECT_ROOT` tới checkout hoặc chuyển working directory đến project root trước khi Run All. Không cần GPU hoặc mount Drive. Chưa có URL public được cung cấp nên không đưa link giả. Windows freeze chứa packages riêng Windows như `pywinpty`; Colab dùng file dependency riêng:
 
 ```python
-%pip install numpy scipy scikit-learn pandas matplotlib seaborn
+%pip install -r requirements-colab.txt
 ```
 
-Cell environment của notebook tìm project root hoặc cho phép cấu hình root, không hardcode đường dẫn Windows. Không tự cài lại packages khi chạy local. Chạy sạch ở local không đồng nghĩa đã kiểm thử Colab; trạng thái Colab được ghi trung thực trong validation report.
+Cell environment của notebook tìm project root hoặc cho phép cấu hình root, không hardcode đường dẫn Windows. Không tự cài lại packages khi chạy local. Sau khi cài dependency trên Colab, khởi động lại runtime nếu cần rồi Run All từ đầu. Chạy sạch ở local không đồng nghĩa đã kiểm thử Colab; trạng thái hosted được ghi trung thực trong hồ sơ chuyển đổi.
+
+Các notebook thực nghiệm mặc định kiểm tra và hiển thị artifacts có provenance; thiếu hoặc sai hash thì báo pending/invalid, không tạo score giả. Cấu hình smoke riêng cho phép kiểm tra pipeline mà không đổi protocol full. W&B vẫn hỗ trợ offline/online qua runner; đọc hướng dẫn từng nhóm thực nghiệm để chạy và sync.
+
+Kiểm tra cấu trúc và chạy sạch các notebook chuyển đổi trong fresh kernels:
+
+```powershell
+.\.venv\Scripts\python.exe -m scripts.validate_reproduction_notebooks
+.\.venv\Scripts\python.exe -m scripts.validate_exp05_notebooks
+```
 
 ## Lưu ý toán học và phạm vi
 
@@ -106,7 +115,7 @@ A là sparse weighted SNN và có thể >1. Default PBSim tuân theo contracted 
 
 Model báo lỗi rõ khi công thức không xác định, không đủ modes để gộp thành số cụm yêu cầu hoặc affinity toàn 0 trong trường hợp cần spectral aggregation. Graph không liên thông được cảnh báo. Không tự tạo cạnh, đổi k hoặc ép metric giống paper. Dense PBSim tốn O(q²), đáng chú ý khi q gần n.
 
-Phạm vi validation ban đầu gồm core, synthetic smoke tests, WDBC và debug notebook. Phần EXP01–EXP04 mới có runner độc lập, dữ liệu gốc gồm đặc trưng AE, checkpoint/resume, provenance, notebook marimo và W&B offline/online. Trạng thái thực thi và phần chưa hoàn tất được ghi trong [báo cáo tái lập](docs/experimental_reproduction_report.md); không diễn giải smoke hoặc benchmark còn thiếu baseline thành full reproduction. [Thiết kế thuật toán](docs/algorithm_design.md) có mapping công thức và complexity; [ghi chú triển khai](docs/implementation_notes.md) mô tả core và lịch sử validation.
+Phạm vi validation ban đầu gồm core, synthetic smoke tests, WDBC và debug notebook. Phần EXP01–EXP04 có runner độc lập, dữ liệu gốc gồm đặc trưng AE, checkpoint/resume, provenance, notebook Jupyter và W&B offline/online. Trạng thái thực thi và phần chưa hoàn tất được ghi trong [báo cáo tái lập](docs/experimental_reproduction_report.md); không diễn giải smoke hoặc benchmark còn thiếu baseline thành full reproduction. [Thiết kế thuật toán](docs/algorithm_design.md) có mapping công thức và complexity; [ghi chú triển khai](docs/implementation_notes.md) mô tả core và lịch sử validation.
 
 ## EXP01–EXP04
 
@@ -114,21 +123,84 @@ Phạm vi validation ban đầu gồm core, synthetic smoke tests, WDBC và debu
 
 Phần grid còn lại đã có [tiến trình tiếp tục và log](docs/continuation_status.md). Báo cáo là snapshot có timestamp; theo dõi state để xem số lượng mới nhất.
 
+Các checkpoint EXP01–EXP04 cũ có fingerprint trước phần mở rộng EXP05. Chúng được tiếp tục bằng snapshot nguồn cũ đã xác minh, giữ nguyên nguồn hiện tại và mọi seed/config; xem hướng dẫn trong [continuation status](docs/continuation_status.md). Không đổi fingerprint của kết quả cũ để khớp checkout mới.
+
 ```powershell
 .\.venv\Scripts\python.exe -m scripts.prepare_datasets
 .\.venv\Scripts\python.exe -m pytest tests -q
 .\.venv\Scripts\python.exe -m experiments.exp02_benchmark --mode smoke --stage reported --output results/reproduction/my_exp02_smoke
-.\.venv\Scripts\python.exe -m marimo edit notebooks/02_real_world_benchmark.py
+.\.venv\Scripts\python.exe -m jupyterlab notebooks/02_real_world_benchmark.ipynb
 ```
 
-| Experiment | Notebook marimo | Runner |
+| Experiment | Jupyter Notebook / Google Colab | Runner |
 |---|---|---|
-| EXP01 | [01_synthetic_datasets.py](notebooks/01_synthetic_datasets.py) | `experiments.exp01_synthetic` |
-| EXP02 | [02_real_world_benchmark.py](notebooks/02_real_world_benchmark.py) | `experiments.exp02_benchmark` |
-| EXP03 | [03_parameter_sensitivity.py](notebooks/03_parameter_sensitivity.py) | `experiments.exp03_sensitivity` |
-| EXP04 | [04_original_ablation.py](notebooks/04_original_ablation.py) | `experiments.exp04_ablation` |
+| EXP01 | [01_synthetic_datasets.ipynb](notebooks/01_synthetic_datasets.ipynb) | `experiments.exp01_synthetic` |
+| EXP02 | [02_real_world_benchmark.ipynb](notebooks/02_real_world_benchmark.ipynb) | `experiments.exp02_benchmark` |
+| EXP03 | [03_parameter_sensitivity.ipynb](notebooks/03_parameter_sensitivity.ipynb) | `experiments.exp03_sensitivity` |
+| EXP04 | [04_original_ablation.ipynb](notebooks/04_original_ablation.ipynb) | `experiments.exp04_ablation` |
 
-Chưa có link Molab hoặc W&B public được cung cấp; không tạo link giả hoặc tự công bố tài nguyên. Các notebook đọc kết quả đã lưu và kiểm tra provenance, nên không cần giữ UI mở khi chạy benchmark. Data loader chỉ tải data assets từ commit cố định của tác giả, không tải mã thuật toán TANGO. Baseline chưa khả dụng được ghi rõ; KNN-SC dùng scikit-learn và không được tuyên bố là tự cài đặt.
+Chưa có link Colab hoặc W&B public được cung cấp; chưa xác minh hosted execution. Không tạo link giả hoặc tự công bố tài nguyên. Các notebook đọc kết quả đã lưu và kiểm tra provenance, nên không cần giữ UI mở khi chạy benchmark. Data loader chỉ tải data assets từ commit cố định của tác giả, không tải mã thuật toán TANGO. Baseline chưa khả dụng được ghi rõ; KNN-SC dùng scikit-learn và không được tuyên bố là tự cài đặt.
+
+## EXP05 — Custom Ablation Study
+
+EXP05A so sánh Rank, Similarity, Uniform-Matched và Uniform trên cùng initial
+dependency graph; có thêm Similarity-Scale-Matched để kiểm tra weight scale.
+EXP05B giữ nguyên toàn bộ mode-seeking, chỉ bỏ endpoint density weighting trong
+aggregation. Hai nghiên cứu này khác các ablation TANGO-a/b/c của Appendix C.6.
+Default `TANGO()` và outputs EXP01–EXP04 được giữ nguyên.
+
+EXP05 dùng normalized experimental aggregation `A_agg=A/max(1,max(A))` chung
+cho các variants, giữ raw A upstream và intra-sub-cluster C=1. Audit giải thích
+sự mơ hồ giữa Definition 1/5 và vì sao baseline mặc định vẫn dùng raw contracted
+affinity. q<K được lưu thành `insufficient_subclusters`, không có nhãn/score giả.
+
+| Study | Notebook | Runner | Google Colab | W&B |
+| --- | --- | --- | --- | --- |
+| EXP05A | [05a_dependency_weighting.ipynb](notebooks/05a_dependency_weighting.ipynb) | `experiments.exp05_ablation --study A` | Chưa xác minh hosted execution / chưa có link public | Offline trong `results/exp05_custom_ablation/core/wandb/`; chưa sync |
+| EXP05B | [05b_density_weighting.ipynb](notebooks/05b_density_weighting.ipynb) | `experiments.exp05_ablation --study B` | Chưa xác minh hosted execution / chưa có link public | Offline cùng scope; study group riêng |
+
+Core đã chạy đủ **610 cấu hình**: 450 EXP05A và160 EXP05B, 200 core samples/class,
+10 dataset seeds độc lập100–109, k20, K2. Raw ARI/NMI/ACC, diagnostics, statistics,
+failure tables và PNG/PDF nằm tại `results/exp05_custom_ablation/core/`.
+**227 tests passed**; mọi intermediate/metric của610 Core runs được kiểm tra lại.
+Smoke riêng có26 completed và2 mathematical infeasibility, không dùng làm final evidence.
+
+Việc dọn trường phiên bản nền tảng cũ trong `src/experiment_store.py` làm đổi
+fingerprint tính theo từng byte dù không đổi công thức khoa học. Khi chỉ xem
+Core/Extended đã bàn giao, bootstrap EXP05 tự chọn snapshot nguồn khớp manifest
+và kiểm tra toàn bộ source/config hashes cùng phiên bản thư viện số; cell in rõ
+review root. Loader kiểm tra kết quả giữ nguyên, không sửa manifest/metrics hay
+nới hash. Chạy smoke/full mới dùng checkout hiện tại qua subprocess và output
+mới. Khởi động lại kernel trước khi đổi nguồn review. Xem [chi tiết provenance](docs/platform_cleanup.md).
+
+Xem [hướng dẫn đầy đủ và công thức](docs/exp05_reproducibility.md),
+[paper audit](docs/exp05_paper_audit.md), [scientific findings](docs/exp05_findings.md),
+[IEEE-ready summary](docs/exp05_ieee_summary.md) và
+[delivery record](docs/exp05_delivery.md). Findings giữ cả negative results;
+không mặc định Rank hay Density luôn tốt hơn. Extended có cấu hình riêng và
+trạng thái thực thi được ghi trong delivery record.
+
+```powershell
+# Dependencies EXP05 gọn, dùng được cho hosted Linux (không có pywinpty).
+uv pip install --python .venv\Scripts\python.exe -r requirements-exp05.txt
+.\.venv\Scripts\python.exe -m pytest -q
+
+# Fresh smoke/Core; mỗi phạm vi dùng output mới.
+.\.venv\Scripts\python.exe -m scripts.run_exp05_windows --mode smoke --output results/exp05_custom_ablation/my_smoke --wandb disabled
+.\.venv\Scripts\python.exe -m scripts.run_exp05_windows --mode core --output results/exp05_custom_ablation/my_core --wandb disabled
+
+# Resume/verify run được tạo bằng checkout hiện tại; thay my_core bằng run của bạn.
+.\.venv\Scripts\python.exe -m scripts.run_exp05_windows --mode resume --output results/exp05_custom_ablation/my_core --wandb disabled
+.\.venv\Scripts\python.exe -m scripts.verify_exp05_outputs --output results/exp05_custom_ablation/my_core --report results/exp05_custom_ablation/verification/my_core.json
+# Notebook review Core đã bàn giao bằng snapshot nguồn được xác minh.
+.\.venv\Scripts\python.exe -m jupyterlab notebooks/05a_dependency_weighting.ipynb
+.\.venv\Scripts\python.exe -m jupyterlab notebooks/05b_density_weighting.ipynb
+```
+
+Hướng dẫn reproduction có commands chạy từng study, Extended, regenerate figures/
+tables, cấu hình W&B cache trong workspace, sync offline và thiết lập Google Colab.
+Không có public links giả. `results/` vẫn bị ignore theo quy tắc có sẵn; cần lưu
+artifacts kèm bản nộp hoặc chạy lại theo frozen configs.
 
 ## Academic integrity
 

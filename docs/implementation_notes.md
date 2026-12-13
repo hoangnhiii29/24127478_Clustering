@@ -58,7 +58,11 @@ ARI/NMI dùng scikit-learn; NMI normalization chọn arithmetic. ACC dùng conti
 
 Synthetic generation và spectral K-means dùng random_state=42. Các kết quả cần lưu Python/package versions, config, stage timings, warnings và trạng thái execution. Seed cố định không bảo đảm cùng kết quả tuyệt đối giữa OS/BLAS/library versions. Floating-point summation, eigensolver và K-means đều có thể dẫn đến khác biệt quanh các trường hợp gần tie. Runtime cũng phụ thuộc tải máy; không diễn giải một lần đo như benchmark hiệu năng chính thức.
 
-Notebook dùng Jupyter `.ipynb` theo điều chỉnh nền tảng được người dùng cung cấp; không dùng marimo/Molab. Không cần GPU, không tích hợp W&B trong sanity-check scope. Chỉ báo Colab đã chạy khi thật sự chạy trên Colab; local clean execution không thay thế chứng cứ đó.
+Notebook dùng Jupyter `.ipynb` và Google Colab theo quyết định đã được giảng viên
+xác nhận trong `AGENTS.md`. Không cần GPU. Debug sanity-check ban đầu không có
+W&B; các thực nghiệm EXP01–EXP05 giữ tích hợp W&B offline/online trong runner và
+hướng dẫn notebook. Chỉ báo Colab đã chạy khi thật sự chạy trên Colab; local
+clean execution không thay thế chứng cứ đó. Xem [hồ sơ chuyển đổi](notebook_platform_migration.md).
 
 ## Unresolved ambiguity
 
