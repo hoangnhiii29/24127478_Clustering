@@ -10,4 +10,5 @@ wandb/
 /data/official/Real-world/*.txt
 /results/
 /data/paper_extracted.txt
+/data/exp06/
 /notebooks/*.executed.ipynb

@@ -1,0 +1,34 @@
+{
+  "experiment": "EXP06",
+  "design": "external dataset evaluation; two-stage selection with known cluster count",
+  "selection_seed": 42,
+  "repeat_seeds": [42, 123, 2025, 2026, 3407],
+  "datasets": ["wine", "optdigits"],
+  "preprocessing": "featurewise MinMaxScaler(0,1), full feature matrix",
+  "full": {
+    "tango_k": {"start": 2, "stop_inclusive": 100, "step": 1},
+    "knn_sc_k": {"start": 2, "stop_inclusive": 100, "step": 1},
+    "kmeans_n_init": 20,
+    "agglomerative_linkages": ["ward", "complete", "average"],
+    "dbscan_min_samples": [5, 10, 20],
+    "dbscan_eps_quantiles": [0.5, 0.7, 0.8, 0.9, 0.95]
+  },
+  "smoke": {
+    "tango_k": [5, 20],
+    "knn_sc_k": [10],
+    "kmeans_n_init": 20,
+    "agglomerative_linkages": ["ward"],
+    "dbscan_min_samples": [5],
+    "dbscan_eps_quantiles": [0.9]
+  },
+  "silhouette": {"max_samples": 2000, "seed": 42, "metric": "euclidean", "dbscan_min_coverage": 0.9},
+  "dbscan_eps_policy": "quantiles of distance to min_samples-th neighbor including self, computed from X_scaled only",
+  "protocol_B": "max Silhouette, then fixed candidate order; lock before external evaluation",
+  "protocol_A": "max ARI, then NMI, ACC, fixed candidate order; same eligible candidates as B",
+  "repeat_policy": "selected stochastic configurations only; reuse selection-seed observation; no reselection",
+  "threads": 1,
+  "workers": 1,
+  "wandb_project": "tango-reproduction",
+  "wandb_group": "EXP06-New-Dataset-Evaluation",
+  "tango_aggregation": "unmodified default raw contracted Algorithm 3/A.2; documented Definition 5 scale ambiguity"
+}

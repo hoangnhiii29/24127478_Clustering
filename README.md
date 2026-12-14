@@ -202,6 +202,61 @@ tables, cấu hình W&B cache trong workspace, sync offline và thiết lập Go
 Không có public links giả. `results/` vẫn bị ignore theo quy tắc có sẵn; cần lưu
 artifacts kèm bản nộp hoặc chạy lại theo frozen configs.
 
+## EXP06 — New Dataset Evaluation
+
+Đánh giá mở rộng trên [UCI Wine](https://archive.ics.uci.edu/dataset/109/wine)
+(178×13, C=3) và [full UCI Optdigits](https://archive.ics.uci.edu/dataset/80/optical+recognition+of+handwritten+digits)
+(.tra + .tes, 5.620×64, C=10), ngoài Table 1 của paper. EXP06 nghiên cứu chất
+lượng phân cụm, so sánh baseline, lựa chọn k, modes/compression và runtime.
+Giữ full features, featurewise Min-Max, TANGO mặc định; không sử dụng PCA làm
+clustering input. K-means, DBSCAN và Agglomerative dùng scikit-learn; KNN-SC
+tái sử dụng adapter EXP02. Các baseline nâng cao chưa được xác minh vẫn ghi
+unavailable, không thay bằng thuật toán khác dưới cùng tên.
+
+| Experiment | Notebook | Runner | Hosted / tracking |
+|---|---|---|---|
+| EXP06 | [06_new_dataset_evaluation.ipynb](notebooks/06_new_dataset_evaluation.ipynb) | `experiments.exp06_new_datasets` | Colab compatibility implemented; hosted execution chưa xác minh. W&B group `EXP06-New-Dataset-Evaluation`, project `tango-reproduction`; offline logs cần sync. |
+
+Notebook mặc định **smoke**, hỗ trợ **full** và **load_results**, Drive/cache
+tùy chọn, checkpoint từng cấu hình và resume kiểm tra hashes. Full plan cố
+định 217 candidates/dataset, gồm TANGO và KNN-SC k=2,…,100. Protocol B khóa
+Silhouette selection trước external scoring; Protocol A chọn ARI rồi NMI/ACC
+từ cùng eligible pool. Known C được cung cấp; đây không phải supervised
+held-out evaluation. Repeated evaluation dùng selected configurations đã khóa
+với seeds 42,123,2025,2026,3407; không chọn lại k hay seed tốt nhất.
+
+```powershell
+.\.venv\Scripts\python.exe -m experiments.exp06_new_datasets --mode smoke --output results/exp06/smoke --cache-dir data/exp06 --wandb offline
+.\.venv\Scripts\python.exe -m experiments.exp06_new_datasets --mode full --output results/exp06/full --cache-dir data/exp06 --wandb offline
+# Resume chỉ Optdigits; completed/invalid được giữ, failed cần --retry-failed.
+.\.venv\Scripts\python.exe -m experiments.exp06_new_datasets --mode full --output results/exp06/full --cache-dir data/exp06 --datasets optdigits --wandb offline
+.\.venv\Scripts\python.exe -m experiments.exp06_new_datasets --mode load_results --output results/exp06/full
+.\.venv\Scripts\python.exe -m scripts.verify_exp06_outputs --output results/exp06/full --report results/exp06/verification/full.json
+```
+
+Đọc [hướng dẫn Colab từng cell và resume](docs/exp06_reproducibility.md),
+[paper audit và giới hạn phương pháp](docs/exp06_paper_audit.md),
+[nội dung IEEE](docs/exp06_ieee_summary.md) và
+[hồ sơ bàn giao](docs/exp06_delivery.md). Artifacts tại `results/exp06/` gồm
+actual predictions, hashes, selection locks, completion/failure tables, PNG/PDF,
+diagnostics, repeated metrics và W&B offline directories. Kết quả/metadata có
+thể được lưu trong Drive; dữ liệu cache tự tải nằm ngoài Git theo convention.
+Không tự động push/publish. Notebook EXP06 chưa được push nên chưa có link
+GitHub/Colab tới phiên bản mới; chưa có W&B public URL được xác minh.
+
+Full local đã chạy đủ434 search +40 repeat runs:448 completed,26 invalid,
+0 failed/pending;269 tests passed. [Phân tích RQ1–RQ6](docs/exp06_findings.md)
+giữ cả việc Ward tốt hơn TANGO trên Wine và khoảng cách oracle/Silhouette.
+Notebook lưu outputs thật từ local full-artifact review bằng fresh kernel;
+config mặc định vẫn là smoke. Colab hosted execution và W&B sync còn pending.
+Hai fits đi qua gián đoạn tool host được giữ raw times và đánh dấu riêng khi
+phân tích tốc độ. Source/results archives có trong `results/exp06/delivery/`.
+
+Thêm runner làm thay đổi fingerprint toàn cục của workflows cũ; giữ nguyên
+artifacts EXP01–EXP05 và dùng nguồn/snapshot đã khớp manifest của chúng theo
+hướng dẫn có sẵn. EXP06 có fingerprint nguồn tính toán riêng, không phụ thuộc
+việc sửa hình hoặc tài liệu.
+
 ## Academic integrity
 
 Implementation và tests được xây độc lập từ paper bằng Python, NumPy/SciPy/scikit-learn; không sao chép, dịch, sửa trực tiếp, import hoặc sử dụng lại source code TANGO của tác giả hay bên thứ ba. Có AI hỗ trợ triển khai và tài liệu; sinh viên cần tự đọc, kiểm chứng và giải thích mọi thành phần khi vấn đáp.
