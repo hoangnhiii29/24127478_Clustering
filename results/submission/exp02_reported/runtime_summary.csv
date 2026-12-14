@@ -1,0 +1,177 @@
+dataset,algorithm,status,count,sum,mean,min,max
+CongressEW,CPF,unavailable,0,0.0,NA,NA,NA
+CongressEW,DCDP-ASC,unavailable,0,0.0,NA,NA,NA
+CongressEW,DEMOS,unavailable,0,0.0,NA,NA,NA
+CongressEW,DPC-DBFN,unavailable,0,0.0,NA,NA,NA
+CongressEW,KNN-SC,completed,1,0.02317880000191508,0.02317880000191508,0.02317880000191508,0.02317880000191508
+CongressEW,LDP-MST,unavailable,0,0.0,NA,NA,NA
+CongressEW,LDP-SC,unavailable,0,0.0,NA,NA,NA
+CongressEW,NDP-Kmeans,unavailable,0,0.0,NA,NA,NA
+CongressEW,QKSPP,unavailable,0,0.0,NA,NA,NA
+CongressEW,TANGO,completed,1,0.2514091000048211,0.2514091000048211,0.2514091000048211,0.2514091000048211
+CongressEW,USPEC,unavailable,0,0.0,NA,NA,NA
+Leukemia,CPF,unavailable,0,0.0,NA,NA,NA
+Leukemia,DCDP-ASC,unavailable,0,0.0,NA,NA,NA
+Leukemia,DEMOS,unavailable,0,0.0,NA,NA,NA
+Leukemia,DPC-DBFN,unavailable,0,0.0,NA,NA,NA
+Leukemia,KNN-SC,completed,1,0.017423700002836995,0.017423700002836995,0.017423700002836995,0.017423700002836995
+Leukemia,LDP-MST,unavailable,0,0.0,NA,NA,NA
+Leukemia,LDP-SC,unavailable,0,0.0,NA,NA,NA
+Leukemia,NDP-Kmeans,unavailable,0,0.0,NA,NA,NA
+Leukemia,QKSPP,unavailable,0,0.0,NA,NA,NA
+Leukemia,TANGO,completed,1,0.1207875000036438,0.1207875000036438,0.1207875000036438,0.1207875000036438
+Leukemia,USPEC,unavailable,0,0.0,NA,NA,NA
+MNIST (AE),CPF,unavailable,0,0.0,NA,NA,NA
+MNIST (AE),DCDP-ASC,unavailable,0,0.0,NA,NA,NA
+MNIST (AE),DEMOS,unavailable,0,0.0,NA,NA,NA
+MNIST (AE),DPC-DBFN,unavailable,0,0.0,NA,NA,NA
+MNIST (AE),KNN-SC,completed,1,4.093297699997493,4.093297699997493,4.093297699997493,4.093297699997493
+MNIST (AE),LDP-MST,unavailable,0,0.0,NA,NA,NA
+MNIST (AE),LDP-SC,unavailable,0,0.0,NA,NA,NA
+MNIST (AE),NDP-Kmeans,unavailable,0,0.0,NA,NA,NA
+MNIST (AE),QKSPP,unavailable,0,0.0,NA,NA,NA
+MNIST (AE),TANGO,completed,1,37.634152300001006,37.634152300001006,37.634152300001006,37.634152300001006
+MNIST (AE),USPEC,unavailable,0,0.0,NA,NA,NA
+Umist (AE),CPF,unavailable,0,0.0,NA,NA,NA
+Umist (AE),DCDP-ASC,unavailable,0,0.0,NA,NA,NA
+Umist (AE),DEMOS,unavailable,0,0.0,NA,NA,NA
+Umist (AE),DPC-DBFN,unavailable,0,0.0,NA,NA,NA
+Umist (AE),KNN-SC,completed,1,0.06065899999521207,0.06065899999521207,0.06065899999521207,0.06065899999521207
+Umist (AE),LDP-MST,unavailable,0,0.0,NA,NA,NA
+Umist (AE),LDP-SC,unavailable,0,0.0,NA,NA,NA
+Umist (AE),NDP-Kmeans,unavailable,0,0.0,NA,NA,NA
+Umist (AE),QKSPP,unavailable,0,0.0,NA,NA,NA
+Umist (AE),TANGO,completed,1,0.3645692999998573,0.3645692999998573,0.3645692999998573,0.3645692999998573
+Umist (AE),USPEC,unavailable,0,0.0,NA,NA,NA
+banknote,CPF,unavailable,0,0.0,NA,NA,NA
+banknote,DCDP-ASC,unavailable,0,0.0,NA,NA,NA
+banknote,DEMOS,unavailable,0,0.0,NA,NA,NA
+banknote,DPC-DBFN,unavailable,0,0.0,NA,NA,NA
+banknote,KNN-SC,completed,1,0.04584459999750834,0.04584459999750834,0.04584459999750834,0.04584459999750834
+banknote,LDP-MST,unavailable,0,0.0,NA,NA,NA
+banknote,LDP-SC,unavailable,0,0.0,NA,NA,NA
+banknote,NDP-Kmeans,unavailable,0,0.0,NA,NA,NA
+banknote,QKSPP,unavailable,0,0.0,NA,NA,NA
+banknote,TANGO,completed,1,2.648331500000495,2.648331500000495,2.648331500000495,2.648331500000495
+banknote,USPEC,unavailable,0,0.0,NA,NA,NA
+heartEW,CPF,unavailable,0,0.0,NA,NA,NA
+heartEW,DCDP-ASC,unavailable,0,0.0,NA,NA,NA
+heartEW,DEMOS,unavailable,0,0.0,NA,NA,NA
+heartEW,DPC-DBFN,unavailable,0,0.0,NA,NA,NA
+heartEW,KNN-SC,completed,1,0.11315900000045076,0.11315900000045076,0.11315900000045076,0.11315900000045076
+heartEW,LDP-MST,unavailable,0,0.0,NA,NA,NA
+heartEW,LDP-SC,unavailable,0,0.0,NA,NA,NA
+heartEW,NDP-Kmeans,unavailable,0,0.0,NA,NA,NA
+heartEW,QKSPP,unavailable,0,0.0,NA,NA,NA
+heartEW,TANGO,completed,1,0.2697852000055718,0.2697852000055718,0.2697852000055718,0.2697852000055718
+heartEW,USPEC,unavailable,0,0.0,NA,NA,NA
+ionosphereEW,CPF,unavailable,0,0.0,NA,NA,NA
+ionosphereEW,DCDP-ASC,unavailable,0,0.0,NA,NA,NA
+ionosphereEW,DEMOS,unavailable,0,0.0,NA,NA,NA
+ionosphereEW,DPC-DBFN,unavailable,0,0.0,NA,NA,NA
+ionosphereEW,KNN-SC,completed,1,0.01814849999936996,0.01814849999936996,0.01814849999936996,0.01814849999936996
+ionosphereEW,LDP-MST,unavailable,0,0.0,NA,NA,NA
+ionosphereEW,LDP-SC,unavailable,0,0.0,NA,NA,NA
+ionosphereEW,NDP-Kmeans,unavailable,0,0.0,NA,NA,NA
+ionosphereEW,QKSPP,unavailable,0,0.0,NA,NA,NA
+ionosphereEW,TANGO,completed,1,0.27132800000254065,0.27132800000254065,0.27132800000254065,0.27132800000254065
+ionosphereEW,USPEC,unavailable,0,0.0,NA,NA,NA
+isolet1234,CPF,unavailable,0,0.0,NA,NA,NA
+isolet1234,DCDP-ASC,unavailable,0,0.0,NA,NA,NA
+isolet1234,DEMOS,unavailable,0,0.0,NA,NA,NA
+isolet1234,DPC-DBFN,unavailable,0,0.0,NA,NA,NA
+isolet1234,KNN-SC,completed,1,2.7853962000008323,2.7853962000008323,2.7853962000008323,2.7853962000008323
+isolet1234,LDP-MST,unavailable,0,0.0,NA,NA,NA
+isolet1234,LDP-SC,unavailable,0,0.0,NA,NA,NA
+isolet1234,NDP-Kmeans,unavailable,0,0.0,NA,NA,NA
+isolet1234,QKSPP,unavailable,0,0.0,NA,NA,NA
+isolet1234,TANGO,completed,1,87.36773150000226,87.36773150000226,87.36773150000226,87.36773150000226
+isolet1234,USPEC,unavailable,0,0.0,NA,NA,NA
+mfeat-zer,CPF,unavailable,0,0.0,NA,NA,NA
+mfeat-zer,DCDP-ASC,unavailable,0,0.0,NA,NA,NA
+mfeat-zer,DEMOS,unavailable,0,0.0,NA,NA,NA
+mfeat-zer,DPC-DBFN,unavailable,0,0.0,NA,NA,NA
+mfeat-zer,KNN-SC,completed,1,0.08313070000440348,0.08313070000440348,0.08313070000440348,0.08313070000440348
+mfeat-zer,LDP-MST,unavailable,0,0.0,NA,NA,NA
+mfeat-zer,LDP-SC,unavailable,0,0.0,NA,NA,NA
+mfeat-zer,NDP-Kmeans,unavailable,0,0.0,NA,NA,NA
+mfeat-zer,QKSPP,unavailable,0,0.0,NA,NA,NA
+mfeat-zer,TANGO,completed,1,3.9436319999949774,3.9436319999949774,3.9436319999949774,3.9436319999949774
+mfeat-zer,USPEC,unavailable,0,0.0,NA,NA,NA
+segmentation,CPF,unavailable,0,0.0,NA,NA,NA
+segmentation,DCDP-ASC,unavailable,0,0.0,NA,NA,NA
+segmentation,DEMOS,unavailable,0,0.0,NA,NA,NA
+segmentation,DPC-DBFN,unavailable,0,0.0,NA,NA,NA
+segmentation,KNN-SC,completed,1,0.18412009999883594,0.18412009999883594,0.18412009999883594,0.18412009999883594
+segmentation,LDP-MST,unavailable,0,0.0,NA,NA,NA
+segmentation,LDP-SC,unavailable,0,0.0,NA,NA,NA
+segmentation,NDP-Kmeans,unavailable,0,0.0,NA,NA,NA
+segmentation,QKSPP,unavailable,0,0.0,NA,NA,NA
+segmentation,TANGO,completed,1,6.948566200000641,6.948566200000641,6.948566200000641,6.948566200000641
+segmentation,USPEC,unavailable,0,0.0,NA,NA,NA
+semeion,CPF,unavailable,0,0.0,NA,NA,NA
+semeion,DCDP-ASC,unavailable,0,0.0,NA,NA,NA
+semeion,DEMOS,unavailable,0,0.0,NA,NA,NA
+semeion,DPC-DBFN,unavailable,0,0.0,NA,NA,NA
+semeion,KNN-SC,completed,1,0.46219449999625795,0.46219449999625795,0.46219449999625795,0.46219449999625795
+semeion,LDP-MST,unavailable,0,0.0,NA,NA,NA
+semeion,LDP-SC,unavailable,0,0.0,NA,NA,NA
+semeion,NDP-Kmeans,unavailable,0,0.0,NA,NA,NA
+semeion,QKSPP,unavailable,0,0.0,NA,NA,NA
+semeion,TANGO,completed,1,2.9941723000010825,2.9941723000010825,2.9941723000010825,2.9941723000010825
+semeion,USPEC,unavailable,0,0.0,NA,NA,NA
+semeionEW,CPF,unavailable,0,0.0,NA,NA,NA
+semeionEW,DCDP-ASC,unavailable,0,0.0,NA,NA,NA
+semeionEW,DEMOS,unavailable,0,0.0,NA,NA,NA
+semeionEW,DPC-DBFN,unavailable,0,0.0,NA,NA,NA
+semeionEW,KNN-SC,completed,1,0.47684129999834113,0.47684129999834113,0.47684129999834113,0.47684129999834113
+semeionEW,LDP-MST,unavailable,0,0.0,NA,NA,NA
+semeionEW,LDP-SC,unavailable,0,0.0,NA,NA,NA
+semeionEW,NDP-Kmeans,unavailable,0,0.0,NA,NA,NA
+semeionEW,QKSPP,unavailable,0,0.0,NA,NA,NA
+semeionEW,TANGO,completed,1,2.937239699997008,2.937239699997008,2.937239699997008,2.937239699997008
+semeionEW,USPEC,unavailable,0,0.0,NA,NA,NA
+synthetic-control,CPF,unavailable,0,0.0,NA,NA,NA
+synthetic-control,DCDP-ASC,unavailable,0,0.0,NA,NA,NA
+synthetic-control,DEMOS,unavailable,0,0.0,NA,NA,NA
+synthetic-control,DPC-DBFN,unavailable,0,0.0,NA,NA,NA
+synthetic-control,KNN-SC,completed,1,0.03600010000081966,0.03600010000081966,0.03600010000081966,0.03600010000081966
+synthetic-control,LDP-MST,unavailable,0,0.0,NA,NA,NA
+synthetic-control,LDP-SC,unavailable,0,0.0,NA,NA,NA
+synthetic-control,NDP-Kmeans,unavailable,0,0.0,NA,NA,NA
+synthetic-control,QKSPP,unavailable,0,0.0,NA,NA,NA
+synthetic-control,TANGO,completed,1,0.5183491999996477,0.5183491999996477,0.5183491999996477,0.5183491999996477
+synthetic-control,USPEC,unavailable,0,0.0,NA,NA,NA
+ver2,CPF,unavailable,0,0.0,NA,NA,NA
+ver2,DCDP-ASC,unavailable,0,0.0,NA,NA,NA
+ver2,DEMOS,unavailable,0,0.0,NA,NA,NA
+ver2,DPC-DBFN,unavailable,0,0.0,NA,NA,NA
+ver2,KNN-SC,completed,1,0.04330879999906756,0.04330879999906756,0.04330879999906756,0.04330879999906756
+ver2,LDP-MST,unavailable,0,0.0,NA,NA,NA
+ver2,LDP-SC,unavailable,0,0.0,NA,NA,NA
+ver2,NDP-Kmeans,unavailable,0,0.0,NA,NA,NA
+ver2,QKSPP,unavailable,0,0.0,NA,NA,NA
+ver2,TANGO,completed,1,0.193080099998042,0.193080099998042,0.193080099998042,0.193080099998042
+ver2,USPEC,unavailable,0,0.0,NA,NA,NA
+waveform,CPF,unavailable,0,0.0,NA,NA,NA
+waveform,DCDP-ASC,unavailable,0,0.0,NA,NA,NA
+waveform,DEMOS,unavailable,0,0.0,NA,NA,NA
+waveform,DPC-DBFN,unavailable,0,0.0,NA,NA,NA
+waveform,KNN-SC,completed,1,1.7050650000019232,1.7050650000019232,1.7050650000019232,1.7050650000019232
+waveform,LDP-MST,unavailable,0,0.0,NA,NA,NA
+waveform,LDP-SC,unavailable,0,0.0,NA,NA,NA
+waveform,NDP-Kmeans,unavailable,0,0.0,NA,NA,NA
+waveform,QKSPP,unavailable,0,0.0,NA,NA,NA
+waveform,TANGO,completed,1,8.482382100002724,8.482382100002724,8.482382100002724,8.482382100002724
+waveform,USPEC,unavailable,0,0.0,NA,NA,NA
+wdbc,CPF,unavailable,0,0.0,NA,NA,NA
+wdbc,DCDP-ASC,unavailable,0,0.0,NA,NA,NA
+wdbc,DEMOS,unavailable,0,0.0,NA,NA,NA
+wdbc,DPC-DBFN,unavailable,0,0.0,NA,NA,NA
+wdbc,KNN-SC,completed,1,0.07915289999800734,0.07915289999800734,0.07915289999800734,0.07915289999800734
+wdbc,LDP-MST,unavailable,0,0.0,NA,NA,NA
+wdbc,LDP-SC,unavailable,0,0.0,NA,NA,NA
+wdbc,NDP-Kmeans,unavailable,0,0.0,NA,NA,NA
+wdbc,QKSPP,unavailable,0,0.0,NA,NA,NA
+wdbc,TANGO,completed,1,1.6818944999977248,1.6818944999977248,1.6818944999977248,1.6818944999977248
+wdbc,USPEC,unavailable,0,0.0,NA,NA,NA

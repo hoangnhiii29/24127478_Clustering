@@ -17,6 +17,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
+from .portable_paths import artifact_path
 
 DATASETS = ["wdbc", "heartEW", "segmentation", "semeion", "semeionEW", "ver2",
             "synthetic-control", "waveform", "CongressEW", "mfeat-zer",
@@ -107,10 +108,12 @@ def _selected(frame, distinguish_variants=False):
 def _resolve_path(value, output):
     if value is None or not isinstance(value, (str, Path)):
         return None
-    path = Path(value)
-    for candidate in [path, output / path, output.parent / path]:
-        if candidate.is_file():
-            return candidate
+    try:
+        candidate = artifact_path(output, value)
+    except ValueError:
+        return None
+    if candidate.is_file():
+        return candidate
     return None
 
 
@@ -638,7 +641,7 @@ def generate_artifacts(experiment, output_dir, records):
     return paths
 
 
-def load_artifact_bundle(output_dir, expected_experiment=None):
+def load_artifact_bundle(output_dir, expected_experiment=None, *, historical_source=None):
     """Load a run's manifest/results and check any recorded artifact SHA256 hashes.
 
     A missing hash inventory is reported as unverified rather than treated as a
@@ -663,7 +666,7 @@ def load_artifact_bundle(output_dir, expected_experiment=None):
     if manifest_path.exists():
         try:
             from src.experiment_store import validate_run
-            provenance = validate_run(output, check_current_source=True)
+            provenance = validate_run(output, check_current_source=True, historical_source=historical_source)
         except (ImportError, OSError, ValueError, KeyError, TypeError) as error:
             provenance = {"valid": False, "errors": [f"Provenance validation unavailable: {error}"]}
     observed_experiment = manifest.get("experiment", manifest.get("experiment_id"))

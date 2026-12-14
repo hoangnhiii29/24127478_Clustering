@@ -7,6 +7,7 @@ environment identifiers rather than pooling sessions with different hardware.
 """
 
 from __future__ import annotations
+from src.portable_paths import artifact_path
 
 from collections import Counter, defaultdict
 import json
@@ -99,7 +100,7 @@ def _save(figure, output, name, caption, figures):
 def _prediction(output, record):
     for relative, checksum in record.get("output_hashes", {}).items():
         if str(relative).endswith(".npz") and "predictions" in str(relative):
-            path = output / relative
+            path = artifact_path(output, relative)
             if not path.is_file() or digest_file(path) != checksum:
                 raise ValueError(f"Invalid prediction artifact: {relative}")
             with np.load(path, allow_pickle=False) as arrays:
@@ -588,7 +589,7 @@ def generate_artifacts(output):
         if record is not None:
             if record.get("status") == "completed":
                 for relative, checksum in record.get("output_hashes", {}).items():
-                    path = output / relative
+                    path = artifact_path(output, relative)
                     if not path.is_file() or digest_file(path) != checksum:
                         raise ValueError(f"Corrupt completed artifact: {relative}")
             record["runtime_comparable"] = identifier not in runtime_exclusions

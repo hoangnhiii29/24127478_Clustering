@@ -90,6 +90,12 @@ def build(spec):
     `resume` tiếp tục đúng output directory và kiểm tra source/data hashes.
     Thiếu artifacts hiển thị pending; notebook không tự tạo metrics.
 
+    Review chọn scope công khai: `TANGO_RUN_DIR` chỉ định run cụ thể;
+    `TANGO_REVIEW_SCOPE=full` chọn full EXP03/EXP04;
+    `TANGO_BENCHMARK_STAGE=grid` chọn grid EXP02 (mặc định `reported`).
+    Mặc định EXP03 vẫn checkpoint, EXP04 vẫn smoke cho tới khi anchors full
+    được người dùng duyệt. Chọn full không tự cấp trust hoặc chạy scientific fits.
+
     Trước lần thực nghiệm mới, chuẩn bị data assets cố định bằng
     `python -m scripts.prepare_datasets` từ project root (cần network).
     Trong Colab: `subprocess.run([sys.executable, "-m", "scripts.prepare_datasets"], check=True)`.
@@ -98,13 +104,15 @@ def build(spec):
     ''')
     code(f'''
         RUN_DIRECTORY = os.environ.get("TANGO_RUN_DIR", "")
-        EXECUTE_EXPERIMENT = os.environ.get("TANGO_EXECUTE_EXPERIMENT") == "1"
-        EXECUTION_MODE = os.environ.get("TANGO_EXECUTION_MODE", "smoke")
+        EXECUTE_EXPERIMENT = WORKFLOW_MODE in ("fresh", "resume") or os.environ.get("TANGO_EXECUTE_EXPERIMENT") == "1"
+        EXECUTION_MODE = "resume" if WORKFLOW_MODE == "resume" else os.environ.get("TANGO_EXECUTION_MODE", "smoke")
         OUTPUT_DIRECTORY = os.environ.get(
-            "TANGO_EXPERIMENT_OUTPUT", "results/reproduction/{identifier.lower()}_colab_smoke")
-        WANDB_MODE = "offline"
-        STAGE = "reported"  # EXP02: "grid" selects existing Stage B protocol.
+            "TANGO_EXPERIMENT_OUTPUT", f"results/reproduction/{identifier.lower()}_notebook_{{__import__('time').time_ns()}}")
+        WANDB_MODE = os.environ.get("TANGO_WANDB_MODE", "offline")
+        STAGE = os.environ.get("TANGO_BENCHMARK_STAGE", "reported")
         if EXECUTE_EXPERIMENT:
+            if EXECUTION_MODE == "resume" and not os.environ.get("TANGO_EXPERIMENT_OUTPUT"):
+                raise ValueError("Resume requires explicit TANGO_EXPERIMENT_OUTPUT")
             if EXECUTION_MODE not in ("smoke", "full", "resume"):
                 raise ValueError("EXECUTION_MODE must be smoke, full or resume")
             _command = [sys.executable, "-m", "experiments.{module}",
@@ -126,10 +134,16 @@ def build(spec):
                 continue
             if _manifest.get("experiment", _manifest.get("experiment_id")) == "{identifier}":
                 run_options.append(str(_manifest_path.parent.relative_to(project_root)))
-        selected_run = RUN_DIRECTORY or (run_options[0] if run_options else "No run artifacts yet")
+        from scripts.notebook_runtime import select_historical_run
+        selected_run = select_historical_run(project_root, "{identifier}", RUN_DIRECTORY)
         run_directory = project_root / selected_run
-        bundle = load_artifact_bundle(run_directory, expected_experiment="{identifier}")
+        from scripts.notebook_runtime import historical_source_for
+        producer_source = historical_source_for(project_root, run_directory, execute=EXECUTE_EXPERIMENT)
+        bundle = load_artifact_bundle(run_directory, expected_experiment="{identifier}", historical_source=producer_source)
+        print("Producer source identity:", bundle["manifest"].get("implementation", {{}}).get("sha256"))
         print("Selected run:", selected_run)
+        print("Requested review scope:", os.environ.get("TANGO_REVIEW_SCOPE", "default"),
+              "benchmark stage:", os.environ.get("TANGO_BENCHMARK_STAGE", "reported"))
         print("Available runs:", run_options)
         _metadata = bundle["manifest"]
         _mode = _metadata.get("execution_mode", _metadata.get("mode", "NO ARTIFACTS"))
@@ -140,7 +154,7 @@ def build(spec):
             f"Manifest experiment: **{{_metadata.get('experiment', _metadata.get('experiment_id', 'NO ARTIFACTS'))}}**. "
             f"Execution mode: **{{_mode}}**. Reproduction status: **{{_scope}}**. "
             f"Artifact integrity: **{{bundle['integrity_status']}}**. "
-            f"Current source/dataset provenance: **{{_provenance_label}}**. "
+            f"Verified producer source/dataset provenance: **{{_provenance_label}}**. "
             f"Validation errors: {{_provenance.get('errors', [])}}. "
             "Smoke results must not be interpreted as full reproduction. "
             "Artifact hash checks do not replace current source/dataset provenance validation."))

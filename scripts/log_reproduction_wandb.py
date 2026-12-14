@@ -20,11 +20,12 @@ def main(argv=None):
     parser.add_argument("--mode", choices=["offline","online","disabled"], default="offline")
     parser.add_argument("--project")
     parser.add_argument("--entity")
+    parser.add_argument("--tracking-output", type=Path, help="New tracking-only directory; never overwrite existing tracking evidence")
     args = parser.parse_args(argv)
     if args.mode == "online" and not args.project:
         parser.error("Online tracking requires --project")
-    folder = ROOT / "results" / "reproduction_tracking"
-    folder.mkdir(parents=True,exist_ok=True)
+    folder = (args.tracking_output or ROOT / "results" / "reproduction_tracking" / (str(__import__("time").time_ns()) + "_" + str(os.getpid()))).resolve()
+    folder.mkdir(parents=True, exist_ok=False)
     for name in ("WANDB_CONFIG_DIR","WANDB_CACHE_DIR","WANDB_DATA_DIR"):
         target = folder / name.lower()
         target.mkdir(exist_ok=True)
@@ -59,8 +60,8 @@ def main(argv=None):
             run.log({"configurations":wandb.Table(columns=fields,data=table_data)})
             run.summary.update({"reproduction_status":manifest["reproduction_status"],
                 **{f"count_{status}":count for status,count in manifest["status_counts"].items()}})
-            record = {"experiment":manifest["experiment"],"source_output":str(output.relative_to(ROOT)),
-                "mode":args.mode,"run_id":run.id,"run_directory":str(Path(run.dir).relative_to(ROOT)),
+            record = {"experiment":manifest["experiment"],"source_output":output.relative_to(ROOT).as_posix() if output.is_relative_to(ROOT) else str(output),
+                "mode":args.mode,"run_id":run.id,"run_directory":Path(run.dir).relative_to(folder).as_posix(), "tracking_root":str(folder),
                 "logged_rows":len(rows),"manifest_sha256":digest_file(output/"manifest.json"),
                 "timestamp":utc_now(),"raw_data_uploaded":False}
         save_json(folder/(output.name+"_tracking.json"),record)

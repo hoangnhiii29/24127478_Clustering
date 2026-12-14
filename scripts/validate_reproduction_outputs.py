@@ -1,5 +1,6 @@
 """Re-evaluate persisted predictions against unchanged dataset labels."""
 
+from src.portable_paths import artifact_path
 import argparse
 import json
 from pathlib import Path
@@ -38,9 +39,7 @@ def validate_predictions(output):
         dataset = record["dataset"]
         if dataset not in labels:
             _, labels[dataset], _ = load_dataset(dataset)
-        path = Path(record["labels_path"])
-        if not path.is_absolute():
-            path = output / path
+        path = artifact_path(output, record["labels_path"])
         predictions = np.load(path, allow_pickle=False)
         try:
             observed = evaluate_clustering(labels[dataset], predictions)

@@ -1,0 +1,11 @@
+dataset,algorithm,planned,attempted,successful,invalid,failed,pending
+optdigits,Agglomerative,3,3,3,0,0,0
+optdigits,DBSCAN,15,15,15,0,0,0
+optdigits,K-means,1,1,1,0,0,0
+optdigits,KNN-SC,99,99,99,0,0,0
+optdigits,TANGO,99,99,99,0,0,0
+wine,Agglomerative,3,3,3,0,0,0
+wine,DBSCAN,15,15,15,0,0,0
+wine,K-means,1,1,1,0,0,0
+wine,KNN-SC,99,99,99,0,0,0
+wine,TANGO,99,99,73,26,0,0

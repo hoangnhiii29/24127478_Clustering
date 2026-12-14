@@ -1,0 +1,125 @@
+{
+  "schema": "TANGO-historical-registry-1",
+  "trust_policy": "Review requires this Git-versioned manifest SHA256 anchor plus verified producer source bytes and all recorded hashes. No URL has been published.",
+  "runs": {
+    "a21ff74a08b6db37c9968c86809ac6ff920f7504f94949e0862135623eda3278": {
+      "manifest_path": "results/reproduction/exp01_full/manifest.json",
+      "implementation_sha256": "a87b075f9dec265cc5bbf24e9a3b4b1b49779c9633866ca5ae2dc9d8ec4de583",
+      "source_revision": "3812d7c5c44db356dee0f35e1315f5a9242739fb",
+      "experiment": "EXP01",
+      "scope": "full"
+    },
+    "f51b06bf5ea1136cb26b92e40d8f775163a30569d7ddf8bddfdc77368e6eb7df": {
+      "manifest_path": "results/reproduction/exp01_smoke/manifest.json",
+      "implementation_sha256": "a87b075f9dec265cc5bbf24e9a3b4b1b49779c9633866ca5ae2dc9d8ec4de583",
+      "source_revision": "3812d7c5c44db356dee0f35e1315f5a9242739fb",
+      "experiment": "EXP01",
+      "scope": "smoke"
+    },
+    "63a32205e8fe332ff9391e6c67fc6b9391a0a77104e7f8981aeb150ba04a5343": {
+      "manifest_path": "results/reproduction/exp02_reported/manifest.json",
+      "implementation_sha256": "a87b075f9dec265cc5bbf24e9a3b4b1b49779c9633866ca5ae2dc9d8ec4de583",
+      "source_revision": "3812d7c5c44db356dee0f35e1315f5a9242739fb",
+      "experiment": "EXP02",
+      "scope": "full"
+    },
+    "60610a3bfe82294c191d5cee3b41ff165771a3fcb9bc4c1469822fcbcd1ea80d": {
+      "manifest_path": "results/reproduction/exp02_smoke/manifest.json",
+      "implementation_sha256": "a87b075f9dec265cc5bbf24e9a3b4b1b49779c9633866ca5ae2dc9d8ec4de583",
+      "source_revision": "3812d7c5c44db356dee0f35e1315f5a9242739fb",
+      "experiment": "EXP02",
+      "scope": "smoke"
+    },
+    "77793d547a99721d3f141c21ed46a7969447e407ad147b7a91fa4c857fa986e8": {
+      "manifest_path": "results/reproduction/exp03_checkpoint/manifest.json",
+      "implementation_sha256": "a87b075f9dec265cc5bbf24e9a3b4b1b49779c9633866ca5ae2dc9d8ec4de583",
+      "source_revision": "3812d7c5c44db356dee0f35e1315f5a9242739fb",
+      "experiment": "EXP03",
+      "scope": "full"
+    },
+    "a3eea16443fd590714a1168f91d0b3e500eb284f63b24ee8c0120aae236a024e": {
+      "manifest_path": "results/reproduction/exp03_smoke/manifest.json",
+      "implementation_sha256": "a87b075f9dec265cc5bbf24e9a3b4b1b49779c9633866ca5ae2dc9d8ec4de583",
+      "source_revision": "3812d7c5c44db356dee0f35e1315f5a9242739fb",
+      "experiment": "EXP03",
+      "scope": "smoke"
+    },
+    "d7ed0ab42999a212e4d88db28e89dd81b7ef9a9085156da4ce2d3754c1f6b9b8": {
+      "manifest_path": "results/reproduction/exp04_smoke/manifest.json",
+      "implementation_sha256": "a87b075f9dec265cc5bbf24e9a3b4b1b49779c9633866ca5ae2dc9d8ec4de583",
+      "source_revision": "3812d7c5c44db356dee0f35e1315f5a9242739fb",
+      "experiment": "EXP04",
+      "scope": "smoke"
+    },
+    "d913fea71a4a22d87419ed00beaa1c383eec01db21f748c40be23e83aa92c83a": {
+      "manifest_path": "results/exp05_custom_ablation/core/manifest.json",
+      "implementation_sha256": "87980623f2c72f4a60777ce566f743cc49d84c79017bd4791d2246727e881572",
+      "source_revision": "345da7d7c2800e675144cea7ab362cb17e19d239",
+      "experiment": "EXP05",
+      "scope": "core"
+    },
+    "e585339e09f6d3ea4522f4564f4c9350b99c8a03cec663202735ca5e449b7302": {
+      "manifest_path": "results/exp05_custom_ablation/extended/manifest.json",
+      "implementation_sha256": "87980623f2c72f4a60777ce566f743cc49d84c79017bd4791d2246727e881572",
+      "source_revision": "345da7d7c2800e675144cea7ab362cb17e19d239",
+      "experiment": "EXP05",
+      "scope": "extended"
+    },
+    "7153d5271bd0cd039bfa5ec9bdc096aca3f694dcfcea2d2d0cb0cd498c90a402": {
+      "manifest_path": "results/exp05_custom_ablation/smoke_verified/manifest.json",
+      "implementation_sha256": "87980623f2c72f4a60777ce566f743cc49d84c79017bd4791d2246727e881572",
+      "source_revision": "345da7d7c2800e675144cea7ab362cb17e19d239",
+      "experiment": "EXP05",
+      "scope": "smoke"
+    },
+    "7047da00213e405905184a74b3fbf37a3d13375785e9e6f6f185b89284bfd23c": {
+      "manifest_path": "results/exp06/full/manifest.json",
+      "implementation_sha256": "81851d96125c2946b6c5f6cb22340f3664eb3b6bc04794ed57676c254bb27465",
+      "source_revision": "92af1b89dfb277e3a2635f56bc674653fbbd573b",
+      "experiment": "EXP06",
+      "scope": "full"
+    },
+    "daf476b473514a00e6c4a05f703ee49e9bcdcadad85a9e64586a70b0eba1ef90": {
+      "manifest_path": "results/exp06/notebook_smoke/manifest.json",
+      "implementation_sha256": "81851d96125c2946b6c5f6cb22340f3664eb3b6bc04794ed57676c254bb27465",
+      "source_revision": "92af1b89dfb277e3a2635f56bc674653fbbd573b",
+      "experiment": "EXP06",
+      "scope": "smoke"
+    },
+    "0a9b2719b4b1536fddc63555b79bcd9cb2ae95657830c97993dbc0255c350459": {
+      "manifest_path": "results/exp06/smoke/manifest.json",
+      "implementation_sha256": "81851d96125c2946b6c5f6cb22340f3664eb3b6bc04794ed57676c254bb27465",
+      "source_revision": "92af1b89dfb277e3a2635f56bc674653fbbd573b",
+      "experiment": "EXP06",
+      "scope": "smoke"
+    },
+    "5bfdd573e465b98b8e328d55b1cc273a2eb0be09af116c7d227b4c1dd75e77fa": {
+      "manifest_path": "results/reproduction/exp02_grid/manifest.json",
+      "implementation_sha256": "a87b075f9dec265cc5bbf24e9a3b4b1b49779c9633866ca5ae2dc9d8ec4de583",
+      "source_revision": "3812d7c5c44db356dee0f35e1315f5a9242739fb",
+      "experiment": "EXP02",
+      "scope": "full",
+      "stage": "grid"
+    },
+    "2d5949120ed4d5a7b79f88a2f48ea2f41f1e8f3256161e7c204934c73921de01": {
+      "manifest_path": "results/reproduction/exp03_full/manifest.json",
+      "implementation_sha256": "a87b075f9dec265cc5bbf24e9a3b4b1b49779c9633866ca5ae2dc9d8ec4de583",
+      "source_revision": "3812d7c5c44db356dee0f35e1315f5a9242739fb",
+      "experiment": "EXP03",
+      "scope": "full",
+      "stage": "reported"
+    },
+    "100657828d7b49b723158379e112b54659ba219af309b18330e21468a3bc3ba6": {
+      "manifest_path": "results/reproduction/exp04_full/manifest.json",
+      "implementation_sha256": "a87b075f9dec265cc5bbf24e9a3b4b1b49779c9633866ca5ae2dc9d8ec4de583",
+      "source_revision": "3812d7c5c44db356dee0f35e1315f5a9242739fb",
+      "experiment": "EXP04",
+      "scope": "full",
+      "stage": "reported"
+    }
+  },
+  "withheld_mutable_runs": {
+    "paths": [],
+    "reason": "The three formerly mutable scopes were revalidated and their exact proposed hashes were approved by the user on 2026-12-15. See reports/release_preparation/anchor_approval.json. The prior registry bytes are retained in reports/release_preparation/registry_before.json."
+  }
+}

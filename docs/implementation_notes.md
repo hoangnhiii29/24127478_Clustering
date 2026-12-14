@@ -1,6 +1,6 @@
 # Ghi chú triển khai và tính độc lập
 
-Tài liệu phân biệt điều paper quy định với lựa chọn cần thêm để chương trình chạy rõ ràng, có thể kiểm tra. Đọc kèm [algorithm_design.md](algorithm_design.md) và [validation_report.md](validation_report.md). Kết quả số thực nghiệm chỉ nằm trong báo cáo và artifacts của lần chạy thực tế.
+Tài liệu phân biệt điều paper quy định với lựa chọn cần thêm để chương trình chạy rõ ràng, có thể kiểm tra. Đọc kèm [algorithm_design.md](algorithm_design.md) và [results_and_limitations.md](results_and_limitations.md). Kết quả số thực nghiệm chỉ nằm trong báo cáo và artifacts của lần chạy thực tế.
 
 ## Specified by the paper
 
@@ -62,7 +62,7 @@ Notebook dùng Jupyter `.ipynb` và Google Colab theo quyết định đã đư�
 xác nhận trong `AGENTS.md`. Không cần GPU. Debug sanity-check ban đầu không có
 W&B; các thực nghiệm EXP01–EXP05 giữ tích hợp W&B offline/online trong runner và
 hướng dẫn notebook. Chỉ báo Colab đã chạy khi thật sự chạy trên Colab; local
-clean execution không thay thế chứng cứ đó. Xem [hồ sơ chuyển đổi](notebook_platform_migration.md).
+clean execution không thay thế chứng cứ đó. Xem [hướng dẫn Colab](google_colab_setup_guide.md).
 
 ## Unresolved ambiguity
 

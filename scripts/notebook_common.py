@@ -19,53 +19,8 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def environment_cells():
-    """Embed setup before scientific imports; no helper import is needed in Colab."""
-    return [nbf.v4.new_markdown_cell(dedent("""
-        ## Environment — Jupyter Notebook / Google Colab
-
-        Local: open with the project `.venv` kernel. On Google Colab (CPU), first
-        upload/extract the **whole repository**, or clone the team's real repository,
-        and change the working directory to its root. A notebook alone does not
-        contain `src/`, `experiments/`, configs or data. Alternatively set
-        `TANGO_PROJECT_ROOT` to that directory. Then use **Runtime → Run all**.
-
-        The next cell finds the repository and installs `requirements-colab.txt`
-        only inside Colab, before numerical imports. Local packages are unchanged.
-        If packages were already imported in an existing runtime, restart the
-        session before Run All. Pinned versions and actual run environments are
-        recorded for reproducibility. Data preparation and full experiment execution
-        remain explicit below; reviewing absent artifacts reports pending results.
-        W&B uses offline tracking unless an authenticated online run is requested.
-        Local execution evidence is separate from actual hosted Colab validation.
-        """).strip()), nbf.v4.new_code_cell(dedent("""
-        import importlib.util
-        import os
-        from pathlib import Path
-        import subprocess
-        import sys
-
-        _root_override = os.environ.get("TANGO_PROJECT_ROOT")
-        _candidates = ([Path(_root_override).expanduser()] if _root_override else [])
-        _candidates += [Path.cwd(), *Path.cwd().parents]
-        project_root = next((p.resolve() for p in _candidates
-                             if (p / "src" / "model.py").is_file()
-                             and (p / "requirements-colab.txt").is_file()), None)
-        if project_root is None:
-            raise RuntimeError("Upload/clone the whole repository, then cd to its root "
-                               "or set TANGO_PROJECT_ROOT before Run All.")
-        os.chdir(project_root)
-        if str(project_root) not in sys.path:
-            sys.path.insert(0, str(project_root))
-        try:
-            IN_COLAB = importlib.util.find_spec("google.colab") is not None
-        except (ImportError, ModuleNotFoundError):
-            IN_COLAB = False
-        if IN_COLAB:
-            subprocess.run([sys.executable, "-m", "pip", "install", "-q", "-r",
-                            str(project_root / "requirements-colab.txt")], check=True)
-        print("Project root:", project_root)
-        print("Python:", sys.version.split()[0], "| Hosted Colab:", IN_COLAB)
-        """).strip())]
+    from scripts.notebook_setup_code import environment_cells as shared_setup
+    return shared_setup()
 
 
 def write_notebook(cells, target):
@@ -80,7 +35,7 @@ def write_notebook(cells, target):
     nbf.validate(notebook)
     target = Path(target)
     target.parent.mkdir(parents=True, exist_ok=True)
-    nbf.write(notebook, target)
+    target.write_text(nbf.writes(notebook), encoding="utf-8", newline="\n")
     return target
 
 

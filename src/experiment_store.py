@@ -13,6 +13,7 @@ import sys
 
 import numpy as np
 import psutil
+from .portable_paths import artifact_path, dataset_path
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -147,24 +148,45 @@ def valid_record(record, base):
     if record.get("status") != "completed" or not record.get("output_hashes"):
         return False
     for relative, checksum in record["output_hashes"].items():
-        path = Path(relative)
-        if not path.is_absolute():
-            path = Path(base) / path
+        try:
+            path = artifact_path(base, relative)
+        except ValueError:
+            return False
         if not path.is_file() or digest_file(path) != checksum:
             return False
     return True
 
 
-def validate_run(output, check_current_source=True):
+def validate_run(output, check_current_source=True, *, historical_source=None):
     """Verify source identity, checkpoint outputs, datasets and generated artifacts."""
     output = Path(output)
+    if historical_source is not None:
+        from .provenance import review_run
+        try:
+            return review_run(output, historical_source, ROOT)
+        except (OSError, ValueError, KeyError, TypeError) as error:
+            return {"valid": False, "errors": [str(error)], "checked_configurations": 0,
+                    "checked_artifacts": 0, "mode": "historical_review"}
     manifest = json.loads((output / "manifest.json").read_text(encoding="utf-8"))
     errors = []
     if check_current_source and manifest["implementation"]["sha256"] != implementation_version()["sha256"]:
         errors.append("Computation source/package fingerprint differs from current code")
+    if manifest.get("provenance"):
+        from .provenance import validate_layered
+        from experiments.common import configurations
+        try:
+            validate_layered(manifest, manifest["experiment"], {"scope": manifest["execution_mode"],
+                "stage": manifest["stage"], "seed": manifest["seed"],
+                "specs": list(configurations(manifest["experiment"], manifest["execution_mode"], manifest["stage"])),
+                "max_memory_gb": manifest["execution_settings"]["max_memory_gb"]})
+        except (ValueError, KeyError, TypeError) as error:
+            errors.append(str(error))
     records = []
     for config_id in manifest.get("active_configuration_ids", []):
-        path = output / "configurations" / f"{config_id}.json"
+        try:
+            path = artifact_path(output, f"configurations/{config_id}.json")
+        except ValueError as error:
+            errors.append(str(error)); continue
         if not path.is_file():
             errors.append(f"Missing configuration checkpoint: {config_id}")
             continue
@@ -176,13 +198,17 @@ def validate_run(output, check_current_source=True):
         checksum = record.get("dataset_metadata", {}).get("file_sha256",
                     record.get("dataset_metadata", {}).get("sha256"))
         if asset and checksum:
-            data_path = Path(asset)
-            if not data_path.is_absolute():
-                data_path = ROOT / data_path
+            try:
+                data_path = dataset_path(ROOT, asset)
+            except ValueError as error:
+                errors.append(str(error)); continue
             if not data_path.is_file() or digest_file(data_path) != checksum:
                 errors.append(f"Dataset asset changed: {record['dataset']}")
     for relative, checksum in manifest.get("artifact_hashes", {}).items():
-        path = output / relative
+        try:
+            path = artifact_path(output, relative)
+        except ValueError as error:
+            errors.append(str(error)); continue
         if not path.is_file() or digest_file(path) != checksum:
             errors.append(f"Artifact changed: {relative}")
     return {"valid": not errors, "errors": sorted(set(errors)),

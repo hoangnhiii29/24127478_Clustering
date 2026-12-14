@@ -149,21 +149,36 @@ def test_modified_checkpoint_metrics_are_not_laundered_on_resume(run_setup):
     assert path.read_bytes() == corrupted
 
 
-def test_corrupt_raw_array_is_recomputed_instead_of_accepted(run_setup):
+def test_corrupt_raw_array_is_rejected_without_overwriting_evidence(run_setup):
     args, calls, _ = run_setup
     args.study = "B"
     runner.execute(args)
     _, rows = saved_records(args.output)
     path = Path(args.output) / "arrays" / (rows[0]["config_id"] + ".npz")
-    original = digest_file(path)
     path.write_bytes(b"corrupt saved numerical output")
     before = len(calls["finish"])
+    original_manifest = (Path(args.output) / "manifest.json").read_bytes()
     args.mode = "resume"
-    runner.execute(args)
-    assert len(calls["finish"]) == before + 1
-    assert digest_file(path) == original
-    _, repaired = saved_records(args.output)
-    assert repaired[0]["output_hashes"][f"arrays/{rows[0]['config_id']}.npz"] == original
+    with pytest.raises(ValueError, match="corrupt"):
+        runner.execute(args)
+    assert len(calls["finish"]) == before
+    assert path.read_bytes() == b"corrupt saved numerical output"
+    assert (Path(args.output) / "manifest.json").read_bytes() == original_manifest
+
+
+def test_terminal_record_without_output_hashes_is_rejected_after_interruption(run_setup):
+    args, calls, _ = run_setup
+    args.study = "B"; runner.execute(args)
+    manifest, rows = saved_records(args.output)
+    manifest.pop("artifact_hashes", None)
+    save_json(Path(args.output) / "manifest.json", manifest)
+    rows[0]["output_hashes"] = {}
+    save_json(Path(args.output) / "configurations" / (rows[0]["config_id"] + ".json"), rows[0])
+    before = (Path(args.output) / "manifest.json").read_bytes(); fits = len(calls["finish"])
+    args.mode = "resume"
+    with pytest.raises(ValueError, match="corrupt"): runner.execute(args)
+    assert len(calls["finish"]) == fits
+    assert (Path(args.output) / "manifest.json").read_bytes() == before
 
 
 def test_diagnostic_labels_and_masks_do_not_change_predictions(run_setup, monkeypatch):
@@ -196,14 +211,14 @@ def test_diagnostic_labels_and_masks_do_not_change_predictions(run_setup, monkey
 def test_interrupted_resume_can_continue_without_rejecting_its_own_checkpoint(run_setup, monkeypatch):
     args, calls, _ = run_setup
     args.study = "B"
+    args.max_configurations = 1
     runner.execute(args)
     _, rows = saved_records(args.output)
-    artifact = Path(args.output) / "arrays" / (rows[0]["config_id"] + ".npz")
-    artifact.write_bytes(b"damaged array triggers legitimate recomputation")
+    args.max_configurations = None
     args.mode = "resume"
 
     def interrupted_artifact_generation(*args):
-        raise KeyboardInterrupt("simulate interruption after saving repaired checkpoint")
+        raise KeyboardInterrupt("simulate interruption after saving a newly completed checkpoint")
 
     monkeypatch.setattr(ablation_artifacts, "generate_artifacts", interrupted_artifact_generation)
     with pytest.raises(KeyboardInterrupt):

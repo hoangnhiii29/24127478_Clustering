@@ -1,0 +1,613 @@
+dataset,algorithm,k,n_modes,n_subclusters,n_broken_dependencies,status
+wdbc,DPC-DBFN,NA,NA,NA,NA,unavailable
+wdbc,QKSPP,NA,NA,NA,NA,unavailable
+wdbc,CPF,NA,NA,NA,NA,unavailable
+wdbc,TANGO,2.0,414.0,414.0,1.0,completed
+wdbc,TANGO,3.0,164.0,164.0,1.0,completed
+wdbc,TANGO,4.0,78.0,78.0,2.0,completed
+wdbc,TANGO,5.0,50.0,50.0,2.0,completed
+wdbc,TANGO,6.0,35.0,35.0,3.0,completed
+wdbc,TANGO,7.0,28.0,28.0,2.0,completed
+wdbc,TANGO,8.0,25.0,25.0,3.0,completed
+wdbc,TANGO,9.0,24.0,24.0,3.0,completed
+wdbc,TANGO,10.0,20.0,20.0,3.0,completed
+wdbc,TANGO,11.0,18.0,18.0,4.0,completed
+wdbc,TANGO,12.0,19.0,19.0,2.0,completed
+wdbc,TANGO,13.0,16.0,16.0,4.0,completed
+wdbc,TANGO,14.0,17.0,17.0,5.0,completed
+wdbc,TANGO,15.0,16.0,16.0,5.0,completed
+wdbc,TANGO,16.0,13.0,13.0,3.0,completed
+wdbc,TANGO,17.0,15.0,15.0,4.0,completed
+wdbc,TANGO,18.0,13.0,13.0,3.0,completed
+wdbc,TANGO,19.0,12.0,12.0,3.0,completed
+wdbc,TANGO,20.0,11.0,11.0,1.0,completed
+wdbc,TANGO,21.0,10.0,10.0,2.0,completed
+wdbc,TANGO,22.0,11.0,11.0,1.0,completed
+wdbc,TANGO,23.0,11.0,11.0,2.0,completed
+wdbc,TANGO,24.0,10.0,10.0,1.0,completed
+wdbc,TANGO,25.0,10.0,10.0,3.0,completed
+wdbc,TANGO,26.0,9.0,9.0,1.0,completed
+wdbc,TANGO,27.0,10.0,10.0,3.0,completed
+wdbc,TANGO,28.0,9.0,9.0,2.0,completed
+wdbc,TANGO,29.0,9.0,9.0,3.0,completed
+wdbc,TANGO,30.0,9.0,9.0,3.0,completed
+wdbc,TANGO,31.0,9.0,9.0,4.0,completed
+wdbc,TANGO,32.0,8.0,8.0,3.0,completed
+wdbc,TANGO,33.0,9.0,9.0,4.0,completed
+wdbc,TANGO,34.0,7.0,7.0,2.0,completed
+wdbc,TANGO,35.0,6.0,6.0,2.0,completed
+wdbc,TANGO,36.0,8.0,8.0,4.0,completed
+wdbc,TANGO,37.0,8.0,8.0,4.0,completed
+wdbc,TANGO,38.0,6.0,6.0,2.0,completed
+wdbc,TANGO,39.0,7.0,7.0,3.0,completed
+wdbc,TANGO,40.0,6.0,6.0,2.0,completed
+wdbc,TANGO,41.0,7.0,7.0,3.0,completed
+wdbc,TANGO,42.0,5.0,5.0,1.0,completed
+wdbc,TANGO,43.0,5.0,5.0,1.0,completed
+wdbc,TANGO,44.0,6.0,6.0,2.0,completed
+wdbc,TANGO,45.0,6.0,6.0,2.0,completed
+wdbc,TANGO,46.0,5.0,5.0,1.0,completed
+wdbc,TANGO,47.0,5.0,5.0,2.0,completed
+wdbc,TANGO,48.0,8.0,8.0,4.0,completed
+wdbc,TANGO,49.0,5.0,5.0,2.0,completed
+wdbc,TANGO,50.0,3.0,3.0,0.0,completed
+wdbc,TANGO,51.0,3.0,3.0,0.0,completed
+wdbc,TANGO,52.0,5.0,5.0,2.0,completed
+wdbc,TANGO,53.0,8.0,8.0,4.0,completed
+wdbc,TANGO,54.0,11.0,11.0,7.0,completed
+wdbc,TANGO,55.0,9.0,9.0,5.0,completed
+wdbc,TANGO,56.0,13.0,13.0,9.0,completed
+wdbc,TANGO,57.0,9.0,9.0,5.0,completed
+wdbc,TANGO,58.0,4.0,4.0,1.0,completed
+wdbc,TANGO,59.0,4.0,4.0,1.0,completed
+wdbc,TANGO,60.0,4.0,4.0,1.0,completed
+wdbc,TANGO,61.0,4.0,4.0,2.0,completed
+wdbc,TANGO,62.0,4.0,4.0,2.0,completed
+wdbc,TANGO,63.0,4.0,4.0,2.0,completed
+wdbc,TANGO,64.0,4.0,4.0,2.0,completed
+wdbc,TANGO,65.0,4.0,4.0,2.0,completed
+wdbc,TANGO,66.0,3.0,3.0,1.0,completed
+wdbc,TANGO,67.0,4.0,4.0,2.0,completed
+wdbc,TANGO,68.0,5.0,5.0,3.0,completed
+wdbc,TANGO,69.0,3.0,3.0,1.0,completed
+wdbc,TANGO,70.0,3.0,3.0,1.0,completed
+wdbc,TANGO,71.0,3.0,3.0,1.0,completed
+wdbc,TANGO,72.0,3.0,3.0,1.0,completed
+wdbc,TANGO,73.0,2.0,2.0,0.0,completed
+wdbc,TANGO,74.0,3.0,3.0,1.0,completed
+wdbc,TANGO,75.0,3.0,3.0,1.0,completed
+wdbc,TANGO,76.0,4.0,4.0,2.0,completed
+wdbc,TANGO,77.0,4.0,4.0,2.0,completed
+wdbc,TANGO,78.0,5.0,5.0,3.0,completed
+wdbc,TANGO,79.0,5.0,5.0,3.0,completed
+wdbc,TANGO,80.0,5.0,5.0,3.0,completed
+wdbc,TANGO,81.0,5.0,5.0,3.0,completed
+wdbc,TANGO,82.0,4.0,4.0,2.0,completed
+wdbc,TANGO,83.0,4.0,4.0,2.0,completed
+wdbc,TANGO,84.0,6.0,6.0,4.0,completed
+wdbc,TANGO,85.0,5.0,5.0,3.0,completed
+wdbc,TANGO,86.0,5.0,5.0,3.0,completed
+wdbc,TANGO,87.0,5.0,5.0,3.0,completed
+wdbc,TANGO,88.0,8.0,8.0,6.0,completed
+wdbc,TANGO,89.0,5.0,5.0,3.0,completed
+wdbc,TANGO,90.0,7.0,7.0,5.0,completed
+wdbc,TANGO,91.0,7.0,7.0,5.0,completed
+wdbc,TANGO,92.0,5.0,5.0,3.0,completed
+wdbc,TANGO,93.0,6.0,6.0,4.0,completed
+wdbc,TANGO,94.0,6.0,6.0,4.0,completed
+wdbc,TANGO,95.0,5.0,5.0,3.0,completed
+wdbc,TANGO,96.0,6.0,6.0,4.0,completed
+wdbc,TANGO,97.0,6.0,6.0,4.0,completed
+wdbc,TANGO,98.0,6.0,6.0,4.0,completed
+wdbc,TANGO,99.0,7.0,7.0,5.0,completed
+wdbc,TANGO,100.0,7.0,7.0,5.0,completed
+CongressEW,DPC-DBFN,NA,NA,NA,NA,unavailable
+CongressEW,QKSPP,NA,NA,NA,NA,unavailable
+CongressEW,CPF,NA,NA,NA,NA,unavailable
+CongressEW,TANGO,2.0,323.0,323.0,0.0,completed
+CongressEW,TANGO,3.0,199.0,199.0,2.0,completed
+CongressEW,TANGO,4.0,123.0,123.0,0.0,completed
+CongressEW,TANGO,5.0,78.0,78.0,0.0,completed
+CongressEW,TANGO,6.0,58.0,58.0,1.0,completed
+CongressEW,TANGO,7.0,49.0,49.0,1.0,completed
+CongressEW,TANGO,8.0,39.0,39.0,0.0,completed
+CongressEW,TANGO,9.0,41.0,41.0,5.0,completed
+CongressEW,TANGO,10.0,46.0,46.0,4.0,completed
+CongressEW,TANGO,11.0,43.0,43.0,6.0,completed
+CongressEW,TANGO,12.0,30.0,30.0,5.0,completed
+CongressEW,TANGO,13.0,42.0,42.0,3.0,completed
+CongressEW,TANGO,14.0,38.0,38.0,2.0,completed
+CongressEW,TANGO,15.0,24.0,24.0,2.0,completed
+CongressEW,TANGO,16.0,26.0,26.0,3.0,completed
+CongressEW,TANGO,17.0,25.0,25.0,2.0,completed
+CongressEW,TANGO,18.0,22.0,22.0,4.0,completed
+CongressEW,TANGO,19.0,20.0,20.0,1.0,completed
+CongressEW,TANGO,20.0,11.0,11.0,2.0,completed
+CongressEW,TANGO,21.0,7.0,7.0,1.0,completed
+CongressEW,TANGO,22.0,11.0,11.0,2.0,completed
+CongressEW,TANGO,23.0,8.0,8.0,3.0,completed
+CongressEW,TANGO,24.0,7.0,7.0,3.0,completed
+CongressEW,TANGO,25.0,8.0,8.0,4.0,completed
+CongressEW,TANGO,26.0,6.0,6.0,4.0,completed
+CongressEW,TANGO,27.0,11.0,11.0,3.0,completed
+CongressEW,TANGO,28.0,5.0,5.0,2.0,completed
+CongressEW,TANGO,29.0,5.0,5.0,3.0,completed
+CongressEW,TANGO,30.0,6.0,6.0,3.0,completed
+CongressEW,TANGO,31.0,11.0,11.0,3.0,completed
+CongressEW,TANGO,32.0,4.0,4.0,2.0,completed
+CongressEW,TANGO,33.0,6.0,6.0,2.0,completed
+CongressEW,TANGO,34.0,14.0,14.0,3.0,completed
+CongressEW,TANGO,35.0,5.0,5.0,3.0,completed
+CongressEW,TANGO,36.0,6.0,6.0,4.0,completed
+CongressEW,TANGO,37.0,6.0,6.0,4.0,completed
+CongressEW,TANGO,38.0,8.0,8.0,4.0,completed
+CongressEW,TANGO,39.0,7.0,7.0,3.0,completed
+CongressEW,TANGO,40.0,8.0,8.0,3.0,completed
+CongressEW,TANGO,41.0,12.0,12.0,5.0,completed
+CongressEW,TANGO,42.0,7.0,7.0,4.0,completed
+CongressEW,TANGO,43.0,9.0,9.0,3.0,completed
+CongressEW,TANGO,44.0,6.0,6.0,4.0,completed
+CongressEW,TANGO,45.0,8.0,8.0,5.0,completed
+CongressEW,TANGO,46.0,5.0,5.0,3.0,completed
+CongressEW,TANGO,47.0,4.0,4.0,1.0,completed
+CongressEW,TANGO,48.0,7.0,7.0,1.0,completed
+CongressEW,TANGO,49.0,8.0,8.0,3.0,completed
+CongressEW,TANGO,50.0,4.0,4.0,1.0,completed
+CongressEW,TANGO,51.0,7.0,7.0,4.0,completed
+CongressEW,TANGO,52.0,4.0,4.0,2.0,completed
+CongressEW,TANGO,53.0,6.0,6.0,1.0,completed
+CongressEW,TANGO,54.0,4.0,4.0,1.0,completed
+CongressEW,TANGO,55.0,2.0,2.0,0.0,completed
+CongressEW,TANGO,56.0,6.0,6.0,2.0,completed
+CongressEW,TANGO,57.0,6.0,6.0,3.0,completed
+CongressEW,TANGO,58.0,8.0,8.0,4.0,completed
+CongressEW,TANGO,59.0,4.0,4.0,1.0,completed
+CongressEW,TANGO,60.0,7.0,7.0,3.0,completed
+CongressEW,TANGO,61.0,5.0,5.0,2.0,completed
+CongressEW,TANGO,62.0,2.0,2.0,0.0,completed
+CongressEW,TANGO,63.0,7.0,7.0,5.0,completed
+CongressEW,TANGO,64.0,5.0,5.0,2.0,completed
+CongressEW,TANGO,65.0,5.0,5.0,3.0,completed
+CongressEW,TANGO,66.0,4.0,4.0,2.0,completed
+CongressEW,TANGO,67.0,5.0,5.0,3.0,completed
+CongressEW,TANGO,68.0,9.0,9.0,6.0,completed
+CongressEW,TANGO,69.0,10.0,10.0,8.0,completed
+CongressEW,TANGO,70.0,4.0,4.0,2.0,completed
+CongressEW,TANGO,71.0,3.0,3.0,0.0,completed
+CongressEW,TANGO,72.0,10.0,10.0,4.0,completed
+CongressEW,TANGO,73.0,4.0,4.0,0.0,completed
+CongressEW,TANGO,74.0,5.0,5.0,1.0,completed
+CongressEW,TANGO,75.0,8.0,8.0,2.0,completed
+CongressEW,TANGO,76.0,8.0,8.0,3.0,completed
+CongressEW,TANGO,77.0,7.0,7.0,0.0,completed
+CongressEW,TANGO,78.0,10.0,10.0,2.0,completed
+CongressEW,TANGO,79.0,9.0,9.0,3.0,completed
+CongressEW,TANGO,80.0,7.0,7.0,5.0,completed
+CongressEW,TANGO,81.0,8.0,8.0,0.0,completed
+CongressEW,TANGO,82.0,11.0,11.0,5.0,completed
+CongressEW,TANGO,83.0,12.0,12.0,6.0,completed
+CongressEW,TANGO,84.0,8.0,8.0,5.0,completed
+CongressEW,TANGO,85.0,10.0,10.0,8.0,completed
+CongressEW,TANGO,86.0,10.0,10.0,7.0,completed
+CongressEW,TANGO,87.0,5.0,5.0,2.0,completed
+CongressEW,TANGO,88.0,10.0,10.0,6.0,completed
+CongressEW,TANGO,89.0,15.0,15.0,6.0,completed
+CongressEW,TANGO,90.0,9.0,9.0,4.0,completed
+CongressEW,TANGO,91.0,9.0,9.0,5.0,completed
+CongressEW,TANGO,92.0,4.0,4.0,1.0,completed
+CongressEW,TANGO,93.0,7.0,7.0,5.0,completed
+CongressEW,TANGO,94.0,6.0,6.0,4.0,completed
+CongressEW,TANGO,95.0,4.0,4.0,2.0,completed
+CongressEW,TANGO,96.0,8.0,8.0,3.0,completed
+CongressEW,TANGO,97.0,3.0,3.0,1.0,completed
+CongressEW,TANGO,98.0,7.0,7.0,5.0,completed
+CongressEW,TANGO,99.0,6.0,6.0,1.0,completed
+CongressEW,TANGO,100.0,10.0,10.0,3.0,completed
+heartEW,DPC-DBFN,NA,NA,NA,NA,unavailable
+heartEW,QKSPP,NA,NA,NA,NA,unavailable
+heartEW,CPF,NA,NA,NA,NA,unavailable
+heartEW,TANGO,2.0,165.0,165.0,1.0,completed
+heartEW,TANGO,3.0,67.0,67.0,2.0,completed
+heartEW,TANGO,4.0,33.0,33.0,2.0,completed
+heartEW,TANGO,5.0,28.0,28.0,4.0,completed
+heartEW,TANGO,6.0,21.0,21.0,3.0,completed
+heartEW,TANGO,7.0,21.0,21.0,5.0,completed
+heartEW,TANGO,8.0,17.0,17.0,1.0,completed
+heartEW,TANGO,9.0,16.0,16.0,3.0,completed
+heartEW,TANGO,10.0,12.0,12.0,1.0,completed
+heartEW,TANGO,11.0,15.0,15.0,4.0,completed
+heartEW,TANGO,12.0,12.0,12.0,3.0,completed
+heartEW,TANGO,13.0,11.0,11.0,2.0,completed
+heartEW,TANGO,14.0,10.0,10.0,1.0,completed
+heartEW,TANGO,15.0,11.0,11.0,2.0,completed
+heartEW,TANGO,16.0,13.0,13.0,5.0,completed
+heartEW,TANGO,17.0,12.0,12.0,3.0,completed
+heartEW,TANGO,18.0,15.0,15.0,6.0,completed
+heartEW,TANGO,19.0,8.0,8.0,1.0,completed
+heartEW,TANGO,20.0,8.0,8.0,2.0,completed
+heartEW,TANGO,21.0,8.0,8.0,2.0,completed
+heartEW,TANGO,22.0,7.0,7.0,2.0,completed
+heartEW,TANGO,23.0,6.0,6.0,3.0,completed
+heartEW,TANGO,24.0,7.0,7.0,3.0,completed
+heartEW,TANGO,25.0,6.0,6.0,2.0,completed
+heartEW,TANGO,26.0,7.0,7.0,4.0,completed
+heartEW,TANGO,27.0,7.0,7.0,4.0,completed
+heartEW,TANGO,28.0,8.0,8.0,5.0,completed
+heartEW,TANGO,29.0,7.0,7.0,4.0,completed
+heartEW,TANGO,30.0,8.0,8.0,5.0,completed
+heartEW,TANGO,31.0,7.0,7.0,4.0,completed
+heartEW,TANGO,32.0,8.0,8.0,5.0,completed
+heartEW,TANGO,33.0,7.0,7.0,3.0,completed
+heartEW,TANGO,34.0,6.0,6.0,3.0,completed
+heartEW,TANGO,35.0,5.0,5.0,2.0,completed
+heartEW,TANGO,36.0,6.0,6.0,3.0,completed
+heartEW,TANGO,37.0,5.0,5.0,2.0,completed
+heartEW,TANGO,38.0,5.0,5.0,2.0,completed
+heartEW,TANGO,39.0,6.0,6.0,3.0,completed
+heartEW,TANGO,40.0,3.0,3.0,1.0,completed
+heartEW,TANGO,41.0,5.0,5.0,2.0,completed
+heartEW,TANGO,42.0,4.0,4.0,1.0,completed
+heartEW,TANGO,43.0,3.0,3.0,1.0,completed
+heartEW,TANGO,44.0,5.0,5.0,3.0,completed
+heartEW,TANGO,45.0,3.0,3.0,1.0,completed
+heartEW,TANGO,46.0,4.0,4.0,2.0,completed
+heartEW,TANGO,47.0,3.0,3.0,1.0,completed
+heartEW,TANGO,48.0,5.0,5.0,3.0,completed
+heartEW,TANGO,49.0,5.0,5.0,3.0,completed
+heartEW,TANGO,50.0,6.0,6.0,4.0,completed
+heartEW,TANGO,51.0,7.0,7.0,5.0,completed
+heartEW,TANGO,52.0,6.0,6.0,4.0,completed
+heartEW,TANGO,53.0,6.0,6.0,4.0,completed
+heartEW,TANGO,54.0,6.0,6.0,4.0,completed
+heartEW,TANGO,55.0,6.0,6.0,4.0,completed
+heartEW,TANGO,56.0,6.0,6.0,4.0,completed
+heartEW,TANGO,57.0,6.0,6.0,4.0,completed
+heartEW,TANGO,58.0,6.0,6.0,4.0,completed
+heartEW,TANGO,59.0,6.0,6.0,4.0,completed
+heartEW,TANGO,60.0,6.0,6.0,4.0,completed
+heartEW,TANGO,61.0,6.0,6.0,4.0,completed
+heartEW,TANGO,62.0,7.0,7.0,5.0,completed
+heartEW,TANGO,63.0,7.0,7.0,5.0,completed
+heartEW,TANGO,64.0,6.0,6.0,4.0,completed
+heartEW,TANGO,65.0,7.0,7.0,5.0,completed
+heartEW,TANGO,66.0,6.0,6.0,4.0,completed
+heartEW,TANGO,67.0,7.0,7.0,5.0,completed
+heartEW,TANGO,68.0,7.0,7.0,5.0,completed
+heartEW,TANGO,69.0,7.0,7.0,5.0,completed
+heartEW,TANGO,70.0,7.0,7.0,5.0,completed
+heartEW,TANGO,71.0,7.0,7.0,5.0,completed
+heartEW,TANGO,72.0,8.0,8.0,6.0,completed
+heartEW,TANGO,73.0,9.0,9.0,7.0,completed
+heartEW,TANGO,74.0,8.0,8.0,6.0,completed
+heartEW,TANGO,75.0,9.0,9.0,7.0,completed
+heartEW,TANGO,76.0,8.0,8.0,6.0,completed
+heartEW,TANGO,77.0,8.0,8.0,6.0,completed
+heartEW,TANGO,78.0,7.0,7.0,5.0,completed
+heartEW,TANGO,79.0,7.0,7.0,5.0,completed
+heartEW,TANGO,80.0,7.0,7.0,5.0,completed
+heartEW,TANGO,81.0,6.0,6.0,4.0,completed
+heartEW,TANGO,82.0,7.0,7.0,5.0,completed
+heartEW,TANGO,83.0,7.0,7.0,5.0,completed
+heartEW,TANGO,84.0,8.0,8.0,6.0,completed
+heartEW,TANGO,85.0,8.0,8.0,6.0,completed
+heartEW,TANGO,86.0,8.0,8.0,6.0,completed
+heartEW,TANGO,87.0,8.0,8.0,6.0,completed
+heartEW,TANGO,88.0,7.0,7.0,5.0,completed
+heartEW,TANGO,89.0,8.0,8.0,6.0,completed
+heartEW,TANGO,90.0,8.0,8.0,6.0,completed
+heartEW,TANGO,91.0,8.0,8.0,6.0,completed
+heartEW,TANGO,92.0,6.0,6.0,4.0,completed
+heartEW,TANGO,93.0,7.0,7.0,5.0,completed
+heartEW,TANGO,94.0,6.0,6.0,4.0,completed
+heartEW,TANGO,95.0,7.0,7.0,5.0,completed
+heartEW,TANGO,96.0,8.0,8.0,6.0,completed
+heartEW,TANGO,97.0,6.0,6.0,4.0,completed
+heartEW,TANGO,98.0,6.0,6.0,4.0,completed
+heartEW,TANGO,99.0,6.0,6.0,4.0,completed
+heartEW,TANGO,100.0,6.0,6.0,4.0,completed
+isolet1234,DPC-DBFN,NA,NA,NA,NA,unavailable
+isolet1234,QKSPP,NA,NA,NA,NA,unavailable
+isolet1234,CPF,NA,NA,NA,NA,unavailable
+isolet1234,TANGO,2.0,5005.0,5005.0,2.0,completed
+isolet1234,TANGO,3.0,2503.0,2503.0,3.0,completed
+isolet1234,TANGO,4.0,1036.0,1036.0,20.0,completed
+isolet1234,TANGO,5.0,523.0,523.0,11.0,completed
+isolet1234,TANGO,6.0,348.0,348.0,6.0,completed
+isolet1234,TANGO,7.0,290.0,290.0,19.0,completed
+isolet1234,TANGO,8.0,215.0,215.0,5.0,completed
+isolet1234,TANGO,9.0,194.0,194.0,7.0,completed
+isolet1234,TANGO,10.0,175.0,175.0,18.0,completed
+isolet1234,TANGO,11.0,157.0,157.0,17.0,completed
+isolet1234,TANGO,12.0,141.0,141.0,15.0,completed
+isolet1234,TANGO,13.0,125.0,125.0,17.0,completed
+isolet1234,TANGO,14.0,106.0,106.0,13.0,completed
+isolet1234,TANGO,15.0,103.0,103.0,18.0,completed
+isolet1234,TANGO,16.0,100.0,100.0,16.0,completed
+isolet1234,TANGO,17.0,96.0,96.0,15.0,completed
+isolet1234,TANGO,18.0,90.0,90.0,13.0,completed
+isolet1234,TANGO,19.0,84.0,84.0,10.0,completed
+isolet1234,TANGO,20.0,78.0,78.0,9.0,completed
+isolet1234,TANGO,21.0,73.0,73.0,8.0,completed
+isolet1234,TANGO,22.0,68.0,68.0,6.0,completed
+isolet1234,TANGO,23.0,65.0,65.0,10.0,completed
+isolet1234,TANGO,24.0,70.0,70.0,13.0,completed
+isolet1234,TANGO,25.0,64.0,64.0,12.0,completed
+isolet1234,TANGO,26.0,65.0,65.0,12.0,completed
+isolet1234,TANGO,27.0,61.0,61.0,12.0,completed
+isolet1234,TANGO,28.0,62.0,62.0,17.0,completed
+isolet1234,TANGO,29.0,59.0,59.0,15.0,completed
+isolet1234,TANGO,30.0,61.0,61.0,17.0,completed
+isolet1234,TANGO,31.0,54.0,54.0,11.0,completed
+isolet1234,TANGO,32.0,50.0,50.0,11.0,completed
+isolet1234,TANGO,33.0,51.0,51.0,13.0,completed
+isolet1234,TANGO,34.0,53.0,53.0,17.0,completed
+isolet1234,TANGO,35.0,52.0,52.0,15.0,completed
+isolet1234,TANGO,36.0,49.0,49.0,13.0,completed
+isolet1234,TANGO,37.0,50.0,50.0,14.0,completed
+isolet1234,TANGO,38.0,47.0,47.0,10.0,completed
+isolet1234,TANGO,39.0,50.0,50.0,17.0,completed
+isolet1234,TANGO,40.0,45.0,45.0,12.0,completed
+isolet1234,TANGO,41.0,43.0,43.0,13.0,completed
+isolet1234,TANGO,42.0,44.0,44.0,13.0,completed
+isolet1234,TANGO,43.0,49.0,49.0,17.0,completed
+isolet1234,TANGO,44.0,50.0,50.0,20.0,completed
+isolet1234,TANGO,45.0,46.0,46.0,17.0,completed
+isolet1234,TANGO,46.0,49.0,49.0,20.0,completed
+isolet1234,TANGO,47.0,49.0,49.0,21.0,completed
+isolet1234,TANGO,48.0,48.0,48.0,22.0,completed
+isolet1234,TANGO,49.0,43.0,43.0,16.0,completed
+isolet1234,TANGO,50.0,47.0,47.0,19.0,completed
+isolet1234,TANGO,51.0,45.0,45.0,18.0,completed
+isolet1234,TANGO,52.0,40.0,40.0,15.0,completed
+isolet1234,TANGO,53.0,42.0,42.0,15.0,completed
+isolet1234,TANGO,54.0,42.0,42.0,16.0,completed
+isolet1234,TANGO,55.0,41.0,41.0,15.0,completed
+isolet1234,TANGO,56.0,42.0,42.0,16.0,completed
+isolet1234,TANGO,57.0,41.0,41.0,14.0,completed
+isolet1234,TANGO,58.0,39.0,39.0,13.0,completed
+isolet1234,TANGO,59.0,37.0,37.0,11.0,completed
+isolet1234,TANGO,60.0,35.0,35.0,10.0,completed
+isolet1234,TANGO,61.0,33.0,33.0,8.0,completed
+isolet1234,TANGO,62.0,36.0,36.0,11.0,completed
+isolet1234,TANGO,63.0,31.0,31.0,7.0,completed
+isolet1234,TANGO,64.0,32.0,32.0,8.0,completed
+isolet1234,TANGO,65.0,32.0,32.0,9.0,completed
+isolet1234,TANGO,66.0,35.0,35.0,12.0,completed
+isolet1234,TANGO,67.0,33.0,33.0,11.0,completed
+isolet1234,TANGO,68.0,32.0,32.0,10.0,completed
+isolet1234,TANGO,69.0,34.0,34.0,12.0,completed
+isolet1234,TANGO,70.0,34.0,34.0,13.0,completed
+isolet1234,TANGO,71.0,35.0,35.0,13.0,completed
+isolet1234,TANGO,72.0,34.0,34.0,12.0,completed
+isolet1234,TANGO,73.0,32.0,32.0,11.0,completed
+isolet1234,TANGO,74.0,30.0,30.0,9.0,completed
+isolet1234,TANGO,75.0,32.0,32.0,13.0,completed
+isolet1234,TANGO,76.0,31.0,31.0,11.0,completed
+isolet1234,TANGO,77.0,31.0,31.0,11.0,completed
+isolet1234,TANGO,78.0,30.0,30.0,10.0,completed
+isolet1234,TANGO,79.0,30.0,30.0,10.0,completed
+isolet1234,TANGO,80.0,29.0,29.0,10.0,completed
+isolet1234,TANGO,81.0,30.0,30.0,10.0,completed
+isolet1234,TANGO,82.0,29.0,29.0,10.0,completed
+isolet1234,TANGO,83.0,28.0,28.0,10.0,completed
+isolet1234,TANGO,84.0,NA,NA,NA,failed
+isolet1234,TANGO,85.0,27.0,27.0,10.0,completed
+isolet1234,TANGO,86.0,29.0,29.0,12.0,completed
+isolet1234,TANGO,87.0,29.0,29.0,12.0,completed
+isolet1234,TANGO,88.0,29.0,29.0,12.0,completed
+isolet1234,TANGO,89.0,27.0,27.0,9.0,completed
+isolet1234,TANGO,90.0,26.0,26.0,8.0,completed
+isolet1234,TANGO,91.0,26.0,26.0,8.0,completed
+isolet1234,TANGO,92.0,NA,NA,NA,failed
+isolet1234,TANGO,93.0,NA,NA,NA,failed
+isolet1234,TANGO,94.0,NA,NA,NA,failed
+isolet1234,TANGO,95.0,NA,NA,NA,failed
+isolet1234,TANGO,96.0,NA,NA,NA,failed
+isolet1234,TANGO,97.0,26.0,26.0,8.0,completed
+isolet1234,TANGO,98.0,28.0,28.0,10.0,completed
+isolet1234,TANGO,99.0,31.0,31.0,13.0,completed
+isolet1234,TANGO,100.0,NA,NA,NA,failed
+mfeat-zer,DPC-DBFN,NA,NA,NA,NA,unavailable
+mfeat-zer,QKSPP,NA,NA,NA,NA,unavailable
+mfeat-zer,CPF,NA,NA,NA,NA,unavailable
+mfeat-zer,TANGO,2.0,1371.0,1371.0,1.0,completed
+mfeat-zer,TANGO,3.0,652.0,652.0,2.0,completed
+mfeat-zer,TANGO,4.0,294.0,294.0,4.0,completed
+mfeat-zer,TANGO,5.0,177.0,177.0,3.0,completed
+mfeat-zer,TANGO,6.0,148.0,148.0,2.0,completed
+mfeat-zer,TANGO,7.0,118.0,118.0,6.0,completed
+mfeat-zer,TANGO,8.0,96.0,96.0,4.0,completed
+mfeat-zer,TANGO,9.0,85.0,85.0,5.0,completed
+mfeat-zer,TANGO,10.0,80.0,80.0,8.0,completed
+mfeat-zer,TANGO,11.0,85.0,85.0,15.0,completed
+mfeat-zer,TANGO,12.0,73.0,73.0,8.0,completed
+mfeat-zer,TANGO,13.0,64.0,64.0,7.0,completed
+mfeat-zer,TANGO,14.0,57.0,57.0,10.0,completed
+mfeat-zer,TANGO,15.0,53.0,53.0,6.0,completed
+mfeat-zer,TANGO,16.0,57.0,57.0,13.0,completed
+mfeat-zer,TANGO,17.0,55.0,55.0,13.0,completed
+mfeat-zer,TANGO,18.0,45.0,45.0,8.0,completed
+mfeat-zer,TANGO,19.0,47.0,47.0,11.0,completed
+mfeat-zer,TANGO,20.0,47.0,47.0,10.0,completed
+mfeat-zer,TANGO,21.0,40.0,40.0,7.0,completed
+mfeat-zer,TANGO,22.0,40.0,40.0,9.0,completed
+mfeat-zer,TANGO,23.0,34.0,34.0,8.0,completed
+mfeat-zer,TANGO,24.0,36.0,36.0,9.0,completed
+mfeat-zer,TANGO,25.0,34.0,34.0,9.0,completed
+mfeat-zer,TANGO,26.0,36.0,36.0,10.0,completed
+mfeat-zer,TANGO,27.0,26.0,26.0,5.0,completed
+mfeat-zer,TANGO,28.0,27.0,27.0,7.0,completed
+mfeat-zer,TANGO,29.0,29.0,29.0,8.0,completed
+mfeat-zer,TANGO,30.0,27.0,27.0,7.0,completed
+mfeat-zer,TANGO,31.0,24.0,24.0,5.0,completed
+mfeat-zer,TANGO,32.0,23.0,23.0,6.0,completed
+mfeat-zer,TANGO,33.0,27.0,27.0,9.0,completed
+mfeat-zer,TANGO,34.0,25.0,25.0,7.0,completed
+mfeat-zer,TANGO,35.0,26.0,26.0,7.0,completed
+mfeat-zer,TANGO,36.0,25.0,25.0,6.0,completed
+mfeat-zer,TANGO,37.0,21.0,21.0,3.0,completed
+mfeat-zer,TANGO,38.0,22.0,22.0,5.0,completed
+mfeat-zer,TANGO,39.0,22.0,22.0,5.0,completed
+mfeat-zer,TANGO,40.0,21.0,21.0,4.0,completed
+mfeat-zer,TANGO,41.0,23.0,23.0,5.0,completed
+mfeat-zer,TANGO,42.0,22.0,22.0,7.0,completed
+mfeat-zer,TANGO,43.0,19.0,19.0,5.0,completed
+mfeat-zer,TANGO,44.0,20.0,20.0,6.0,completed
+mfeat-zer,TANGO,45.0,21.0,21.0,7.0,completed
+mfeat-zer,TANGO,46.0,22.0,22.0,8.0,completed
+mfeat-zer,TANGO,47.0,20.0,20.0,7.0,completed
+mfeat-zer,TANGO,48.0,19.0,19.0,6.0,completed
+mfeat-zer,TANGO,49.0,18.0,18.0,5.0,completed
+mfeat-zer,TANGO,50.0,21.0,21.0,7.0,completed
+mfeat-zer,TANGO,51.0,16.0,16.0,4.0,completed
+mfeat-zer,TANGO,52.0,18.0,18.0,6.0,completed
+mfeat-zer,TANGO,53.0,17.0,17.0,5.0,completed
+mfeat-zer,TANGO,54.0,16.0,16.0,5.0,completed
+mfeat-zer,TANGO,55.0,17.0,17.0,6.0,completed
+mfeat-zer,TANGO,56.0,17.0,17.0,6.0,completed
+mfeat-zer,TANGO,57.0,16.0,16.0,5.0,completed
+mfeat-zer,TANGO,58.0,16.0,16.0,5.0,completed
+mfeat-zer,TANGO,59.0,18.0,18.0,7.0,completed
+mfeat-zer,TANGO,60.0,19.0,19.0,6.0,completed
+mfeat-zer,TANGO,61.0,16.0,16.0,3.0,completed
+mfeat-zer,TANGO,62.0,18.0,18.0,7.0,completed
+mfeat-zer,TANGO,63.0,19.0,19.0,8.0,completed
+mfeat-zer,TANGO,64.0,15.0,15.0,3.0,completed
+mfeat-zer,TANGO,65.0,13.0,13.0,3.0,completed
+mfeat-zer,TANGO,66.0,11.0,11.0,2.0,completed
+mfeat-zer,TANGO,67.0,13.0,13.0,4.0,completed
+mfeat-zer,TANGO,68.0,12.0,12.0,3.0,completed
+mfeat-zer,TANGO,69.0,13.0,13.0,4.0,completed
+mfeat-zer,TANGO,70.0,12.0,12.0,3.0,completed
+mfeat-zer,TANGO,71.0,12.0,12.0,3.0,completed
+mfeat-zer,TANGO,72.0,11.0,11.0,2.0,completed
+mfeat-zer,TANGO,73.0,11.0,11.0,2.0,completed
+mfeat-zer,TANGO,74.0,11.0,11.0,2.0,completed
+mfeat-zer,TANGO,75.0,10.0,10.0,1.0,completed
+mfeat-zer,TANGO,76.0,11.0,11.0,2.0,completed
+mfeat-zer,TANGO,77.0,11.0,11.0,2.0,completed
+mfeat-zer,TANGO,78.0,10.0,10.0,1.0,completed
+mfeat-zer,TANGO,79.0,10.0,10.0,1.0,completed
+mfeat-zer,TANGO,80.0,10.0,10.0,1.0,completed
+mfeat-zer,TANGO,81.0,11.0,11.0,2.0,completed
+mfeat-zer,TANGO,82.0,11.0,11.0,2.0,completed
+mfeat-zer,TANGO,83.0,12.0,12.0,3.0,completed
+mfeat-zer,TANGO,84.0,12.0,12.0,3.0,completed
+mfeat-zer,TANGO,85.0,11.0,11.0,2.0,completed
+mfeat-zer,TANGO,86.0,12.0,12.0,3.0,completed
+mfeat-zer,TANGO,87.0,11.0,11.0,2.0,completed
+mfeat-zer,TANGO,88.0,11.0,11.0,2.0,completed
+mfeat-zer,TANGO,89.0,11.0,11.0,2.0,completed
+mfeat-zer,TANGO,90.0,11.0,11.0,2.0,completed
+mfeat-zer,TANGO,91.0,11.0,11.0,2.0,completed
+mfeat-zer,TANGO,92.0,11.0,11.0,2.0,completed
+mfeat-zer,TANGO,93.0,11.0,11.0,2.0,completed
+mfeat-zer,TANGO,94.0,11.0,11.0,2.0,completed
+mfeat-zer,TANGO,95.0,11.0,11.0,3.0,completed
+mfeat-zer,TANGO,96.0,11.0,11.0,4.0,completed
+mfeat-zer,TANGO,97.0,11.0,11.0,4.0,completed
+mfeat-zer,TANGO,98.0,11.0,11.0,4.0,completed
+mfeat-zer,TANGO,99.0,11.0,11.0,4.0,completed
+mfeat-zer,TANGO,100.0,11.0,11.0,4.0,completed
+MNIST (AE),DPC-DBFN,NA,NA,NA,NA,unavailable
+MNIST (AE),QKSPP,NA,NA,NA,NA,unavailable
+MNIST (AE),CPF,NA,NA,NA,NA,unavailable
+MNIST (AE),TANGO,2.0,NA,NA,NA,unavailable
+MNIST (AE),TANGO,3.0,4226.0,4226.0,4.0,completed
+MNIST (AE),TANGO,4.0,1874.0,1874.0,6.0,completed
+MNIST (AE),TANGO,5.0,1033.0,1033.0,39.0,completed
+MNIST (AE),TANGO,6.0,654.0,654.0,25.0,completed
+MNIST (AE),TANGO,7.0,499.0,499.0,19.0,completed
+MNIST (AE),TANGO,8.0,435.0,435.0,28.0,completed
+MNIST (AE),TANGO,9.0,351.0,351.0,23.0,completed
+MNIST (AE),TANGO,10.0,313.0,313.0,17.0,completed
+MNIST (AE),TANGO,11.0,288.0,288.0,12.0,completed
+MNIST (AE),TANGO,12.0,253.0,253.0,17.0,completed
+MNIST (AE),TANGO,13.0,240.0,240.0,18.0,completed
+MNIST (AE),TANGO,14.0,209.0,209.0,30.0,completed
+MNIST (AE),TANGO,15.0,202.0,202.0,26.0,completed
+MNIST (AE),TANGO,16.0,181.0,181.0,29.0,completed
+MNIST (AE),TANGO,17.0,160.0,160.0,20.0,completed
+MNIST (AE),TANGO,18.0,164.0,164.0,33.0,completed
+MNIST (AE),TANGO,19.0,141.0,141.0,15.0,completed
+MNIST (AE),TANGO,20.0,165.0,165.0,43.0,completed
+MNIST (AE),TANGO,21.0,136.0,136.0,30.0,completed
+MNIST (AE),TANGO,22.0,135.0,135.0,27.0,completed
+MNIST (AE),TANGO,23.0,122.0,122.0,23.0,completed
+MNIST (AE),TANGO,24.0,113.0,113.0,24.0,completed
+MNIST (AE),TANGO,25.0,114.0,114.0,23.0,completed
+MNIST (AE),TANGO,26.0,116.0,116.0,25.0,completed
+MNIST (AE),TANGO,27.0,97.0,97.0,13.0,completed
+MNIST (AE),TANGO,28.0,94.0,94.0,19.0,completed
+MNIST (AE),TANGO,29.0,96.0,96.0,23.0,completed
+MNIST (AE),TANGO,30.0,95.0,95.0,21.0,completed
+MNIST (AE),TANGO,31.0,90.0,90.0,26.0,completed
+MNIST (AE),TANGO,32.0,76.0,76.0,10.0,completed
+MNIST (AE),TANGO,33.0,86.0,86.0,23.0,completed
+MNIST (AE),TANGO,34.0,80.0,80.0,17.0,completed
+MNIST (AE),TANGO,35.0,81.0,81.0,18.0,completed
+MNIST (AE),TANGO,36.0,82.0,82.0,20.0,completed
+MNIST (AE),TANGO,37.0,83.0,83.0,23.0,completed
+MNIST (AE),TANGO,38.0,74.0,74.0,20.0,completed
+MNIST (AE),TANGO,39.0,70.0,70.0,18.0,completed
+MNIST (AE),TANGO,40.0,71.0,71.0,20.0,completed
+MNIST (AE),TANGO,41.0,62.0,62.0,16.0,completed
+MNIST (AE),TANGO,42.0,61.0,61.0,14.0,completed
+MNIST (AE),TANGO,43.0,60.0,60.0,12.0,completed
+MNIST (AE),TANGO,44.0,59.0,59.0,11.0,completed
+MNIST (AE),TANGO,45.0,59.0,59.0,13.0,completed
+MNIST (AE),TANGO,46.0,63.0,63.0,18.0,completed
+MNIST (AE),TANGO,47.0,57.0,57.0,14.0,completed
+MNIST (AE),TANGO,48.0,54.0,54.0,13.0,completed
+MNIST (AE),TANGO,49.0,52.0,52.0,11.0,completed
+MNIST (AE),TANGO,50.0,53.0,53.0,12.0,completed
+MNIST (AE),TANGO,51.0,51.0,51.0,12.0,completed
+MNIST (AE),TANGO,52.0,47.0,47.0,9.0,completed
+MNIST (AE),TANGO,53.0,50.0,50.0,13.0,completed
+MNIST (AE),TANGO,54.0,48.0,48.0,12.0,completed
+MNIST (AE),TANGO,55.0,47.0,47.0,12.0,completed
+MNIST (AE),TANGO,56.0,49.0,49.0,15.0,completed
+MNIST (AE),TANGO,57.0,49.0,49.0,12.0,completed
+MNIST (AE),TANGO,58.0,48.0,48.0,13.0,completed
+MNIST (AE),TANGO,59.0,42.0,42.0,8.0,completed
+MNIST (AE),TANGO,60.0,46.0,46.0,10.0,completed
+MNIST (AE),TANGO,61.0,43.0,43.0,8.0,completed
+MNIST (AE),TANGO,62.0,40.0,40.0,6.0,completed
+MNIST (AE),TANGO,63.0,42.0,42.0,7.0,completed
+MNIST (AE),TANGO,64.0,43.0,43.0,8.0,completed
+MNIST (AE),TANGO,65.0,43.0,43.0,8.0,completed
+MNIST (AE),TANGO,66.0,40.0,40.0,8.0,completed
+MNIST (AE),TANGO,67.0,41.0,41.0,9.0,completed
+MNIST (AE),TANGO,68.0,42.0,42.0,12.0,completed
+MNIST (AE),TANGO,69.0,40.0,40.0,12.0,completed
+MNIST (AE),TANGO,70.0,40.0,40.0,12.0,completed
+MNIST (AE),TANGO,71.0,41.0,41.0,15.0,completed
+MNIST (AE),TANGO,72.0,40.0,40.0,14.0,completed
+MNIST (AE),TANGO,73.0,40.0,40.0,14.0,completed
+MNIST (AE),TANGO,74.0,37.0,37.0,12.0,completed
+MNIST (AE),TANGO,75.0,34.0,34.0,9.0,completed
+MNIST (AE),TANGO,76.0,34.0,34.0,10.0,completed
+MNIST (AE),TANGO,77.0,34.0,34.0,10.0,completed
+MNIST (AE),TANGO,78.0,35.0,35.0,11.0,completed
+MNIST (AE),TANGO,79.0,36.0,36.0,12.0,completed
+MNIST (AE),TANGO,80.0,33.0,33.0,9.0,completed
+MNIST (AE),TANGO,81.0,35.0,35.0,11.0,completed
+MNIST (AE),TANGO,82.0,36.0,36.0,12.0,completed
+MNIST (AE),TANGO,83.0,33.0,33.0,10.0,completed
+MNIST (AE),TANGO,84.0,34.0,34.0,10.0,completed
+MNIST (AE),TANGO,85.0,34.0,34.0,10.0,completed
+MNIST (AE),TANGO,86.0,36.0,36.0,12.0,completed
+MNIST (AE),TANGO,87.0,31.0,31.0,9.0,completed
+MNIST (AE),TANGO,88.0,30.0,30.0,9.0,completed
+MNIST (AE),TANGO,89.0,29.0,29.0,8.0,completed
+MNIST (AE),TANGO,90.0,30.0,30.0,9.0,completed
+MNIST (AE),TANGO,91.0,31.0,31.0,10.0,completed
+MNIST (AE),TANGO,92.0,32.0,32.0,11.0,completed
+MNIST (AE),TANGO,93.0,30.0,30.0,8.0,completed
+MNIST (AE),TANGO,94.0,29.0,29.0,7.0,completed
+MNIST (AE),TANGO,95.0,28.0,28.0,6.0,completed
+MNIST (AE),TANGO,96.0,27.0,27.0,8.0,completed
+MNIST (AE),TANGO,97.0,32.0,32.0,12.0,completed
+MNIST (AE),TANGO,98.0,26.0,26.0,6.0,completed
+MNIST (AE),TANGO,99.0,27.0,27.0,7.0,completed
+MNIST (AE),TANGO,100.0,29.0,29.0,9.0,completed

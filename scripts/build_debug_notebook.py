@@ -56,23 +56,18 @@ def build_notebook():
     trên máy local. Có thể chạy sạch và lưu output bằng:
     `.\.venv\Scripts\python.exe scripts/execute_debug_notebook.py --runs 2`.
 
-    **Google Colab (CPU):** upload repository đã giải nén vào runtime, hoặc thay
-    `<YOUR_PUBLIC_GITHUB_REPOSITORY_URL>` bằng URL thật và chạy
-    `!git clone <YOUR_PUBLIC_GITHUB_REPOSITORY_URL>`. Chuyển working directory tới
-    thư mục vừa clone bằng `%cd <REPOSITORY_DIRECTORY>` trước khi Run All.
-    Không cần GPU hoặc mount Google Drive. Bản `requirements.txt` hiện tại là
-    snapshot môi trường Windows, có `pywinpty`; không giả định toàn bộ snapshot
-    cài được trên Linux. Với debug notebook, chỉ cần các package khoa học được
-    import ở cell dưới (đều có trong requirements). Nếu Colab thiếu, chạy riêng:
+    **Google Colab (CPU):** đặt `TANGO_SOURCE_REF` thành commit SHA đầy đủ đã
+    publish và dùng cell setup chung bên dưới. Cell này clone đúng source
+    revision khi cần và cài **`requirements-colab.txt`** với các phiên bản đã pin;
+    Python phải >=3.11. Nếu runtime đã import phiên bản khác, restart runtime
+    sau khi cài. Không cần GPU. Trên local cũng dùng môi trường khớp cùng file
+    portable requirements; `requirements.txt` là Windows freeze tham khảo.
 
-    ```python
-    %pip install numpy scipy scikit-learn pandas matplotlib networkx nbformat nbclient ipykernel
-    ```
-
-    Nếu cần kiểm tra đúng phiên bản, dùng các dòng pin tương ứng trong
-    `requirements.txt` khi các phiên bản đó có wheel cho runtime Colab. Mọi khác
-    biệt phiên bản được ghi lại bên dưới. Google Colab **chưa được thực thi trong
-    lần bàn giao local**; hướng dẫn tương thích không thay thế kiểm thử thực tế.
+    Setup in ra phiên bản thực tế và từ chối môi trường không khớp pins. Google
+    Colab **chưa được xác minh bằng lần chạy local**; chỉ ghi hosted execution
+    khi đã chạy thật trên Colab. Debug luôn thực hiện cấu hình smoke bên dưới
+    và tạo một W&B run **offline** trong output directory mới; Run All không
+    tự sync hoặc upload. Kết quả scientific debug không phải historical review.
     Root tự tìm theo working directory/các thư mục cha; có thể đặt biến môi trường
     `TANGO_PROJECT_ROOT` trỏ tới repository khi lưu notebook ở vị trí khác.
     """)
@@ -157,9 +152,9 @@ def build_notebook():
         "preprocessing": "MinMaxScaler", "display_points": DISPLAY_POINTS,
     }
     np.random.seed(RANDOM_STATE)
-    RESULTS_DIR = PROJECT_ROOT / "results" / "validation"
+    RESULTS_DIR = Path(os.environ.get("TANGO_DEBUG_OUTPUT", str(PROJECT_ROOT / "results" / ("debug_notebook_" + str(time.time_ns())))))
     FIGURES_DIR = RESULTS_DIR / "figures"
-    RESULTS_DIR.mkdir(parents=True, exist_ok=True)
+    RESULTS_DIR.mkdir(parents=True, exist_ok=False)
     if SAVE_FIGURES:
         FIGURES_DIR.mkdir(parents=True, exist_ok=True)
     plt.rcParams.update({"figure.dpi": 110, "font.family": "DejaVu Sans"})
@@ -695,7 +690,78 @@ def build_notebook():
     assert all(invariants.values()), "Inspect failed validation rows before using this experiment"
     """)
     markdown(r"""
-    # 16. Conclusion and next steps
+    # 16. Offline W&B tracking
+
+    Ghi ARI/NMI/ACC, typicality residual, scientific invariants, seed, dataset,
+    hyperparameters, source identity và numerical environment của lần chạy này.
+    Utilities provenance/environment dùng chung với experiment runners. Mỗi
+    Run All cần output directory mới (`TANGO_DEBUG_OUTPUT` nếu đặt); không tái
+    sử dụng hay ghi đè tracking lịch sử. Run được giữ offline ngay cả khi đã có
+    authentication. Chỉ sync thủ công sau khi review artifacts và chọn project.
+    """)
+    code(r"""
+    import hashlib
+    import wandb
+    from src.experiment_store import (
+        digest_file, environment_metadata, implementation_version, stable_digest,
+    )
+
+    debug_sources = {
+        "implementation": implementation_version(),
+        "debug_dependencies": {
+            relative: digest_file(PROJECT_ROOT / relative)
+            for relative in (
+                "notebooks/00_algorithm_debug.ipynb", "scripts/validation_common.py",
+                "scripts/build_debug_notebook.py", "requirements-colab.txt",
+            )
+        },
+    }
+    debug_source_identity = {"sha256": stable_digest(debug_sources), **debug_sources}
+    numerical_environment = environment_metadata()
+    dataset_checksum = hashlib.sha256(np.ascontiguousarray(X).tobytes()).hexdigest()
+    with wandb.init(
+        project="tango-reproduction", group="DEBUG", name="algorithm-debug",
+        mode="offline", dir=str(RESULTS_DIR),
+        config={"experiment": "DEBUG", "dataset": DATASET_NAME,
+                "seed": RANDOM_STATE, "parameters": CONFIG,
+                "dataset_checksum": dataset_checksum,
+                "source_identity": debug_source_identity,
+                "numerical_environment": numerical_environment},
+        settings=wandb.Settings(init_timeout=30),
+    ) as debug_run:
+        debug_run.log({
+            **{key: float(value) for key, value in metrics.items()},
+            "maximum_typicality_residual": max_residual,
+            "scientific_invariants": {key: bool(value) for key, value in invariants.items()},
+            "invariant_count": len(invariants), "invariants_passed": int(sum(invariants.values())),
+            "runtime_seconds": total_runtime, "n_modes": int(q),
+            "repeat_partition_ARI": reproducibility_ari,
+        })
+        debug_run.summary["execution_status"] = notebook_validation["execution_status"]
+        debug_run.summary["source_fingerprint"] = debug_source_identity["sha256"]
+        debug_run_id = debug_run.id
+
+    offline_records = [
+        {"path": path.relative_to(RESULTS_DIR).as_posix(),
+         "sha256": digest_file(path), "bytes": path.stat().st_size}
+        for path in sorted((RESULTS_DIR / "wandb").glob(f"offline-run-*/run-{debug_run_id}.wandb"))
+    ]
+    assert offline_records, "W&B did not create the required offline tracking record"
+    tracking_receipt = {"mode": "offline", "run_id": debug_run_id,
+                        "offline_records": offline_records, "synchronized": False,
+                        "source_fingerprint": debug_source_identity["sha256"]}
+    (RESULTS_DIR / "debug_tracking.json").write_text(
+        json.dumps(tracking_receipt, indent=2), encoding="utf-8"
+    )
+    notebook_validation["tracking"] = tracking_receipt
+    notebook_validation["source_identity"] = debug_source_identity
+    (RESULTS_DIR / "notebook_validation.json").write_text(
+        json.dumps(notebook_validation, indent=2, ensure_ascii=False), encoding="utf-8"
+    )
+    print("Offline W&B evidence:", tracking_receipt)
+    """)
+    markdown(r"""
+    # 17. Conclusion and next steps
 
     Phần kết luận động ở cell cuối chỉ dựa trên lần chạy này. Kiểm thử local
     không xác nhận mọi dataset, mọi phiên bản thư viện, out-of-sample prediction
@@ -704,9 +770,9 @@ def build_notebook():
     đáp: tie-breaking không do paper quy định; co graph với cạnh nội cụm 1 không
     luôn tương đương literal Definition 5 nếu cạnh liên cụm lớn hơn 1.
 
-    Trước main benchmark: xem `docs/validation_report.md`, kiểm tra các warning,
+    Trước main benchmark: xem `docs/results_and_limitations.md`, kiểm tra các warning,
     xác minh môi trường Colab và dữ liệu/hyperparameters, rồi mới bổ sung baseline,
-    ablation và W&B theo phạm vi đồ án. Implementation chính thức chưa được dùng
+    ablation theo phạm vi đồ án và deliberate W&B publication. Implementation chính thức chưa được dùng
     để đối chiếu; không suy diễn rằng kết quả đã khớp reference code.
     """)
     code(r"""
@@ -736,7 +802,7 @@ def main():
     root = Path(__file__).resolve().parents[1]
     output = root / "notebooks" / "00_algorithm_debug.ipynb"
     output.parent.mkdir(parents=True, exist_ok=True)
-    nbf.write(build_notebook(), output)
+    output.write_text(nbf.writes(build_notebook()), encoding="utf-8", newline="\n")
     print(f"Created {output}")
 
 

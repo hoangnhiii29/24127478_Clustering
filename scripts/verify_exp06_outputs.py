@@ -1,4 +1,5 @@
 """Independently validate EXP06 hashes, selections and external scores."""
+from src.portable_paths import artifact_path
 import argparse
 import copy
 from pathlib import Path
@@ -137,7 +138,7 @@ def verify(output, check_all_internal=True):
                          f"Unsuccessful run has scores/predictions: {row['config_id']}")
                 continue
             data = datasets[row["dataset"]]
-            with np.load(output / next(iter(row["output_hashes"])), allow_pickle=False) as arrays:
+            with np.load(artifact_path(output, next(iter(row["output_hashes"]))), allow_pickle=False) as arrays:
                 _require(np.array_equal(arrays["sample_ids"], data["sample_ids"]),
                          f"Prediction sample order differs: {row['config_id']}")
                 _require(arrays["labels"].shape == data["y"].shape,

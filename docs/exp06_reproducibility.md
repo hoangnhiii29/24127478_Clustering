@@ -34,212 +34,42 @@ biết chính xác số đã chạy; invalid không được tính successful.
 
 ## Local PowerShell
 
-Chạy từ repository root với `.venv`, không dùng Python global. Cache có thể
-trỏ đến thư mục persistent khác bằng `--cache-dir`. Không cần GPU.
+Use a new output name for a current-source run; do not target delivered `full`/`smoke` directories. W&B remains explicitly offline.
 
 ```powershell
-.\.venv\Scripts\python.exe -m experiments.exp06_new_datasets --mode smoke --output results/exp06/smoke --cache-dir data/exp06 --wandb offline
-.\.venv\Scripts\python.exe -m experiments.exp06_new_datasets --mode full --output results/exp06/full --cache-dir data/exp06 --wandb offline
+.\.venv\Scripts\python.exe -B -m experiments.exp06_new_datasets --mode smoke --output results/exp06/my_smoke --cache-dir data/exp06 --wandb offline
+.\.venv\Scripts\python.exe -B -m experiments.exp06_new_datasets --mode full --output results/exp06/my_full --cache-dir data/exp06 --wandb offline
+# Compatible resume of your own current-source full run.
+.\.venv\Scripts\python.exe -B -m experiments.exp06_new_datasets --mode full --output results/exp06/my_full --cache-dir data/exp06 --datasets optdigits --wandb offline
 ```
 
-Resume mặc định bật. Lặp lại full command để bỏ qua completed/invalid records
-hợp lệ và chạy pending; failed giữ nguyên tới khi chỉ định `--retry-failed`.
-Chỉ tiếp tục Optdigits hoặc một failed configuration, không chạy lại Wine:
+Resume is enabled by default; completed/invalid records are retained, failed records require explicit `--retry-failed`. `--only-config` takes a real saved ID. `--no-resume` requires a new destination. Do not silently clip k or turn q<C into a score. Manual full Optdigits acquisition can use `--manual-path` and `--no-download`; do not replace it with sklearn digits.
+
+## Historical review
+
+Use `exp06_full` from the [bundle index](../reports/release_preparation/ARTIFACT_BUNDLE_INDEX.json), verify/extract it into a new root, and use its exact producer tree. Current-source CLI `--mode load_results --output ACTUAL_EXTRACTED_RUN` is read-only: no fitting, lock, rendering or tracking mutation. Notebook review uses `TANGO_WORKFLOW_MODE=historical_review`, `TANGO_EXP06_MODE=load_results`, explicit `TANGO_EXP06_OUTPUT_DIR` and `TANGO_HISTORICAL_SOURCE`.
+
+Strict validation binds 474 records through manifest-hashed CSV record checksums and 448 prediction hashes, plus dataset/config/selection/derived identities. Self-checksums alone are insufficient. Historical internal Silhouettes retain their original evidence scope; external rescoring does not prove the entire historical chronology.
+
+## Google Colab
+
+Follow [the shared setup and bundle guide](google_colab_setup_guide.md). In the first cell **before shared setup**, set `TANGO_SOURCE_REF` to a real published SHA. The shared setup requires Python>=3.11 and `requirements-colab.txt`. An unpublished local snapshot with an empty source pin is not the supported Colab release workflow.
+
+- Review: use the `exp06_full` bundle and explicit run/source overrides.
+- Fresh: `TANGO_WORKFLOW_MODE=fresh`, `TANGO_EXP06_MODE=smoke` or `full`, new `TANGO_EXP06_OUTPUT_DIR`.
+- Resume: `TANGO_WORKFLOW_MODE=resume`, retain original smoke/full mode and saved output path. Require compatible source/config/data/numerical environment; do not relabel a Windows historical run as Linux-compatible.
+
+Set workflow before setup; restart and Run All after changing it. Drive is optional. Persist outputs and offline W&B before runtime termination; saving a notebook alone does not save runtime files. Actual hosted execution remains unverified.
+
+## Saved outputs, verification and tracking
+
+Full artifacts include all configurations, predictions, dataset snapshots, selections, repeated metrics, failure/completion tables, figures and runtime event annotations. [Selected tables/figures](../results/submission/README.md) are partial immutable exports; use complete bundles for strict review. Findings remain in [exp06_findings.md](exp06_findings.md) and methodological decisions in [exp06_paper_audit.md](exp06_paper_audit.md).
 
 ```powershell
-.\.venv\Scripts\python.exe -m experiments.exp06_new_datasets --mode full --output results/exp06/full --cache-dir data/exp06 --datasets optdigits --wandb offline
-.\.venv\Scripts\python.exe -m experiments.exp06_new_datasets --mode full --output results/exp06/full --cache-dir data/exp06 --datasets optdigits --retry-failed --only-config REPLACE_WITH_ACTUAL_CONFIG_ID --wandb offline
+# Verify your own current-source run; save a new report outside delivered evidence.
+.\.venv\Scripts\python.exe -B -m scripts.verify_exp06_outputs --output results/exp06/my_full --report results/exp06/my_full_verification.json
+# Execute a review copy in a fresh local kernel; not hosted Colab evidence.
+.\.venv\Scripts\python.exe -B -m scripts.validate_exp06_notebook --mode load_results --output results/exp06/full --destination results/exp06/my_review_validation
 ```
 
-Lấy ID thật từ `failed_configurations.csv`, `all_runs.csv` hoặc
-`configurations/*.json`. `--only-config` không sửa phương pháp hay biến invalid
-q<C thành retryable score. Có thể dùng `--algorithms TANGO KNN-SC`, hoặc
-`--max-runs 10` để giới hạn số configuration mới trong một invocation; phần còn
-lại giữ pending. `--no-resume` chỉ dùng với output mới, không ghi đè output cũ.
-
-Chế độ review xác minh hashes/source/config rồi tái sinh tables/figures:
-
-```powershell
-.\.venv\Scripts\python.exe -m experiments.exp06_new_datasets --mode load_results --output results/exp06/full
-```
-
-Nếu automatic download thất bại, lấy ZIP chính thức UCI hoặc thư mục có cả
-`optdigits.tra`/`optdigits.tes`, rồi dùng:
-
-```powershell
-.\.venv\Scripts\python.exe -m experiments.exp06_new_datasets --mode smoke --output results/exp06/manual_smoke --cache-dir data/exp06 --manual-path data/exp06/manual --no-download --wandb offline
-```
-
-Không dùng sklearn `load_digits()` thay full dataset. Loader báo lỗi cụ thể
-nếu thiếu file, sai shape/distribution/ranges, hoặc không tải được dữ liệu.
-
-## Google Colab — từ source đến smoke
-
-1. Push source EXP06 đã review lên GitHub của nhóm, ghi lại **full commit hash**
-   bằng `git rev-parse HEAD`. Notebook trên GitHub/commit đó phải đi cùng `src/`,
-   `experiments/`, `configs/`, `scripts/` và `requirements-colab.txt`.
-2. Trong Colab, dùng **File → Open notebook → GitHub** tới repository thật hoặc
-   upload notebook; chọn **Runtime → Change runtime type → CPU**.
-3. Section **5**: đặt `REPO_URL` thành URL clone thật và `SOURCE_REF` thành full
-   commit hash chứa EXP06. Không dùng commit cũ chưa có EXP06. Cell clone source
-   vào directory mới rồi checkout detached pin. Nếu đã upload toàn repo, đặt
-   `TANGO_PROJECT_ROOT` tới root đó; existing checkout không bị tự chuyển branch.
-4. Chạy setup cell: cài đúng `requirements-colab.txt`. Nếu runtime đã import
-   numerical packages, restart runtime sau cài đặt rồi Run All lại.
-5. Section **6**: giữ `EXECUTION_MODE="smoke"`, `DATASETS=("wine","optdigits")`,
-   `RESUME=True`, `RETRY_FAILED=False`, `WANDB_MODE="offline"`. W&B online chỉ
-   dùng khi đã đăng nhập và project/entity đúng của nhóm.
-6. Muốn persistent storage, đặt `USE_GOOGLE_DRIVE=True` và
-   `DRIVE_EXPERIMENT_ROOT="/content/drive/MyDrive/TANGO/EXP06"` hoặc đường dẫn
-   của bạn. Section **7** mount Drive, kiểm tra ghi/đọc output/cache.
-7. Run All. Sections **8–11** kiểm tra full datasets và EDA; **14** chạy runner;
-   **15–24** hiển thị tables, figures, diagnostics và summary.
-8. Kiểm tra shape đúng (178,13)/(5620,64), completion counts, warnings/failures,
-   predictions, figure gallery và `wandb_status.json`. Smoke metrics không phải
-   kết luận cuối. Lưu notebook outputs như bằng chứng hosted thực tế nếu đã chạy.
-
-Không có public notebook/W&B URL được tạo tự động trong tài liệu này. Local
-validation records chỉ ghi `hosted_colab_verified=false`.
-
-### Dùng source snapshot trước khi push GitHub
-
-Source archive bàn giao nằm tại
-`results/exp06/delivery/exp06_computation_source.zip`, kèm SHA256 trong
-`delivery_status.json`. Archive chứa computation sources, renderer, config,
-requirements và notebook; không cần GitHub commit chưa tồn tại để mô tả một
-working tree chưa commit. Upload notebook vào Colab, thêm cell này trước section5,
-chọn đúng archive đã đối chiếu checksum, rồi Run All notebook từ section5:
-
-```python
-from google.colab import files
-files.upload()  # chọn exp06_computation_source.zip
-import os, zipfile
-from pathlib import Path
-snapshot_root = Path("/content/TANGO_EXP06_snapshot")
-if snapshot_root.exists():
-    raise RuntimeError("Chọn một thư mục snapshot mới hoặc dùng checkout đã có.")
-with zipfile.ZipFile("exp06_computation_source.zip") as archive:
-    archive.extractall(snapshot_root)
-os.environ["TANGO_PROJECT_ROOT"] = str(snapshot_root)
-```
-
-Giữ `REPO_URL` và `SOURCE_REF` rỗng khi dùng snapshot. Source fingerprint và
-numerical package pins vẫn được kiểm tra. Dataset cache và results không nằm
-trong archive nguồn; dùng download/cache/Drive như các cells phía dưới.
-
-## Full, progress, resume và load_results trong Colab
-
-Sau smoke, sửa **section 6**:
-
-```python
-EXECUTION_MODE = "full"
-DATASETS = ("wine", "optdigits")
-USE_GOOGLE_DRIVE = True
-RESUME = True
-RETRY_FAILED = False
-ONLY_CONFIG = None
-MAX_RUNS = None
-WANDB_MODE = "offline"
-```
-
-Để `OUTPUT_DIR`/`CACHE_DIR` theo công thức của cell (đừng giữ biến output smoke
-từ kernel cũ). Run All từ trên xuống; runner ghi progress từng configuration.
-Artifacts mặc định ở `DRIVE_EXPERIMENT_ROOT/full`, cache ở
-`DRIVE_EXPERIMENT_ROOT/data_cache`. Source/config/dataset/package fingerprint
-khác thì runner từ chối dùng kết quả cũ; dùng đúng pinned source và numerical
-versions hoặc chọn output mới.
-
-Khi runtime reset: mở lại cùng notebook/commit, chạy setup, sửa lại section 6
-giống lần đầu, mount cùng Drive ở section 7, giữ full output cũ và `RESUME=True`,
-Run All. Không cần chạy lại Wine để tiếp tục Optdigits: đặt
-`DATASETS=("optdigits",)`. Retry failed run: thêm `RETRY_FAILED=True` và
-`ONLY_CONFIG="actual_config_id"`. Đọc failure trước retry; invalid toán học được
-giữ nguyên, không tăng modes/đổi k/C.
-
-Sau khi đủ evidence, đổi `EXECUTION_MODE="load_results"`, đặt `OUTPUT_DIR`
-chính xác tới full artifacts, rồi Run All. Các cells dataset/EDA bỏ download;
-runner xác minh evidence và tái sinh outputs. Không gọi trực tiếp rendering
-module để bỏ qua provenance checks. Files artifact bị sửa/mất phải được xử lý
-từ nguồn hợp lệ, không chỉnh manifest để hợp thức hóa.
-
-Có thể chạy CLI từ Colab thay section 14, sau khi setup và mount:
-
-```python
-import subprocess, sys
-subprocess.run([sys.executable, "-m", "experiments.exp06_new_datasets",
-    "--mode", "full", "--output", str(OUTPUT_DIR), "--cache-dir", str(CACHE_DIR),
-    "--datasets", "optdigits", "--wandb", "offline"], check=True)
-```
-
-## Artifact và provenance
-
-Output chứa `manifest.json`, `selections.json`, `datasets/*.npz`,
-`configurations/*.json`, `predictions/`, `figures/`, các CSV kết quả/diagnostics/
-completion/failures, `summary.md` và W&B ledger. Dataset artifacts giữ raw/scaled
-X, separate y, stable IDs và shared silhouette indices. Manifest giữ frozen
-config, actual source fingerprint/commit info, dataset fingerprints/checksums,
-environments và plan. Configuration record giữ seed/stage/parameters/status/
-warnings/runtime/metrics/diagnostics/prediction hashes. Đọc output thực tế để
-xác định tên tất cả exported tables/figures; không tạo metric cho pending runs.
-
-Các bảng chính: `all_runs.csv`, `best_case_results.csv`, `label_free_results.csv`,
-`parameter_selection_gap.csv`, `tango_diagnostics.csv`, `runtime_breakdown.csv`,
-`failed_configurations.csv`, `search_completion.csv`. Figure filenames có caption
-và được notebook hiển thị từ actual files. Source working tree chưa commit cần
-source fingerprint, không chỉ commit hash. Rendering/docs có thể đổi mà không
-đổi scientific cache key; scientific implementation/config/metrics/package đổi
-thì cần nguồn cũ khớp hoặc output mới.
-
-Protocol selection chỉ khóa sau khi toàn candidate group đã resolved; failed
-hoặc pending làm group tiếp tục pending. Completed/invalid/failed/pending là các
-trạng thái khác nhau. B khóa trước external scoring; A/B có thể chung prediction
-mà không tạo thêm clustering run. Selected search-seed observation được tái sử
-dụng ở repeats; không chọn seed hay tham số lại từ Stage 2.
-
-## W&B offline, online và sync
-
-`wandb_status.json` ghi thực trạng invocation và directory/ID của các tracking
-runs. Offline logs vẫn phải giữ cùng artifacts. Không authentication thì giữ
-offline; notebook chỉ gọi `wandb.login()` khi chọn online, không in API key.
-Resume không tạo duplicate tracking cho record signature đã log. W&B project
-mặc định của đồ án là `tango-reproduction`, group `EXP06-New-Dataset-Evaluation`;
-override bằng `--wandb-project`/`--wandb-entity` hoặc configuration cell.
-
-Đồng bộ sau khi đăng nhập, dùng đúng offline run path ghi trong ledger:
-
-```powershell
-.\.venv\Scripts\python.exe -m wandb login
-.\.venv\Scripts\python.exe -m wandb sync results/exp06/full/wandb/offline-run-ACTUAL_RUN_DIRECTORY
-```
-
-Colab dùng cùng interpreter thay `!wandb` phụ thuộc PATH:
-
-```python
-import subprocess, sys
-import wandb
-wandb.login()
-subprocess.run([sys.executable, "-m", "wandb", "sync",
-    str(OUTPUT_DIR / "wandb" / "offline-run-ACTUAL_RUN_DIRECTORY")], check=True)
-```
-
-Thay placeholder bằng path thật từ `wandb_status.json` hoặc `wandb/` listing.
-Không ghi đã synced chỉ vì có offline files; kiểm tra lệnh sync thành công và
-run thật trên W&B. Public visibility/link cần được xác minh riêng.
-
-## Kiểm chứng notebook và acceptance
-
-Tạo notebook không thực thi, rồi kiểm tra cấu trúc hoặc fresh-kernel smoke:
-
-```powershell
-.\.venv\Scripts\python.exe -m scripts.build_exp06_notebook
-.\.venv\Scripts\python.exe -m scripts.validate_exp06_notebook --structure-only
-.\.venv\Scripts\python.exe -m scripts.validate_exp06_notebook --mode smoke --output results/exp06/notebook_smoke --cache-dir data/exp06 --wandb offline
-.\.venv\Scripts\python.exe -m scripts.validate_exp06_notebook --mode load_results --output results/exp06/full --destination results/exp06/notebook_full_review_validation
-```
-
-Validation lưu executed notebook, HTML, log, hashes và JSON evidence trong
-destination, không ghi đè source notebook. Evidence ghi rõ local Jupyter fresh
-kernel; không gọi đó là Google Colab execution. Chỉ claim full complete khi
-full grid đã resolved, selected repeated runs đủ, metrics/predictions nhất quán
-và final artifacts verified. Giữ audit methodology ở `exp06_paper_audit.md` và
-content IEEE tạo từ actual outputs; các phần chưa chạy ghi pending/partial.
+For the last example, first prepare the canonical historical bundle/source or change the output to the actual extracted run. W&B project defaults to `tango-reproduction`, group `EXP06-New-Dataset-Evaluation`. Keep offline records when unauthenticated; sync only actual selected offline directories after authorization. Bundles exclude raw W&B directories. No public notebook/project/run URL is fabricated.

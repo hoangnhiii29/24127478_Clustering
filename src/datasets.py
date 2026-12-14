@@ -12,6 +12,7 @@ from pathlib import Path
 
 import numpy as np
 from sklearn.preprocessing import MinMaxScaler
+from .portable_paths import dataset_path
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -78,7 +79,7 @@ def _load(name, root):
     if not synthetic:
         X = MinMaxScaler().fit_transform(X)
     representation = "author-provided 64-dimensional autoencoder embedding" if "(AE)" in name else "author-provided numeric features"
-    metadata = {"dataset": name, "n_samples": actual[0], "n_features": actual[1], "n_clusters": actual[2], "shape_verified": True, "sha256": checksum, "file_sha256": checksum, "dataset_checksum": checksum, "source": "SWJTU-ML/TANGO_code data assets only", "download_url": record["url"], "version": record["revision"], "file_path": str(path.relative_to(ROOT)) if path.is_relative_to(ROOT) else str(path), "label_column": "last", "label_distribution": {str(k): int(v) for k,v in zip(labels,counts)}, "preprocessing": preprocessing, "missing_values": "none; non-finite input rejected without imputation", "representation": representation, "provenance_category": "PAPER_EXPLICIT", "layout_category": "IMPLEMENTATION_DECISION; numeric last-column labels validated against Table 1", "noise_policy": "labels unchanged; all distinct labels including -1 included as ground-truth categories in metrics and target count", "target_count_category": "IMPLEMENTATION_DECISION; Figure4 does not state target/noise policy" if synthetic else "PAPER_EXPLICIT; Table1 ground-truth count"}
+    metadata = {"dataset": name, "n_samples": actual[0], "n_features": actual[1], "n_clusters": actual[2], "shape_verified": True, "sha256": checksum, "file_sha256": checksum, "dataset_checksum": checksum, "source": "SWJTU-ML/TANGO_code data assets only", "download_url": record["url"], "version": record["revision"], "file_path": path.relative_to(ROOT).as_posix() if path.is_relative_to(ROOT) else str(path), "label_column": "last", "label_distribution": {str(k): int(v) for k,v in zip(labels,counts)}, "preprocessing": preprocessing, "missing_values": "none; non-finite input rejected without imputation", "representation": representation, "provenance_category": "PAPER_EXPLICIT", "layout_category": "IMPLEMENTATION_DECISION; numeric last-column labels validated against Table 1", "noise_policy": "labels unchanged; all distinct labels including -1 included as ground-truth categories in metrics and target count", "target_count_category": "IMPLEMENTATION_DECISION; Figure4 does not state target/noise policy" if synthetic else "PAPER_EXPLICIT; Table1 ground-truth count"}
     metadata["representation_sha256"] = hashlib.sha256(np.ascontiguousarray(X).tobytes() + np.ascontiguousarray(y).tobytes()).hexdigest()
     X.setflags(write=False)
     y.setflags(write=False)
@@ -94,9 +95,7 @@ def load_dataset(name, data_root=None):
     """
     name = canonical_name(name)
     X, y, metadata = _load(name, str(Path(data_root or DATA_ROOT).resolve()))
-    path = Path(metadata["file_path"])
-    if not path.is_absolute():
-        path = ROOT / path
+    path = dataset_path(ROOT, metadata["file_path"])
     if not path.is_file() or hashlib.sha256(path.read_bytes()).hexdigest() != metadata["file_sha256"]:
         _load.cache_clear()
         raise DatasetMismatch(f"Asset changed after verification: {name}")

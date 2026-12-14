@@ -6,7 +6,7 @@ Báo cáo này được viết sau khi toàn bộ **610/610 cấu hình Core** c
 `completed`: EXP05A gồm 450 cấu hình, EXP05B gồm 160 cấu hình. Không có run Core
 `failed`, `pending` hoặc `insufficient_subclusters`. Kiểm tra độc lập xác nhận
 610 bộ invariants và 170 nhóm paired settings hợp lệ trong
-[verification/core.json](../results/exp05_custom_ablation/verification/core.json).
+[artifact inventory](../reports/release_preparation/bundle_inventories/exp05_core.json).
 W&B đã tạo hai run offline; trạng thái là `offline_not_synced`, chưa có URL công khai.
 
 - Protocol: `EXP05-v1`; configuration SHA256
@@ -69,7 +69,7 @@ coverage; có CI không chứa 0 nhưng permutation/Holm vẫn không significan
 
 Mỗi ô là mean ARI trên đủ 10/10 runs; không có lựa chọn best k hoặc best seed.
 NMI, ACC, SD và CI đầy đủ ở
-[summary_results.csv](../results/exp05_custom_ablation/core/EXP05A/summary_results.csv).
+[summary_results.csv](../results/submission/exp05_core/EXP05A/summary_results.csv).
 
 | Family | Density ratio | Rank | Similarity | Uniform-Matched | Uniform | Similarity-Scale-Matched |
 |---|---:|---:|---:|---:|---:|---:|
@@ -270,12 +270,12 @@ cross và legitimate within connectivity, có negative result ở bridge 20%, v�
 bridge density theo estimator phải được kiểm chứng thay vì giả định.
 
 Figures nên ưu tiên:
-[A2 performance](../results/exp05_custom_ablation/core/EXP05A/figures/A2_performance.pdf),
-[A3 weights](../results/exp05_custom_ablation/core/EXP05A/figures/A3_weights.pdf),
-[A9 limitation](../results/exp05_custom_ablation/core/EXP05A/figures/A9_limitation.pdf),
-[B2 performance](../results/exp05_custom_ablation/core/EXP05B/figures/B2_performance.pdf),
-[B5 affinity](../results/exp05_custom_ablation/core/EXP05B/figures/B5_affinities.pdf)
-và [B8 pair errors](../results/exp05_custom_ablation/core/EXP05B/figures/B8_errors.pdf).
+[A2 performance](../results/submission/exp05_core/EXP05A/figures/A2_performance.pdf),
+[A3 weights](../results/submission/exp05_core/EXP05A/figures/A3_weights.pdf),
+[A9 limitation](../results/submission/exp05_core/EXP05A/figures/A9_limitation.pdf),
+[B2 performance](../results/submission/exp05_core/EXP05B/figures/B2_performance.pdf),
+[B5 affinity](../results/submission/exp05_core/EXP05B/figures/B5_affinities.pdf)
+và [B8 pair errors](../results/submission/exp05_core/EXP05B/figures/B8_errors.pdf).
 Tất cả được tạo từ artifacts thực nghiệm, không sao chép figures từ paper.
 
 ## Extended: multi-k, non-convex geometry và background noise
@@ -344,8 +344,8 @@ RQ8 hiện có dữ liệu Extended nhưng kết luận là không có dominance
 theo k và chưa có corrected statistical evidence. Các trạng thái hypotheses
 dựa trên Core ở trên không được nâng cấp chỉ vì đã mở rộng phạm vi. Các bảng
 NMI/ACC, SD, CI, failure counts và mechanism diagnostics đầy đủ nằm trong
-[Extended A summary](../results/exp05_custom_ablation/extended/EXP05A/summary_results.csv)
-và [Extended B summary](../results/exp05_custom_ablation/extended/EXP05B/summary_results.csv).
+[Extended A summary](../results/submission/exp05_extended/EXP05A/summary_results.csv)
+và [Extended B summary](../results/submission/exp05_extended/EXP05B/summary_results.csv).
 Real-world validation, các geometry khác như spirals, và quantile-matched
 sensitivity không được chạy; không trình bày như đã hoàn tất. Hai W&B Extended
 runs cũng offline và chưa sync.

@@ -1,0 +1,33 @@
+dataset,variant,n_modes,n_affinity_vertices,n_detected_modes,mode_count_interpretation,n_predicted_clusters,status
+heartEW,TANGO-a,270,270,NA,n_modes is the singleton affinity-vertex count; detected modes not applicable,2,completed
+heartEW,TANGO-b,3,3,3.0,n_modes is the detected mode-centered sub-cluster count,2,completed
+heartEW,TANGO-c,5,5,5.0,n_modes is the detected mode-centered sub-cluster count,5,completed
+heartEW,TANGO,5,5,5.0,n_modes is the detected mode-centered sub-cluster count,2,completed
+segmentation,TANGO-a,2100,2100,NA,n_modes is the singleton affinity-vertex count; detected modes not applicable,7,completed
+segmentation,TANGO-b,13,13,13.0,n_modes is the detected mode-centered sub-cluster count,7,completed
+segmentation,TANGO-c,19,19,19.0,n_modes is the detected mode-centered sub-cluster count,19,completed
+segmentation,TANGO,19,19,19.0,n_modes is the detected mode-centered sub-cluster count,7,completed
+semeion,TANGO-a,1593,1593,NA,n_modes is the singleton affinity-vertex count; detected modes not applicable,10,completed
+semeion,TANGO-b,27,27,27.0,n_modes is the detected mode-centered sub-cluster count,10,completed
+semeion,TANGO-c,31,31,31.0,n_modes is the detected mode-centered sub-cluster count,31,completed
+semeion,TANGO,31,31,31.0,n_modes is the detected mode-centered sub-cluster count,10,completed
+semeionEW,TANGO-a,1593,1593,NA,n_modes is the singleton affinity-vertex count; detected modes not applicable,10,completed
+semeionEW,TANGO-b,25,25,25.0,n_modes is the detected mode-centered sub-cluster count,10,completed
+semeionEW,TANGO-c,32,32,32.0,n_modes is the detected mode-centered sub-cluster count,32,completed
+semeionEW,TANGO,32,32,32.0,n_modes is the detected mode-centered sub-cluster count,10,completed
+waveform,TANGO-a,5000,5000,NA,n_modes is the singleton affinity-vertex count; detected modes not applicable,3,completed
+waveform,TANGO-b,10,10,10.0,n_modes is the detected mode-centered sub-cluster count,3,completed
+waveform,TANGO-c,11,11,11.0,n_modes is the detected mode-centered sub-cluster count,11,completed
+waveform,TANGO,11,11,11.0,n_modes is the detected mode-centered sub-cluster count,3,completed
+ionosphereEW,TANGO-a,351,351,NA,n_modes is the singleton affinity-vertex count; detected modes not applicable,2,completed
+ionosphereEW,TANGO-b,44,44,44.0,n_modes is the detected mode-centered sub-cluster count,2,completed
+ionosphereEW,TANGO-c,47,47,47.0,n_modes is the detected mode-centered sub-cluster count,47,completed
+ionosphereEW,TANGO,47,47,47.0,n_modes is the detected mode-centered sub-cluster count,2,completed
+isolet1234,TANGO-a,6238,6238,NA,n_modes is the singleton affinity-vertex count; detected modes not applicable,26,completed
+isolet1234,TANGO-b,26,26,26.0,n_modes is the detected mode-centered sub-cluster count,26,completed
+isolet1234,TANGO-c,48,48,48.0,n_modes is the detected mode-centered sub-cluster count,48,completed
+isolet1234,TANGO,48,48,48.0,n_modes is the detected mode-centered sub-cluster count,26,completed
+Umist (AE),TANGO-a,575,575,NA,n_modes is the singleton affinity-vertex count; detected modes not applicable,20,completed
+Umist (AE),TANGO-b,59,59,59.0,n_modes is the detected mode-centered sub-cluster count,20,completed
+Umist (AE),TANGO-c,62,62,62.0,n_modes is the detected mode-centered sub-cluster count,62,completed
+Umist (AE),TANGO,62,62,62.0,n_modes is the detected mode-centered sub-cluster count,20,completed

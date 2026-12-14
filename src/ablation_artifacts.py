@@ -12,6 +12,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
+from .portable_paths import artifact_path
 from scipy.sparse import csr_matrix, triu
 from scipy.sparse.csgraph import minimum_spanning_tree
 
@@ -334,7 +335,7 @@ evidence-based RQ conclusions and limitations after final execution.
         (destination / "report.md").write_text(report,encoding="utf-8")
 
 
-def load_bundle(output,study="EXP05A"):
+def load_bundle(output,study="EXP05A", *, historical_source=None):
     """Load verified artifacts for notebooks, returning explicit integrity errors."""
     output = Path(output)
     bundle = {"manifest":{},"records":[],"summary":pd.DataFrame(),
@@ -349,10 +350,16 @@ def load_bundle(output,study="EXP05A"):
             bundle["errors"].append("Missing artifact integrity manifest")
         if manifest["config_hash"] != stable_digest(manifest["config"]):
             bundle["errors"].append("Configuration hash mismatch")
-        if manifest["implementation"]["sha256"] != implementation_version()["sha256"]:
+        if historical_source is not None:
+            from .provenance import review_run
+            bundle["provenance"] = review_run(output, historical_source)
+        elif manifest["implementation"]["sha256"] != implementation_version()["sha256"]:
             bundle["errors"].append("Current source/package fingerprint differs")
+        elif manifest.get("provenance"):
+            from .provenance import validate_layered
+            validate_layered(manifest, "EXP05", manifest["config"])
         for relative,checksum in manifest.get("artifact_hashes",{}).items():
-            path = output / relative
+            path = artifact_path(output, relative)
             if not path.is_file() or digest_file(path) != checksum:
                 bundle["errors"].append(f"Artifact missing/changed: {relative}")
         for identity in manifest["active_configuration_ids"]:
@@ -393,6 +400,8 @@ def main():
     output = Path(args.output).resolve()
     with run_directory_lock(output):
         manifest = json.loads((output / "manifest.json").read_text(encoding="utf-8"))
+        if manifest["implementation"]["sha256"] != implementation_version()["sha256"]:
+            raise ValueError("Historical source differs; artifact regeneration refused")
         records = [json.loads((output / "configurations" / f"{identity}.json").read_text(encoding="utf-8"))
                    for identity in manifest["active_configuration_ids"]]
         for relative,checksum in manifest.get("artifact_hashes",{}).items():

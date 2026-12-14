@@ -31,6 +31,8 @@ from src.model import TANGO
 from src.exp06.datasets import load_dataset, preprocess
 from src.exp06.evaluation import (external_metrics, internal_metrics,
     select_label_free, select_oracle)
+from src.portable_paths import artifact_path
+from src.provenance import layered_identity, validate_layered
 
 ALGORITHMS = ("TANGO", "KNN-SC", "K-means", "DBSCAN", "Agglomerative")
 STOCHASTIC = {"TANGO", "KNN-SC", "K-means"}
@@ -219,8 +221,10 @@ def _verify(output, manifest, current=True):
         raise RuntimeError("Computation source/package fingerprint changed; use original source or a new output directory")
     if stable_digest(_read(ROOT / "configs/exp06.json")) != manifest["config_hash"]:
         raise RuntimeError("Frozen EXP06 configuration changed; use a new output directory")
+    if manifest.get("provenance"):
+        validate_layered(manifest, "EXP06", manifest["config"])
     for relative, checksum in manifest.get("dataset_hashes", {}).items():
-        if not (output / relative).is_file() or digest_file(output / relative) != checksum:
+        if not artifact_path(output, relative).is_file() or digest_file(artifact_path(output, relative)) != checksum:
             raise RuntimeError(f"Dataset artifact changed/missing: {relative}")
     for entry in manifest["plan"]:
         path = output / "configurations" / f"{entry['config_id']}.json"
@@ -234,7 +238,7 @@ def _verify(output, manifest, current=True):
             if row["status"] == "completed" and not valid_record(row, output):
                 raise RuntimeError(f"Prediction checkpoint hash failed: {entry['config_id']}")
     for relative, checksum in manifest.get("artifact_hashes", {}).items():
-        if not (output / relative).is_file() or digest_file(output / relative) != checksum:
+        if not artifact_path(output, relative).is_file() or digest_file(artifact_path(output, relative)) != checksum:
             raise RuntimeError(f"Generated artifact changed/missing: {relative}")
     if manifest.get("selections_hash"):
         if digest_file(output / "selections.json") != manifest["selections_hash"]:
@@ -270,7 +274,7 @@ def _select_and_score(output, manifest, data_map):
         # Only now enter the label-aware evaluation stage.
         for row in rows:
             if row["status"] == "completed" and not row.get("metrics"):
-                prediction = output / next(iter(row["output_hashes"]))
+                prediction = artifact_path(output, next(iter(row["output_hashes"])))
                 with np.load(prediction, allow_pickle=False) as arrays:
                     row["metrics"] = external_metrics(data_map[dataset][0].y, arrays["labels"])
                 row["B_lock_timestamp"] = utc_now()
@@ -366,11 +370,15 @@ def run_experiment(mode="smoke", output=None, datasets=("wine", "optdigits"),
                    retry_failed=False, only_config=None, max_runs=None,
                    wandb_mode="offline", wandb_project="tango-reproduction",
                    wandb_entity=None, download=True):
-    """Run/resume EXP06 or strictly verify saved evidence and regenerate reports.
+    """Run/resume EXP06, or review saved evidence without writing any artifacts.
 
     Dataset/algorithm filters limit execution, never alter the frozen full plan.
     ``max_runs`` is an explicit resource cap, leaving unattempted entries pending.
     Full and smoke outputs must use different directories.
+    ``load_results`` verifies current outputs with the resume guards; historical
+    outputs additionally require the exact producer source and the official
+    manifest trust anchor through family-aware strict provenance review. It
+    never renders/replaces reports, fits models or appends tracking records.
     """
     if mode not in {"smoke", "full", "load_results"}:
         raise ValueError("mode must be smoke, full or load_results")
@@ -380,6 +388,26 @@ def run_experiment(mode="smoke", output=None, datasets=("wine", "optdigits"),
         raise ValueError("Unknown dataset or algorithm filter")
     output = Path(output or ROOT / "results/exp06" / mode).resolve()
     config = _read(ROOT / "configs/exp06.json")
+    if mode == "load_results":
+        # Review never acquires a writer lock, creates outputs, renders figures,
+        # refreshes manifests or logs a new experiment.
+        manifest = _read(output / "manifest.json")
+        validation = None
+        try:
+            _verify(output, manifest)
+        except RuntimeError:
+            if manifest["implementation"]["sha256"] == computation_version()["sha256"]:
+                raise  # A current-run config/data/checkpoint failure is not historical evidence.
+            from src.provenance import discover_historical_source, review_run
+            producer = discover_historical_source(ROOT, manifest["implementation"])
+            if producer is None:
+                raise RuntimeError("Historical EXP06 review requires the verified exact producer source")
+            validation = review_run(output, producer, ROOT)
+        return {"output": str(output), "mode": manifest["mode"], "review_only": True,
+                "source_version": manifest["implementation"]["sha256"],
+                "artifact_hashes": manifest.get("artifact_hashes", {}),
+                "counts": validation["status_counts"] if validation else manifest.get("counts", {}),
+                "historical_validation": validation}
     with run_directory_lock(output), threadpool_limits(limits=1):
         manifest_path = output / "manifest.json"
         if manifest_path.is_file():
@@ -396,6 +424,7 @@ def run_experiment(mode="smoke", output=None, datasets=("wine", "optdigits"),
                 "config_hash": stable_digest(config), "implementation": computation_version(),
                 "created_timestamp": utc_now(), "environments": {}, "datasets": {},
                 "dataset_hashes": {}, "artifact_hashes": {}, "plan": []}
+            manifest["provenance"] = layered_identity("EXP06", config, manifest["implementation"])
         data_map = {}
         if mode != "load_results":
             for name in config["datasets"]:
@@ -446,7 +475,7 @@ def run_experiment(mode="smoke", output=None, datasets=("wine", "optdigits"),
                                    config["silhouette"]["dbscan_min_coverage"])
                     attempts += 1
                     if stage == "repeat" and row["status"] == "completed":
-                        with np.load(output / next(iter(row["output_hashes"])), allow_pickle=False) as arrays:
+                        with np.load(artifact_path(output, next(iter(row["output_hashes"]))), allow_pickle=False) as arrays:
                             row["metrics"] = external_metrics(data.y, arrays["labels"])
                         _save_record(output, row)
             execute_plan("search")

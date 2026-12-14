@@ -1,0 +1,24 @@
+# Keep byte-exact source identities identical across supported platforms.
+*.py text eol=lf
+*.ipynb text eol=lf
+*.json text eol=lf
+*.md text eol=lf
+*.txt text eol=lf
+*.csv text eol=lf
+*.ps1 text eol=crlf
+*.npz binary
+*.npy binary
+*.pdf binary
+*.png binary
+
+# Preserve checksummed/reference/configuration bytes, including original CRLF.
+# Treat preserved CR as a line ending while retaining the other whitespace checks.
+/scripts/*.py -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
+/requirements*.txt -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
+/configs/*.json -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
+/references/** -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
+/data/official/*.json -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
+/reports/paper_fidelity_verification/NUMERICAL_COMPARISON.csv -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
+/reports/release_preparation/ARTIFACT_BUNDLE_INDEX.json -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
+/reports/release_preparation/bundle_inventories/*.json -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
+/results/submission/** -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol

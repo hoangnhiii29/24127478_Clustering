@@ -1,0 +1,33 @@
+dataset,variant,runtime_seconds,status
+heartEW,TANGO-a,0.4726635000042734,completed
+heartEW,TANGO-b,0.27060929999424843,completed
+heartEW,TANGO-c,0.28280829999857815,completed
+heartEW,TANGO,0.2697852000055718,completed
+segmentation,TANGO-a,12.199598500003049,completed
+segmentation,TANGO-b,8.339368900000409,completed
+segmentation,TANGO-c,8.897986500000115,completed
+segmentation,TANGO,6.948566200000641,completed
+semeion,TANGO-a,4.618996799996239,completed
+semeion,TANGO-b,4.004097000004549,completed
+semeion,TANGO-c,3.5131462999997893,completed
+semeion,TANGO,2.9941723000010825,completed
+semeionEW,TANGO-a,4.432435400005488,completed
+semeionEW,TANGO-b,3.771994299997459,completed
+semeionEW,TANGO-c,3.8309723999991547,completed
+semeionEW,TANGO,2.937239699997008,completed
+waveform,TANGO-a,21.58796390000498,completed
+waveform,TANGO-b,9.856125400001474,completed
+waveform,TANGO-c,9.798369900003308,completed
+waveform,TANGO,8.482382100002724,completed
+ionosphereEW,TANGO-a,0.3662685000017518,completed
+ionosphereEW,TANGO-b,0.24108629999682307,completed
+ionosphereEW,TANGO-c,0.23851799999829382,completed
+ionosphereEW,TANGO,0.27132800000254065,completed
+isolet1234,TANGO-a,124.4759025999956,completed
+isolet1234,TANGO-b,106.80712149999454,completed
+isolet1234,TANGO-c,93.56695350000518,completed
+isolet1234,TANGO,87.36773150000226,completed
+Umist (AE),TANGO-a,0.4602387999984785,completed
+Umist (AE),TANGO-b,0.43243380000058096,completed
+Umist (AE),TANGO-c,0.3333910000001197,completed
+Umist (AE),TANGO,0.3645692999998573,completed

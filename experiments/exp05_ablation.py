@@ -22,6 +22,8 @@ from src.ablation_diagnostics import analyze_result
 from src.experiment_store import (ROOT, digest_file, stable_digest, save_json,
     environment_metadata, implementation_version, run_directory_lock, utc_now)
 from src.metrics import evaluate_clustering
+from src.portable_paths import artifact_path
+from src.provenance import layered_identity, validate_layered
 
 SCHEMA = "EXP05-1"
 VARIANT_NAMES = {"rank":"TANGO-Rank", "similarity":"TANGO-Similarity",
@@ -83,7 +85,7 @@ def checkpoint_valid(record, output):
     """Accept terminal checkpoints only when their raw artifact hash matches."""
     if record.get("status") not in TERMINAL or not record.get("output_hashes"):
         return False
-    return all((output / relative).is_file() and digest_file(output / relative) == checksum
+    return all(artifact_path(output, relative).is_file() and digest_file(artifact_path(output, relative)) == checksum
                for relative, checksum in record["output_hashes"].items())
 
 
@@ -150,7 +152,7 @@ def execute(args):
             # Corrupt raw arrays may be recomputed below, never reused as evidence.
             for relative,checksum in previous.get("artifact_hashes",{}).items():
                 if relative.startswith("configurations/"):
-                    checkpoint_path = output / relative
+                    checkpoint_path = artifact_path(output, relative)
                     if not checkpoint_path.is_file() or digest_file(checkpoint_path) != checksum:
                         raise ValueError(f"Configuration checkpoint changed: {relative}")
             study = previous["study_selection"]
@@ -162,12 +164,7 @@ def execute(args):
         if previous and previous["implementation"]["sha256"] != version["sha256"]:
             raise ValueError("Source/packages changed. Preserve this run; use a new output directory.")
         if previous:
-            # A finalized inventory was checked above. Invalidate it before any
-            # repair writes, so a crash during resume cannot make legitimate new
-            # checkpoints conflict with an obsolete inventory on the next resume.
-            # Individual raw output hashes continue to protect reusable records.
-            previous.pop("artifact_hashes",None)
-            save_json(manifest_path,previous)
+            validate_layered(previous, "EXP05", config)
         specs = list(configurations(config, study))
         config_hash = stable_digest(config)
         manifest = previous or {"schema_version":SCHEMA,"scope":config["scope"],
@@ -179,6 +176,7 @@ def execute(args):
                 "configurations":len(specs),"n_per_cluster":config["n_per_cluster"],
                 "native_threads":1,"source_frozen_before_execution":True}}
         records = []
+        manifest.setdefault("provenance", layered_identity("EXP05", config, version))
         for spec in specs:
             identity = stable_digest({"schema":SCHEMA,"spec":spec,"config":config_hash,
                                       "source":version["sha256"]})
@@ -189,10 +187,16 @@ def execute(args):
                 old = json.loads(path.read_text(encoding="utf-8"))
                 if any(old.get(key) != value for key,value in spec.items()):
                     raise ValueError(f"Checkpoint specification differs: {identity}")
+                if old.get("status") in TERMINAL and not checkpoint_valid(old, output):
+                    raise ValueError("Terminal checkpoint is corrupt; preserve it instead of repairing in place")
                 if checkpoint_valid(old,output) and not (args.retry_failed and old["status"] == "failed"):
                     row = old
             records.append(row)
-            save_json(path,row)
+        # Validate every existing checkpoint before any run file is written.
+        if previous:
+            previous.pop("artifact_hashes", None)
+        for row in records:
+            save_json(output / "configurations" / f"{row['config_id']}.json", row)
         manifest["active_configuration_ids"] = [r["config_id"] for r in records]
         save_json(manifest_path,manifest)
         prepared_key = stage_key = None

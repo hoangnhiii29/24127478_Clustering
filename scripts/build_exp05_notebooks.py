@@ -19,7 +19,8 @@ STUDIES = {
     "A": {
         "filename": "05a_dependency_weighting.ipynb",
         "title": "EXP05A — Rank versus Similarity Dependency",
-        "objective": """Thử nghiệm bốn dependency weighting strategies trên cùng initial
+        "objective": """Thử nghiệm năm dependency weighting strategies: `rank`,
+        `similarity`, `uniform_matched`, `uniform`, `similarity_scale_matched`, trên cùng initial
         leader forest để kiểm tra density bias, attenuation và ảnh hưởng của rank.
         Đây là custom ablation: vẫn giữ Typicality-aware Mode-seeking và
         aggregation. Appendix C.6 của paper bỏ cả mode-seeking (TANGO-a), bỏ
@@ -34,6 +35,7 @@ STUDIES = {
         | TANGO-Similarity | $A_{ij}/\max_{u\ne v}A_{uv}$ — custom |
         | TANGO-Uniform-Matched | $c=|E_B|^{-1}\sum_{(i,j)\in E_B}B^{rank}_{ij}$ — custom |
         | TANGO-Uniform | $1$ — extreme control |
+        | TANGO-Similarity-Scale-Matched | Map $A_{i,leader(i)}$ linearly into observed Rank-weight min/max; tied edge similarities use mean Rank weight — custom sensitivity |
 
         Rank là vị trí **one-based** của leader trong tất cả positive-similarity
         neighbors được sắp giảm theo similarity, không chỉ higher-density
@@ -215,25 +217,20 @@ def build(study, metadata):
     cells.append(markdown_cell("""### Source identity for saved results
 
 Artifact review uses the exact source recorded by the selected manifest. If the
-current checkout has changed, a saved source snapshot is selected only after all
+current checkout has changed, a saved source snapshot is checked without importing its algorithm modules; all
 source/config hashes and numerical package versions validate. The original
 artifact loader still enforces its full source fingerprint. The selected source
 root is printed below; result manifests and metrics are never rewritten.
 
 Requested experiment execution uses the current checkout. Restart the kernel
-before switching between historical review and a new experiment execution."""))
+before changing an already imported source revision."""))
     cells.append(code_cell("""
-        from scripts.preserve_result_source import choose_review_source
-
-        _requested_output = project_root / os.environ.get(
-            "TANGO_EXP05_OUTPUT", "results/exp05_custom_ablation/core")
-        review_source_root = choose_review_source(
-            project_root, _requested_output,
-            execute=os.environ.get("TANGO_EXP05_EXECUTE_SMOKE") == "1")
-        if review_source_root != project_root:
-            sys.path.insert(0, str(review_source_root))
-        print("Artifact review source:", review_source_root)
-        print("Experiment execution root:", project_root)
+        from scripts.notebook_runtime import historical_source_for
+        _requested_output = project_root / os.environ.get("TANGO_EXP05_OUTPUT", "results/exp05_custom_ablation/core")
+        review_source_root = historical_source_for(project_root, _requested_output,
+            execute=WORKFLOW_MODE in ("fresh", "resume") or os.environ.get("TANGO_EXP05_EXECUTE_SMOKE") == "1")
+        print("Verified producer source candidate:", review_source_root)
+        print("Current execution source:", project_root)
     """))
     cells.append(code_cell("""
         import subprocess
@@ -251,7 +248,7 @@ Set <code>TANGO_EXP05_OUTPUT</code> or edit <code>output_directory</code> in the
 configuration cell to select another smoke/core/extended scope. Missing or
 invalid artifacts are shown as pending; the notebook never invents metrics.
 
-Set <code>smoke_requested = True</code> (or
+Set <code>execution_requested = True</code> (or
 <code>TANGO_EXP05_EXECUTE_SMOKE=1</code>) to run small smoke study {study} in its
 own output directory with W&B offline. Its directory includes the source
 fingerprint so a new source version preserves earlier smoke checkpoints.
@@ -267,18 +264,19 @@ The runner uses reusable independent TANGO components, without author code."""))
         # Configuration selects scope only; scientific settings remain frozen.
         output_directory = project_root / os.environ.get(
             "TANGO_EXP05_OUTPUT", "results/exp05_custom_ablation/core")
-        smoke_requested = os.environ.get("TANGO_EXP05_EXECUTE_SMOKE") == "1"
+        execution_requested = WORKFLOW_MODE in ("fresh", "resume") or os.environ.get("TANGO_EXP05_EXECUTE_SMOKE") == "1"
         study = "{study}"
         # For a full study, invoke the same runner with --mode core or --mode extended.
         # Use --mode resume to continue an existing frozen output scope.
     """))
     cells.append(code_cell("""
-        if smoke_requested:
+        if execution_requested:
             from src.experiment_store import implementation_version
             _source_suffix = implementation_version()["sha256"][:12]
-            output_directory = project_root / (
-                f"results/exp05_custom_ablation/notebook_smoke_{study.lower()}_{_source_suffix}")
-            _execution_mode = "resume" if (output_directory / "manifest.json").is_file() else "smoke"
+            output_directory = Path(os.environ.get("TANGO_EXPERIMENT_OUTPUT", str(project_root / f"results/exp05_custom_ablation/notebook_{study.lower()}_{_source_suffix}_{__import__('time').time_ns()}")))
+            _execution_mode = "resume" if WORKFLOW_MODE == "resume" else os.environ.get("TANGO_EXECUTION_SCOPE", "smoke")
+            if _execution_mode == "resume" and not os.environ.get("TANGO_EXPERIMENT_OUTPUT"):
+                raise ValueError("Resume requires explicit TANGO_EXPERIMENT_OUTPUT")
             _environment = os.environ.copy()
             _environment["PYTHONUTF8"] = "1"
             # Keep W&B artifact staging/cache/config inside the writable project,
@@ -293,19 +291,20 @@ The runner uses reusable independent TANGO components, without author code."""))
                 [sys.executable, "-m", "experiments.exp05_ablation", "--study", study,
                  "--mode", _execution_mode, "--output", str(output_directory), "--wandb", "offline"],
                 cwd=project_root, env=_environment, capture_output=True, text=True,
-                encoding="utf-8", errors="replace", timeout=600)
+                encoding="utf-8", errors="replace", timeout=600 if _execution_mode == "smoke" else None)
             if _execution.returncode:
                 raise RuntimeError("Smoke runner failed: " + _execution.stdout[-3000:] + _execution.stderr[-3000:])
     """))
     cells.append(code_cell("""
-        bundle = load_bundle(output_directory, study=f"EXP05{study}")
+        bundle = load_bundle(output_directory, study=f"EXP05{study}", historical_source=review_source_root if not execution_requested else None)
+        print("Producer source identity:", bundle.get("manifest", {}).get("implementation", {}).get("sha256"))
         result_verified = bool(bundle.get("manifest")) and not bundle.get("errors")
         _manifest = bundle.get("manifest", {})
         _mode = _manifest.get("scope", _manifest.get("mode", _manifest.get("execution_mode", "PENDING")))
         _status = "VERIFIED artifact/source/config identity" if result_verified else "PENDING / INVALID - results withheld"
         display(Markdown(
             f"**{_status}**. Output: {output_directory}. "
-            f"Mode: **{_mode}**; requested smoke: **{smoke_requested}**. "
+            f"Mode: **{_mode}**; requested smoke: **{execution_requested}**. "
             f"Validation errors: {bundle.get('errors', [])}. "
             "A completed artifact set does not itself establish a hypothesis; inspect paired evidence and failures."))
     """))
@@ -398,7 +397,7 @@ def main():
     """Write both notebook sources deterministically without experiments."""
     for study, metadata in STUDIES.items():
         path = ROOT / "notebooks" / metadata["filename"]
-        nbformat.write(build(study, metadata), path)
+        path.write_text(nbformat.writes(build(study, metadata)), encoding="utf-8", newline="\n")
         print(path.relative_to(ROOT))
 
 

@@ -172,47 +172,19 @@ by the current checkout. Replace `my_core` with that run's actual directory:
 .\.venv\Scripts\python.exe -m src.ablation_artifacts --output results/exp05_custom_ablation/my_core
 .\.venv\Scripts\python.exe -m scripts.plot_exp05_supplement --output results/exp05_custom_ablation/my_core
 .\.venv\Scripts\python.exe -m scripts.verify_exp05_outputs --output results/exp05_custom_ablation/my_core --report results/exp05_custom_ablation/verification/my_core.json
-.\.venv\Scripts\python.exe -m scripts.snapshot_exp05_baseline --compare
 # Review the delivered historical Core through the notebook's verified source selection.
 .\.venv\Scripts\python.exe -m scripts.validate_exp05_notebooks --run-dir results/exp05_custom_ablation/core --output results/exp05_custom_ablation/jupyter_notebook_validation
 .\.venv\Scripts\python.exe -m jupyterlab notebooks/05a_dependency_weighting.ipynb
 .\.venv\Scripts\python.exe -m jupyterlab notebooks/05b_density_weighting.ipynb
 ```
 
-The two notebooks load verified Core by default. `TANGO_EXP05_OUTPUT` selects
-another scope. Missing/invalid artifacts show pending; data are withheld when
-hash/source checks fail. `TANGO_EXP05_EXECUTE_SMOKE=1` enables their separate
-lightweight execution mode. Default Run All never launches a full benchmark.
-The validator checks the Jupyter notebook schema and executes all cells in a
-fresh kernel, saving executed `.ipynb` files and logs. These are local execution
-evidence; hosted execution must be verified separately. Superseded exports from
-the former platform have been removed. Equivalence records and the notebook
-source archive remain in the [migration record](notebook_platform_migration.md).
+The two notebooks default to strict historical Core review. Missing/invalid artifacts withhold results; this is not successful scientific review. Set workflow before shared setup. Fresh smoke uses `TANGO_WORKFLOW_MODE=fresh`, `TANGO_EXECUTION_SCOPE=smoke` and a new `TANGO_EXPERIMENT_OUTPUT`; Core/Extended use their frozen scope names. Resume requires compatible identity and its actual saved output.
 
 ### Exact historical source for artifact review
 
-Removing the obsolete platform-version field from `src/experiment_store.py`
-changes its byte-exact source fingerprint even though numerical formulas and
-scientific settings are unchanged. The exact pre-cleanup source was verified
-against the delivered Core manifest and preserved at
-`results/source_snapshots/87980623f2c72f4a60777ce566f743cc49d84c79017bd4791d2246727e881572/`.
+Current `scripts.notebook_runtime` and `src.provenance` verify the registry anchor, exact producer source bytes and config/data/artifact chain. Producer `87980623f2c72f4a60777ce566f743cc49d84c79017bd4791d2246727e881572` remains attached to delivered Core/Extended. Producer trees are verified as data, never imported in place of the current checkout. Manifest/metric identities are not rewritten.
 
-The EXP05 bootstrap uses `scripts/preserve_result_source.py` to select a matching
-snapshot **for artifact review only**. It verifies all original source hashes,
-config hashes and numerical package versions, prints the actual review root,
-then imports the unchanged historical `load_bundle`. The loader retains its
-strict manifest, source, config and output checks. No metric/manifest is
-rewritten and no hash comparison is relaxed. Missing snapshots leave the normal
-source mismatch visible; modified snapshots fail explicitly.
-
-Restart the kernel before switching review roots. A smoke/full execution request
-always runs the cleaned current checkout through a subprocess, with a new output
-directory after source changes. The historical snapshot is not used to create a
-new run. Its old optional package-version field is retained solely to preserve
-source bytes; an absent obsolete package is accepted by metadata collection.
-The cleaned `requirements-colab.txt` supports both review and new execution.
-The existing frozen EXP01–EXP04 source/support tree and continuation supervisor
-remain unchanged. See the [cleanup record](platform_cleanup.md).
+Use the Core/Extended bundle and explicit `TANGO_HISTORICAL_SOURCE`/`TANGO_EXP05_OUTPUT` from the [Colab guide](google_colab_setup_guide.md). Restart before switching workflows. Fresh execution runs current source into a new output. Local kernel validation is separate from hosted execution. See [current limitations](results_and_limitations.md).
 
 ## Results and tracking
 
@@ -236,8 +208,7 @@ Source fingerprints include numerical `src` and runner modules plus numerical
 package versions. The Windows I/O launcher, documentation and notebook/export
 scripts are separate non-numerical assets. Old development smoke directories
 retain their original fingerprints; only `smoke_verified` is final-source smoke.
-`results/` is ignored by the preexisting `.gitignore`; preserve or explicitly
-package generated artifacts for hand-in. No prior EXP01–EXP04 output was replaced.
+Raw run directories remain ignored; selected [submission tables/figures](../results/submission/README.md) and the [bundle index](../reports/release_preparation/ARTIFACT_BUNDLE_INDEX.json) are public source assets. Complete bundles still require publication. No prior EXP01–EXP04 output was replaced.
 
 The existing tracking convention is project `tango-reproduction`; no verified
 account/entity was configured. Delivered W&B data are offline and **not synced**.
@@ -254,34 +225,8 @@ after generating all local figures (with W&B workspace directories configured):
 .\.venv\Scripts\python.exe -m scripts.log_exp05_wandb --output results/exp05_custom_ablation/my_extended --mode offline
 ```
 
-This creates additional real offline runs and records their IDs/directories in
-`tracking_complete.json` and the manifest; it never refits the algorithm. Use the
-latest complete export paths listed in [delivery record](exp05_delivery.md) when
-syncing. Offline export does not authenticate or publish a dashboard.
-The concrete offline paths for syncing are listed in `tracking.json` and the
-delivery report, rather than invented dashboard links. Example using an existing
-verified path from final smoke:
-
-```powershell
-.\.venv\Scripts\python.exe -m wandb sync --project YOUR_PROJECT --entity YOUR_ENTITY results/exp05_custom_ablation/smoke_verified/wandb/offline-run-20261213_101842-36lrdrmj
-```
+The exporter creates additional offline records and may update tracking/manifest metadata. Use it intentionally on your own current-source run, not as a preservation check over delivered historical evidence. For an authorized sync, inspect the actual `tracking.json`/`tracking_complete.json` and offline directories; do not invent dashboard URLs or assume extracted bundles contain raw W&B binaries.
 
 ## Google Colab setup
 
-The instructor approved Jupyter Notebook + Google Colab because the former platform's waitlist
-cannot meet the deadline. This decision supersedes the original rubric's
-platform requirement. Open either EXP05 `.ipynb` notebook in Colab and make the
-full checkout available in the runtime, including `src/`, `experiments/`,
-`scripts/`, configs and results to inspect. Set `TANGO_PROJECT_ROOT` to that
-checkout or switch cwd to its root before Run All. Install the portable
-`requirements-colab.txt`; do not install the Windows-only requirements snapshot.
-Restart the runtime after setup if needed, then select Run All.
-
-Artifact-review mode preserves existing Core/Extended results, verifies their
-identity and reports missing/invalid data honestly. The optional smoke mode
-runs into its separate output scope and retains fixed seeds and W&B support.
-Changing numerical package versions can invalidate old run provenance; retain
-the old outputs and create a fresh run rather than relabel them as compatible.
-
-No public Colab URL or hosted execution has been verified. Record only an actual
-sharing link after execution in Colab; local validation is separate evidence.
+Follow the [shared Colab guide](google_colab_setup_guide.md): pin an actually published source SHA, use `requirements-colab.txt`, prepare the exact bundle/source overrides for review, or choose fresh/resume before setup. No hosted execution or public W&B URL has been verified. Preserve offline runs and record only actual execution/sync evidence.

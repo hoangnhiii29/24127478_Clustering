@@ -18,6 +18,8 @@ from src.experiment_store import (ROOT, WandbTracker, digest_file,
     utc_now, valid_record, validate_run, run_directory_lock)
 from src.experiment_variants import fit_variant, toy_threshold_clustering, ResourceUnavailable
 from src.metrics import evaluate_clustering
+from src.portable_paths import artifact_path
+from src.provenance import layered_identity, validate_layered
 
 
 DATASETS = ["wdbc", "heartEW", "segmentation", "semeion", "semeionEW", "ver2",
@@ -185,9 +187,9 @@ def _save_predictions(output, record, X, y, labels, diagnostics):
     with diagnostic_path.with_suffix(".npz.tmp").open("wb") as stream:
         np.savez_compressed(stream, **arrays)
     os.replace(diagnostic_path.with_suffix(".npz.tmp"), diagnostic_path)
-    record.update(labels_path=str(label_path.relative_to(output)),
-                  diagnostics_path=str(diagnostic_path.relative_to(output)))
-    record["output_hashes"] = {str(path.relative_to(output)): digest_file(path)
+    record.update(labels_path=label_path.relative_to(output).as_posix(),
+                  diagnostics_path=diagnostic_path.relative_to(output).as_posix())
+    record["output_hashes"] = {path.relative_to(output).as_posix(): digest_file(path)
                                for path in (label_path,diagnostic_path)}
 
 
@@ -199,15 +201,13 @@ def _reuse_predictions(output, record, cached, cached_output):
             record[key] = cached[key]
     record["output_hashes"] = {}
     for key in ("labels_path","diagnostics_path"):
-        source = Path(cached[key])
-        if not source.is_absolute():
-            source = cached_output / source
+        source = artifact_path(cached_output, cached[key])
         target = output / ("predictions" if key == "labels_path" else "diagnostics") / (record["config_id"] + source.suffix)
         target.parent.mkdir(exist_ok=True)
         shutil.copyfile(source, target)
-        record[key] = str(target.relative_to(output))
+        record[key] = target.relative_to(output).as_posix()
         record["output_hashes"][record[key]] = digest_file(target)
-    record["reused_from"] = str(cached_output.relative_to(ROOT)) + "/" + cached["config_id"]
+    record["reused_from"] = cached_output.relative_to(ROOT).as_posix() + "/" + cached["config_id"]
     record["runtime_source"] = "original computation; no rerun"
     record["status"] = "completed"
 
@@ -280,6 +280,9 @@ def _run_locked(experiment, args, parser, output):
     if previous and previous["implementation"]["sha256"] != version["sha256"]:
         parser.error("Computation sources/packages changed. Preserve this run and start a new --output.")
     specs = list(configurations(experiment,scope,stage))
+    if previous:
+        validate_layered(previous, experiment, {"scope": scope, "stage": stage, "seed": args.seed,
+            "specs": specs, "max_memory_gb": args.max_memory_gb})
     environment = environment_metadata()
     tracker = WandbTracker(args.wandb,args.wandb_project,args.wandb_entity)
     from src.datasets import load_dataset, DatasetUnavailable
@@ -293,7 +296,9 @@ def _run_locked(experiment, args, parser, output):
         "resume_timestamp":utc_now() if previous else None,"implementation":version,
         "environment":environment,"requested_configuration_count":len(specs),
         "execution_settings": {"max_memory_gb": args.max_memory_gb},
-        "output_path":str(output.relative_to(ROOT)) if output.is_relative_to(ROOT) else str(output)}
+        "output_path":output.relative_to(ROOT).as_posix() if output.is_relative_to(ROOT) else str(output)}
+    manifest["provenance"] = layered_identity(experiment, {"scope": scope, "stage": stage,
+        "seed": args.seed, "specs": specs, "max_memory_gb": args.max_memory_gb}, version)
     # A pending record exists for every enumerated configuration before any fit.
     for spec in specs:
         name = spec["dataset"]
@@ -322,8 +327,16 @@ def _run_locked(experiment, args, parser, output):
                   "computation_id":computation_id,"seed":args.seed,"status":"pending",
                   "dataset_checksum":checksum,"dataset_metadata":metadata,
                   "implementation_version":version["sha256"],"execution_mode":scope}
+        record["numerical_environment_identity"] = manifest["provenance"]["numerical_environment"]["sha256"]
         if path.is_file():
             old = json.loads(path.read_text(encoding="utf-8"))
+            if any(old.get(key) != value for key, value in spec.items()) or old.get("computation_id") != computation_id:
+                parser.error("Saved configuration identity changed; preserve the run for inspection.")
+            if old.get("status") == "completed" and not valid_record(old, output):
+                parser.error("Completed output hash mismatch; preserve the run instead of repairing it in place.")
+            recorded_hash = (previous or {}).get("artifact_hashes", {}).get(path.relative_to(output).as_posix())
+            if old.get("status") == "completed" and recorded_hash and digest_file(path) != recorded_hash:
+                parser.error("Completed configuration checkpoint hash mismatch")
             if valid_record(old,output) or (old["status"] in ("invalid","unavailable")
                 or old["status"] == "failed" and not args.retry_failed):
                 record = old
@@ -361,7 +374,8 @@ def _run_locked(experiment, args, parser, output):
                 raise DatasetUnavailable("KNN-SC reported neighborhood could not be resolved")
             reused = False
             for cached,cached_output in cache.get(record["computation_id"],[]):
-                if valid_record(cached,cached_output):
+                if (cached.get("numerical_environment_identity") == record["numerical_environment_identity"]
+                        and valid_record(cached,cached_output)):
                     _reuse_predictions(output,record,cached,cached_output)
                     reused = True
                     break
@@ -456,7 +470,7 @@ def _run_locked(experiment, args, parser, output):
     except Exception as error:
         manifest["artifact_generation_error"] = f"{type(error).__name__}: {error}"
         print(manifest["artifact_generation_error"],flush=True)
-    manifest["artifact_hashes"] = {str(p.relative_to(output)):digest_file(p)
+    manifest["artifact_hashes"] = {p.relative_to(output).as_posix():digest_file(p)
         for p in output.rglob("*") if p.is_file() and p.name not in ("manifest.json", ".run.lock")
         and "wandb" not in p.relative_to(output).parts and not p.name.endswith(".tmp")}
     save_json(output / "manifest.json",manifest)

@@ -84,15 +84,17 @@ def test_resume_refuses_changed_code_before_writing(runner, monkeypatch):
     assert not (runner.output / ".run.lock").exists()
 
 
-def test_corrupt_completed_prediction_is_recomputed(runner):
+def test_corrupt_completed_prediction_is_rejected_without_repair(runner):
     execute(runner, "--max-configurations", "1")
     _, records = checkpoints(runner)
-    (runner.output / records[0]["labels_path"]).write_bytes(b"corrupt saved labels")
-    execute(runner, "--mode", "resume", "--max-configurations", "1")
-    manifest, records = checkpoints(runner)
-    assert [k for k, _ in runner.calls] == [2, 2]
-    assert manifest["status_counts"] == {"completed": 1, "pending": 2}
-    assert digest_file(runner.output / records[0]["labels_path"]) == records[0]["output_hashes"][records[0]["labels_path"]]
+    prediction = runner.output / records[0]["labels_path"]
+    prediction.write_bytes(b"corrupt saved labels")
+    before = (runner.output / "manifest.json").read_bytes()
+    with pytest.raises(SystemExit):
+        execute(runner, "--mode", "resume", "--max-configurations", "1")
+    assert [k for k, _ in runner.calls] == [2]
+    assert prediction.read_bytes() == b"corrupt saved labels"
+    assert (runner.output / "manifest.json").read_bytes() == before
 
 
 def test_failed_fit_consumes_budget_and_retry_is_explicit(runner, monkeypatch):

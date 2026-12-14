@@ -5,7 +5,7 @@ from textwrap import dedent
 
 import nbformat as nbf
 
-from scripts.notebook_common import write_notebook
+from scripts.notebook_common import write_notebook, environment_cells
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -22,7 +22,7 @@ def code(source):
 
 
 def build():
-    """Write all 27 EXP06 sections; the safe default executes smoke only."""
+    """Write all 27 sections; default to strict historical result review."""
     cells = [markdown(r"""
         # EXP06 — New Dataset Evaluation: Wine và Optical Digits
 
@@ -32,7 +32,9 @@ def build():
         hai dataset không xuất hiện trong Table 1 của paper. Đây là external
         dataset evaluation do nhóm thiết kế, không phải tái lập Figure 5/Table 2.
         Notebook dùng Jupyter và Google Colab; thuật toán nằm trong `src/`.
-        Mặc định `smoke` kiểm tra pipeline. Kết quả smoke không phải benchmark cuối.
+        Mặc định `historical_review` / `load_results` chỉ đọc full historical
+        artifacts sau strict source/config/data/output validation, không fit lại.
+        Fresh `smoke` kiểm tra pipeline với output mới; smoke không là final benchmark.
         """), markdown("""
         ## 2. Mục tiêu nghiên cứu
 
@@ -69,60 +71,22 @@ def build():
         Nếu đã upload/clone toàn repository, đặt `TANGO_PROJECT_ROOT` hoặc chuyển
         working directory đến root. Nếu chỉ mở notebook từ GitHub, sửa `REPO_URL`
         và `SOURCE_REF` bên dưới bằng URL thật và commit chứa source EXP06 đã push.
-        Giữ trống khi dùng checkout có sẵn. Cell chỉ clone vào thư mục mới;
+        Trên Colab vẫn phải pin SHA dù checkout đã có; local có thể để trống.
+        Cell chỉ clone vào thư mục mới;
         existing checkout phải đúng source pin, không tự chuyển branch.
 
         Dependency Colab dùng `requirements-colab.txt`; local không tự cài lại.
         Sau khi cài trên runtime đã import packages, restart runtime rồi Run All.
         Không ghi token hoặc API key vào cells/outputs.
-        """), code("""
-        import importlib.util
-        import os
-        from pathlib import Path
-        import subprocess
-        import sys
-
-        REPO_URL = os.environ.get("TANGO_EXP06_REPO_URL", "")
-        SOURCE_REF = os.environ.get("TANGO_EXP06_SOURCE_REF", "")
-        try:
-            IN_COLAB = importlib.util.find_spec("google.colab") is not None
-        except (ImportError, ModuleNotFoundError):
-            IN_COLAB = False
-        _override = os.environ.get("TANGO_PROJECT_ROOT")
-        _candidates = ([Path(_override).expanduser()] if _override else [])
-        _candidates += [Path.cwd(), *Path.cwd().parents]
-        project_root = next((p.resolve() for p in _candidates
-                             if (p / "experiments" / "exp06_new_datasets.py").is_file()
-                             and (p / "requirements-colab.txt").is_file()), None)
-        if project_root is None and IN_COLAB and REPO_URL and SOURCE_REF:
-            _checkout = Path("/content/TANGO_Project")
-            if _checkout.exists():
-                raise RuntimeError("Checkout path already exists; set TANGO_PROJECT_ROOT "
-                                   "to the intended EXP06 checkout or choose a new path.")
-            subprocess.run(["git", "clone", "--no-checkout", REPO_URL, str(_checkout)], check=True)
-            subprocess.run(["git", "-C", str(_checkout), "checkout", "--detach", SOURCE_REF], check=True)
-            project_root = _checkout.resolve()
-        if project_root is None:
-            raise RuntimeError("Clone/upload the whole EXP06 repository and set TANGO_PROJECT_ROOT; "
-                               "or in Colab provide real REPO_URL and SOURCE_REF above.")
-        if SOURCE_REF:
-            _head = subprocess.check_output(["git", "-C", str(project_root), "rev-parse", "HEAD"], text=True).strip()
-            _pin = subprocess.check_output(["git", "-C", str(project_root), "rev-parse", SOURCE_REF + "^{commit}"], text=True).strip()
-            if _head != _pin:
-                raise RuntimeError("Existing checkout differs from SOURCE_REF; use a separate pinned checkout.")
-        os.chdir(project_root)
-        if str(project_root) not in sys.path:
-            sys.path.insert(0, str(project_root))
-        if IN_COLAB:
-            subprocess.run([sys.executable, "-m", "pip", "install", "-q", "-r",
-                            str(project_root / "requirements-colab.txt")], check=True)
-        print("Python:", sys.version.split()[0], "| Colab:", IN_COLAB)
-        print("Source pin:", SOURCE_REF or "working tree; runner records source fingerprint")
-        """), markdown("""
+        """), environment_cells()[1], markdown("""
         ## 6. Cấu hình
 
-        Sửa cell này trước Run All. `EXECUTION_MODE`: `smoke`, `full`,
-        `load_results`. Smoke/full dùng output riêng. `load_results` trỏ đến đúng
+        Sửa cell này trước Run All. Default policy `historical_review` chọn
+        `EXECUTION_MODE="load_results"` và full historical scope. `TANGO_EXP06_MODE`
+        override explicit; `TANGO_EXP06_OUTPUT_DIR` chọn đúng run directory.
+        Fresh smoke/full: đặt `TANGO_WORKFLOW_MODE="fresh"`, chọn `smoke` hoặc `full`
+        và output mới. Compatible resume: đặt policy `resume`, mode gốc và explicit
+        output; chỉ chấp nhận cùng source/config/data/environment. `load_results` trỏ đến đúng
         thư mục artifacts cần xem; không khởi chạy sweep. `DATASETS=("optdigits",)`
         chỉ chạy/tiếp tục Optdigits. `ONLY_CONFIG` là configuration ID có trong
         checkpoint; dùng với `RETRY_FAILED=True` để retry một failed run.
@@ -130,11 +94,13 @@ def build():
         W&B mặc định offline, cùng project của đồ án; đổi project/entity theo
         cấu hình thật của nhóm. Seeds/grids nằm trong frozen experiment config.
         """), code("""
-        EXECUTION_MODE = os.environ.get("TANGO_EXP06_MODE", "smoke")
+        EXECUTION_MODE = os.environ.get("TANGO_EXP06_MODE", "load_results" if WORKFLOW_MODE == "historical_review" else os.environ.get("TANGO_EXECUTION_SCOPE", "smoke"))
+        if "TANGO_WORKFLOW_MODE" not in os.environ and EXECUTION_MODE != "load_results":
+            WORKFLOW_MODE = "fresh"
         DATASETS = tuple(os.environ.get("TANGO_EXP06_DATASETS", "wine,optdigits").split(","))
         ALGORITHMS = None
         USE_GOOGLE_DRIVE = os.environ.get("TANGO_EXP06_USE_DRIVE", "0") == "1"
-        RESUME = True
+        RESUME = WORKFLOW_MODE == "resume"
         RETRY_FAILED = False
         ONLY_CONFIG = None
         MAX_RUNS = None
@@ -146,7 +112,7 @@ def build():
         DRIVE_EXPERIMENT_ROOT = os.environ.get("TANGO_EXP06_DRIVE_ROOT", "/content/drive/MyDrive/TANGO/EXP06")
         _scope = "smoke" if EXECUTION_MODE == "smoke" else "full"
         _storage_root = Path(DRIVE_EXPERIMENT_ROOT) if USE_GOOGLE_DRIVE else project_root / "results" / "exp06"
-        OUTPUT_DIR = Path(os.environ.get("TANGO_EXP06_OUTPUT_DIR", str(_storage_root / _scope))).expanduser()
+        OUTPUT_DIR = Path(os.environ.get("TANGO_EXP06_OUTPUT_DIR", str(_storage_root / (_scope if EXECUTION_MODE == "load_results" else f"notebook_{_scope}_{__import__('time').time_ns()}")))).expanduser()
         CACHE_DIR = Path(os.environ.get("TANGO_EXP06_CACHE_DIR", str(_storage_root / "data_cache"))).expanduser()
         if EXECUTION_MODE not in {"smoke", "full", "load_results"}:
             raise ValueError("EXECUTION_MODE must be smoke, full or load_results")
@@ -174,7 +140,7 @@ def build():
             drive.mount("/content/drive")
         elif IN_COLAB:
             print("Colab local storage is temporary; persist output/cache before runtime reset.")
-        for _directory in (OUTPUT_DIR, CACHE_DIR):
+        for _directory in (() if EXECUTION_MODE == "load_results" else (OUTPUT_DIR, CACHE_DIR)):
             _directory.mkdir(parents=True, exist_ok=True)
             with tempfile.TemporaryFile(mode="w+t", dir=_directory) as _probe:
                 _probe.write("exp06-storage-check")
@@ -314,11 +280,22 @@ def build():
         """), code("""
         from experiments.exp06_new_datasets import run_experiment
 
-        summary = run_experiment(mode=EXECUTION_MODE, output=OUTPUT_DIR,
-            datasets=DATASETS, algorithms=ALGORITHMS, cache_dir=CACHE_DIR,
-            manual_path=MANUAL_DATASET_PATH, resume=RESUME, retry_failed=RETRY_FAILED,
-            only_config=ONLY_CONFIG, max_runs=MAX_RUNS, wandb_mode=WANDB_MODE,
-            wandb_project=WANDB_PROJECT, wandb_entity=WANDB_ENTITY, download=DOWNLOAD_DATA)
+        if EXECUTION_MODE == "load_results":
+            from scripts.notebook_runtime import review_status
+            summary = review_status(project_root, OUTPUT_DIR)
+            provenance_valid = summary["valid"]
+        else:
+            if WORKFLOW_MODE == "resume" and not os.environ.get("TANGO_EXP06_OUTPUT_DIR"):
+                raise ValueError("Resume requires explicit TANGO_EXP06_OUTPUT_DIR")
+            summary = run_experiment(mode=EXECUTION_MODE, output=OUTPUT_DIR,
+                datasets=DATASETS, algorithms=ALGORITHMS, cache_dir=CACHE_DIR,
+                manual_path=MANUAL_DATASET_PATH, resume=RESUME, retry_failed=RETRY_FAILED,
+                only_config=ONLY_CONFIG, max_runs=MAX_RUNS, wandb_mode=WANDB_MODE,
+                wandb_project=WANDB_PROJECT, wandb_entity=WANDB_ENTITY, download=DOWNLOAD_DATA)
+            from experiments.exp06_new_datasets import _verify, _read
+            _verify(OUTPUT_DIR, _read(OUTPUT_DIR / "manifest.json"))
+            provenance_valid = True
+
         display(summary)
         """), markdown("""
         ## 15. Protocol B — Chọn tham số không dùng nhãn từng điểm
@@ -331,6 +308,9 @@ def build():
         khóa lựa chọn; không dùng partial winner làm final result.
         """), code("""
         def show_table(filename, dataset=None, limit=30):
+            if not provenance_valid:
+                print("Results withheld: producer provenance unavailable or invalid")
+                return
             path = OUTPUT_DIR / filename
             if not path.is_file() or path.stat().st_size == 0:
                 print(filename, ": pending / no artifact yet")
@@ -398,6 +378,9 @@ def build():
             import io
             from PIL import Image as PlotImage
 
+            if not provenance_valid:
+                print("Figures withheld: producer provenance unavailable or invalid")
+                return
             directory = OUTPUT_DIR / "figures"
             paths = sorted(p for p in directory.glob("*.png")
                            if p.stem.startswith(tokens))
@@ -459,7 +442,7 @@ def build():
         phải ghi partial. Không thay methodology sau khi xem kết quả.
         """), code("""
         _summary_path = OUTPUT_DIR / "summary.md"
-        if _summary_path.is_file():
+        if provenance_valid and _summary_path.is_file():
             display(Markdown(_summary_path.read_text(encoding="utf-8")))
         else:
             print("summary.md pending; inspect runner summary above.")
@@ -485,7 +468,9 @@ def build():
 
         Giữ output/cache và đúng source fingerprint khi resume. Sau reset Colab:
         clone cùng commit, cài portable dependencies, mount cùng Drive, đặt lại
-        configuration cell, `RESUME=True`, Run All. `load_results` dùng cùng output
+        configuration cell với `TANGO_WORKFLOW_MODE="resume"`, mode gốc và explicit
+        `TANGO_EXP06_OUTPUT_DIR`, Run All. Không nối cross-platform checkpoint bằng
+        sửa fingerprint. Default `historical_review` / `load_results` dùng cùng output
         sau hoàn tất. Xem `docs/exp06_reproducibility.md` cho commands cụ thể,
         retry configuration, W&B sync và cách kiểm tra source/artifact hashes.
 
