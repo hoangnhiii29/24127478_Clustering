@@ -16,7 +16,7 @@ def environment_cells():
         >=3.11, seed theo protocol, một native thread và memory policy của runner.
         Sau thay dependencies, restart runtime nếu đã import phiên bản cũ.
 
-        `TANGO_WORKFLOW_MODE`: `historical_review` (mặc định, chỉ đọc), `fresh`,
+        Cell A chọn `fresh` (mặc định smoke), `historical_review` (chỉ đọc), hoặc
         `resume` (chỉ checkpoint tương thích). Full grid cần chọn scope rõ ràng;
         smoke và kết quả lịch sử có output riêng. W&B mặc định offline. Muốn tải
         data EXP01–EXP04, đặt `TANGO_PREPARE_DATA=1` trước Run All hoặc chạy

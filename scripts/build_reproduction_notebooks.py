@@ -6,6 +6,7 @@ from textwrap import dedent
 import nbformat as nbf
 
 from scripts.notebook_common import environment_cells, write_notebook
+from scripts.notebook_control_cells import with_controls
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -213,7 +214,7 @@ def build(spec):
     ''')
     markdown(f"## 13. Limitations\n\n{spec['limitation']}\n\nMâu thuẫn Definition 5 và Algorithm 3 ghi trong implementation notes. Provenance phải phù hợp source hiện tại. W&B offline cần sync riêng; không ghi public URL chưa được xác minh.")
     markdown("## 14. Conclusion\n\nChỉ kết luận cho dataset/algorithms/configurations thực sự completed. FULL_REPRODUCTION đòi hỏi đủ scope, protocol, tests, provenance hợp lệ và notebooks chạy sạch. Giữ nguyên PARTIAL_REPRODUCTION, APPROXIMATE_REPRODUCTION, SMOKE_TEST_ONLY, NOT_COMPLETED khi áp dụng. Mở `.ipynb` bằng Jupyter/Colab; local validation chưa chứng minh hosted Colab execution.")
-    return write_notebook(cells, ROOT / "notebooks" / spec["file"])
+    return write_notebook(with_controls(cells, identifier), ROOT / "notebooks" / spec["file"])
 
 
 if __name__ == "__main__":

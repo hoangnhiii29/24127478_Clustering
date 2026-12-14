@@ -11,6 +11,7 @@ import textwrap
 import nbformat
 
 from scripts.notebook_common import environment_cells
+from scripts.notebook_control_cells import with_controls
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -243,15 +244,14 @@ before changing an already imported source revision."""))
     cells.append(markdown_cell("## 4. Dataset and controlled protocol\n\n" + metadata["datasets"]))
     cells.append(markdown_cell(f"""## 5. Execute or load reproducible artifacts
 
-Default Run All reads frozen Core outputs and checks hashes/provenance.
-Set <code>TANGO_EXP05_OUTPUT</code> or edit <code>output_directory</code> in the
-configuration cell to select another smoke/core/extended scope. Missing or
+Default Run All executes fresh smoke using the controls in Cell A.
+Select <code>WORKFLOW="historical_review"</code> and a Core/Extended bundle in
+Cell A to review saved results and check hashes/provenance. Missing or
 invalid artifacts are shown as pending; the notebook never invents metrics.
 
-Set <code>execution_requested = True</code> (or
-<code>TANGO_EXP05_EXECUTE_SMOKE=1</code>) to run small smoke study {study} in its
-own output directory with W&B offline. Its directory includes the source
-fingerprint so a new source version preserves earlier smoke checkpoints.
+Select <code>RUN_SCOPE="smoke"</code>, <code>"core"</code> or <code>"extended"</code>
+and a new <code>RUN_LABEL</code> in Cell A to run study {study} in its own output
+directory with W&B offline. Existing outputs are preserved.
 Smoke is separate from final scientific
 evidence. Seeds, hyperparameters and evaluation stay in frozen configuration.
 
@@ -377,12 +377,12 @@ Mathematical source: paper/TANGO.pdf, Sections 3-4, Definitions 1-5,
 Equations (1)-(7), Algorithms 2-3, Appendices A/B/C.5/C.6/C.7.
 Project constraints: clustering-paper.md with the platform override in
 AGENTS.md. EXP05 remains an independently implemented custom experiment."""))
-    notebook = nbformat.v4.new_notebook(cells=cells, metadata={
+    notebook = nbformat.v4.new_notebook(cells=with_controls(cells, f"EXP05{study}"), metadata={
         "kernelspec": {"display_name": "Python 3", "language": "python", "name": "python3"},
         "language_info": {"name": "python", "version": "3.11"},
         "colab": {"name": metadata["filename"], "provenance": []},
         "tango": {"study": f"EXP05{study}", "platform": "Jupyter Notebook / Google Colab",
-                  "default_execution": "verified artifact review",
+                  "default_execution": "fresh smoke with offline W&B",
                   "legacy_source_sha256": {
                       "A": "653d6f9b560ed6dcc5273d599b00b628140dd27aa20e5481e42eb7f0e8b59061",
                       "B": "34850084884bb7c94d51446bc514302f95f32b06d9e5241d3c384907705ceda4",

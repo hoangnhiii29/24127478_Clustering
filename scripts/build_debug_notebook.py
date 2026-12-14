@@ -10,6 +10,7 @@ from textwrap import dedent
 import nbformat as nbf
 
 from scripts.notebook_common import environment_cells
+from scripts.notebook_control_cells import with_controls
 
 
 def build_notebook():
@@ -56,8 +57,8 @@ def build_notebook():
     trên máy local. Có thể chạy sạch và lưu output bằng:
     `.\.venv\Scripts\python.exe scripts/execute_debug_notebook.py --runs 2`.
 
-    **Google Colab (CPU):** đặt `TANGO_SOURCE_REF` thành commit SHA đầy đủ đã
-    publish và dùng cell setup chung bên dưới. Cell này clone đúng source
+    **Google Colab (CPU):** điền `SOURCE_REF` ở Cell A thành commit SHA đầy đủ đã
+    publish chứa notebook/helper mới và dùng setup chung bên dưới. Cell này clone đúng source
     revision khi cần và cài **`requirements-colab.txt`** với các phiên bản đã pin;
     Python phải >=3.11. Nếu runtime đã import phiên bản khác, restart runtime
     sau khi cài. Không cần GPU. Trên local cũng dùng môi trường khớp cùng file
@@ -788,7 +789,7 @@ def build_notebook():
     print("Validation artifact:", RESULTS_DIR / "notebook_validation.json")
     """)
 
-    notebook = nbf.v4.new_notebook(cells=cells)
+    notebook = nbf.v4.new_notebook(cells=with_controls(cells, "DEBUG"))
     notebook.metadata = {
         "kernelspec": {"display_name": "Python 3 (TANGO .venv)",
                        "language": "python", "name": "python3"},

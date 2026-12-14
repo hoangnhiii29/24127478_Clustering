@@ -6,6 +6,7 @@ from textwrap import dedent
 import nbformat as nbf
 
 from scripts.notebook_common import write_notebook, environment_cells
+from scripts.notebook_control_cells import with_controls
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -22,7 +23,7 @@ def code(source):
 
 
 def build():
-    """Write all 27 sections; default to strict historical result review."""
+    """Write all 27 sections with explicit workflow controls and fresh smoke."""
     cells = [markdown(r"""
         # EXP06 — New Dataset Evaluation: Wine và Optical Digits
 
@@ -32,9 +33,9 @@ def build():
         hai dataset không xuất hiện trong Table 1 của paper. Đây là external
         dataset evaluation do nhóm thiết kế, không phải tái lập Figure 5/Table 2.
         Notebook dùng Jupyter và Google Colab; thuật toán nằm trong `src/`.
-        Mặc định `historical_review` / `load_results` chỉ đọc full historical
-        artifacts sau strict source/config/data/output validation, không fit lại.
-        Fresh `smoke` kiểm tra pipeline với output mới; smoke không là final benchmark.
+        Mặc định fresh `smoke` kiểm tra pipeline với output mới; smoke không là final
+        benchmark. Chọn `WORKFLOW="historical_review"` trong Cell A để đọc full
+        historical artifacts sau strict source/config/data/output validation.
         """), markdown("""
         ## 2. Mục tiêu nghiên cứu
 
@@ -69,8 +70,8 @@ def build():
 
         Local: chọn kernel `.venv` của repository. Colab: chọn **CPU runtime**.
         Nếu đã upload/clone toàn repository, đặt `TANGO_PROJECT_ROOT` hoặc chuyển
-        working directory đến root. Nếu chỉ mở notebook từ GitHub, sửa `REPO_URL`
-        và `SOURCE_REF` bên dưới bằng URL thật và commit chứa source EXP06 đã push.
+        working directory đến root. Nếu mở/upload notebook, điền `REPO_URL`
+        và `SOURCE_REF` ở Cell A bằng URL thật và commit chứa source/controls đã push.
         Trên Colab vẫn phải pin SHA dù checkout đã có; local có thể để trống.
         Cell chỉ clone vào thư mục mới;
         existing checkout phải đúng source pin, không tự chuyển branch.
@@ -81,11 +82,11 @@ def build():
         """), environment_cells()[1], markdown("""
         ## 6. Cấu hình
 
-        Sửa cell này trước Run All. Default policy `historical_review` chọn
-        `EXECUTION_MODE="load_results"` và full historical scope. `TANGO_EXP06_MODE`
-        override explicit; `TANGO_EXP06_OUTPUT_DIR` chọn đúng run directory.
-        Fresh smoke/full: đặt `TANGO_WORKFLOW_MODE="fresh"`, chọn `smoke` hoặc `full`
-        và output mới. Compatible resume: đặt policy `resume`, mode gốc và explicit
+        Chọn workflow, scope và storage tại Cell A trước Run All. Mặc định fresh smoke;
+        `WORKFLOW="historical_review"` chọn `EXECUTION_MODE="load_results"` và
+        full historical bundle. Các giá trị phía dưới được lấy từ controls đó.
+        Fresh smoke/full: chọn `WORKFLOW="fresh"`, `RUN_SCOPE="smoke"` hoặc `"full"`
+        và label mới. Compatible resume: đặt policy `resume`, mode gốc và explicit
         output; chỉ chấp nhận cùng source/config/data/environment. `load_results` trỏ đến đúng
         thư mục artifacts cần xem; không khởi chạy sweep. `DATASETS=("optdigits",)`
         chỉ chạy/tiếp tục Optdigits. `ONLY_CONFIG` là configuration ID có trong
@@ -470,8 +471,8 @@ def build():
         clone cùng commit, cài portable dependencies, mount cùng Drive, đặt lại
         configuration cell với `TANGO_WORKFLOW_MODE="resume"`, mode gốc và explicit
         `TANGO_EXP06_OUTPUT_DIR`, Run All. Không nối cross-platform checkpoint bằng
-        sửa fingerprint. Default `historical_review` / `load_results` dùng cùng output
-        sau hoàn tất. Xem `docs/exp06_reproducibility.md` cho commands cụ thể,
+        sửa fingerprint. Chọn `historical_review` / `load_results` để đọc output đã
+        xác minh sau hoàn tất. Xem `docs/exp06_reproducibility.md` cho commands cụ thể,
         retry configuration, W&B sync và cách kiểm tra source/artifact hashes.
 
         - Ma, Long và Meng, TANGO, ICML/PMLR 267 (2025), `paper/TANGO.pdf`.
@@ -480,7 +481,7 @@ def build():
         - scikit-learn Wine: https://scikit-learn.org/stable/modules/generated/sklearn.datasets.load_wine.html
         - Dự án: `clustering-paper.md`, `docs/exp06_paper_audit.md`.
         """)]
-    return write_notebook(cells, ROOT / "notebooks" / "06_new_dataset_evaluation.ipynb")
+    return write_notebook(with_controls(cells, "EXP06"), ROOT / "notebooks" / "06_new_dataset_evaluation.ipynb")
 
 
 if __name__ == "__main__":

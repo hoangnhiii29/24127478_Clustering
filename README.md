@@ -11,7 +11,6 @@ Giảng viên đã chấp thuận **Jupyter Notebook + Google Colab** thay Marim
 | Thông tin | Trạng thái |
 |---|---|
 | Họ tên / MSSV / lớp | Nguyễn Hoàng Nhi - 24127478 - 24KHMT1 |
-| Phân công | Một sinh viên thực hiện toàn bộ; cần gắn với họ tên/MSSV thật |
 | Báo cáo IEEE `Report.pdf` | Chưa có; yêu cầu 10–15 trang, không kể references/phụ lục |
 | W&B project công khai | Chưa có URL public được xác minh |
 | Google Colab | Chưa xác minh hosted execution; local Run All là evidence riêng |
@@ -63,7 +62,9 @@ print(evaluate_clustering(y, labels))
 - `fresh`: chạy checkout hiện tại, giữ frozen protocol, tạo output mới.
 - `resume`: chỉ tiếp tục run tương thích source/config/data/numerical environment; không sửa fingerprint để nối run khác nền tảng.
 
-Notebook mặc định review kết quả. Thiếu artifacts/trust chain thì withholding là hành vi bảo vệ, **không phải successful scientific-result review**. EXP03/04 mặc định là checkpoint/smoke cũ; chọn full bundle bằng explicit run/source overrides theo hướng dẫn Colab. Defaults, seeds và grids được giữ nguyên.
+Notebook đã có sẵn các cell A–E và mặc định **fresh smoke** với W&B offline. Mở/upload `.ipynb`, điền `SOURCE_REF` bằng SHA40 đã push chứa notebook/helper hiện tại, chọn scope/storage ở Cell A rồi Run All; không cần chèn cell thủ công. Giữ `EXPERIMENT` đã đặt sẵn, dùng `RUN_LABEL` mới cho fresh hoặc giữ label/scope/stage gốc khi resume. Seeds, grids và code cell khoa học được giữ nguyên.
+
+Chọn `WORKFLOW="historical_review"` và bundle tương ứng ở Cell A để đọc lại kết quả; EXP03/04 dùng full historical bundles. Thiếu artifacts/trust chain thì withholding là hành vi bảo vệ, **không phải successful scientific-result review**. Kiểm local bằng `python -m scripts.validate_notebook_controls`; executed notebooks/logs/HTML và scientific outputs được lưu trong thư mục evidence mới, tách khỏi source và historical results.
 
 ## Dữ liệu và artifacts
 
