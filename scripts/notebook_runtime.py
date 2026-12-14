@@ -8,18 +8,37 @@ from src.provenance import discover_historical_source, review_run
 
 
 def check_environment(root):
+    """Check installed pins and loaded modules without reloading live packages."""
     if sys.version_info < (3, 11):
         raise RuntimeError("Use Python >=3.11 for the pinned numerical environment")
-    for line in (Path(root) / "requirements-colab.txt").read_text().splitlines():
+    installation_errors, loaded_errors = [], []
+    for line in (Path(root) / "requirements-colab.txt").read_text(encoding="utf-8").splitlines():
         if "==" not in line or line.lstrip().startswith("#"):
             continue
         name, required = line.strip().split("==")
-        actual = importlib.metadata.version(name)
+        try:
+            actual = importlib.metadata.version(name)
+        except importlib.metadata.PackageNotFoundError:
+            installation_errors.append(f"{name}: require {required}, not installed")
+            continue
         if actual != required:
-            raise RuntimeError(f"{name}: require {required}, installed {actual}; install requirements-colab.txt")
+            installation_errors.append(f"{name}: require {required}, installed {actual}")
         module = sys.modules.get({"scikit-learn": "sklearn"}.get(name, name))
-        if module and getattr(module, "__version__", required) != required:
-            raise RuntimeError("Restart runtime: an imported module differs from the installed package")
+        loaded = getattr(module, "__version__", None)
+        if loaded is not None and loaded != actual:
+            loaded_errors.append(f"{name}: imported {loaded}, installed {actual}, require {required}")
+    if installation_errors or loaded_errors:
+        messages = []
+        if installation_errors:
+            messages.append("Install requirements-colab.txt with this kernel's Python:\n- "
+                            + "\n- ".join(installation_errors))
+        if loaded_errors:
+            messages.append("Restart runtime: imported packages differ from the installed packages:\n- "
+                            + "\n- ".join(loaded_errors))
+        messages.append("Google Colab: after installation, choose Runtime > Restart session, "
+                        "then Runtime > Run all from Cell A. Local Jupyter: restart the kernel, "
+                        "then Run All. Rerunning only the setup cell does not unload old modules.")
+        raise RuntimeError("\n".join(messages))
     mode = os.environ.get("TANGO_WORKFLOW_MODE", "historical_review")
     if mode not in ("historical_review", "fresh", "resume"):
         raise ValueError("TANGO_WORKFLOW_MODE must be historical_review, fresh or resume")

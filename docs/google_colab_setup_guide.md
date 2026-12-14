@@ -36,6 +36,26 @@ Local dùng kernel `.venv`, có thể để `SOURCE_REF=""`; receipt ghi actual 
 EXP05A/B dùng labels khác nhau. Debug chỉ hỗ trợ fresh smoke.
 Không sửa k grids, seeds, normalization hoặc evaluation để chạy nhanh hơn.
 
+## Lỗi `Restart runtime: imported packages differ`
+
+`pip` có thể đã cài đúng phiên bản trên đĩa trong khi kernel vẫn giữ phiên bản cũ
+trong RAM. Colab cũng có thể nạp sẵn thư viện trước cell đầu tiên. Thông báo setup
+liệt kê từng package cùng phiên bản `imported`, `installed` và `require` để xác định
+chính xác gói lệch phiên bản. Xem [giải thích của Colab](https://github.com/googlecolab/colabtools/issues/5197).
+
+1. Sau khi cài dependencies xong, chọn **Runtime → Restart session** (một số giao diện
+   ghi **Restart runtime**), giữ nguyên VM và các file đã cài.
+2. Chọn **Runtime → Run all** để chạy lại từ Cell A với cấu hình đã chọn.
+   Chỉ chạy lại shared setup không xóa module cũ khỏi RAM.
+3. Nếu vẫn lỗi, giữ lại danh sách phiên bản trong thông báo mới để kiểm tra.
+   Không bỏ version check hoặc reload NumPy/SciPy trong kernel đang chạy.
+
+`requirements-colab.txt` chỉ pin dependencies thực nghiệm, giữ nguyên numerical
+versions và W&B; Colab quản lý Jupyter/kernel của nó. Các gói `ipykernel`, `nbformat`,
+`nbclient`, `nbconvert` vẫn được pin cho công cụ local trong `requirements.txt`.
+Nếu đã có output thực nghiệm, chọn resume với cấu hình tương thích hoặc label mới
+cho fresh; giữ lại kết quả và tracking records hiện có.
+
 ## Các bước đã tích hợp
 
 - **A:** cấu hình ở đầu; đặt workflow/output trước shared setup.

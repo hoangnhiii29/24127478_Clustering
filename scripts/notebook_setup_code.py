@@ -14,7 +14,9 @@ def environment_cells():
 
         CPU đủ cho EXP01–EXP06; không cần GPU. Dùng requirements-colab.txt, Python
         >=3.11, seed theo protocol, một native thread và memory policy của runner.
-        Sau thay dependencies, restart runtime nếu đã import phiên bản cũ.
+        Colab giữ Jupyter/kernel có sẵn; chỉ cài dependencies thực nghiệm đã pin.
+        Nếu báo imported/installed khác nhau, chọn Runtime → Restart session rồi
+        Runtime → Run all từ Cell A; chỉ chạy lại cell setup không nạp lại thư viện.
 
         Cell A chọn `fresh` (mặc định smoke), `historical_review` (chỉ đọc), hoặc
         `resume` (chỉ checkpoint tương thích). Full grid cần chọn scope rõ ràng;

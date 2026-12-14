@@ -83,9 +83,12 @@ prepare_storage(_tango_control)
         _markdown('''
             ### Shared setup — dependencies và dữ liệu
 
-            Colab cài `requirements-colab.txt`, kiểm Python >=3.11 và pinned versions.
+            Colab cài dependencies thực nghiệm từ `requirements-colab.txt`, giữ
+            Jupyter/kernel có sẵn, kiểm Python >=3.11 và pinned versions.
             EXP01–04 chuẩn bị exact data assets; EXP05 sinh dữ liệu từ frozen config;
-            EXP06 giữ Wine và full UCI Optdigits. Nếu cần, restart session rồi Run All.
+            EXP06 giữ Wine và full UCI Optdigits. Nếu báo imported/installed khác nhau,
+            chọn **Runtime → Restart session**, rồi **Runtime → Run all** từ Cell A.
+            Chỉ chạy lại cell setup không nạp lại các thư viện cũ trong RAM.
         '''),
         _code(runtime, "setup"),
         _markdown('''

@@ -77,7 +77,9 @@ def build():
         existing checkout phải đúng source pin, không tự chuyển branch.
 
         Dependency Colab dùng `requirements-colab.txt`; local không tự cài lại.
-        Sau khi cài trên runtime đã import packages, restart runtime rồi Run All.
+        Colab giữ Jupyter/kernel có sẵn; chỉ cài dependencies thực nghiệm đã pin.
+        Nếu báo imported/installed khác nhau, chọn Runtime → Restart session rồi
+        Runtime → Run all từ Cell A; chỉ chạy lại cell setup không nạp lại thư viện.
         Không ghi token hoặc API key vào cells/outputs.
         """), environment_cells()[1], markdown("""
         ## 6. Cấu hình

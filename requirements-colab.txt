@@ -1,4 +1,6 @@
 # Portable Jupyter/Google Colab subset; numerical pins match existing experiments.
+# Colab supplies its own Jupyter/kernel tooling. Do not replace the live host's
+# ipykernel/nbformat/nbclient/nbconvert; local tooling remains in requirements.txt.
 numpy==2.4.6
 scipy==1.17.1
 scikit-learn==1.9.1
@@ -9,7 +11,3 @@ networkx==3.6.1
 wandb==0.31.3
 psutil==7.2.2
 threadpoolctl==3.8.0
-nbformat==5.11.1
-nbclient==0.11.0
-nbconvert==7.18.0
-ipykernel==7.4.0
