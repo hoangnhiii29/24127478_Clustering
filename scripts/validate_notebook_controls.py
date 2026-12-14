@@ -17,6 +17,45 @@ import nbformat
 from scripts.notebook_common import ROOT, validate_notebooks
 
 
+def tracking_update(source):
+    """Allow only the explicit W&B wiring migration in otherwise exact cells.
+
+    Every replacement below is limited to authentication-independent tracking
+    arguments/receipts. All metric calculations, fits, grids and seeds must still
+    match HEAD byte for byte. This is also idempotent after the migration.
+    """
+    replacements = [
+        ('"--wandb", WANDB_MODE]\n', '"--wandb", WANDB_MODE]\n    _command += wandb_cli_args()\n'),
+        ('"--mode", _execution_mode, "--output", str(output_directory), "--wandb", "offline"],',
+         '"--mode", _execution_mode, "--output", str(output_directory),\n'
+         '         "--wandb", os.environ.get("TANGO_WANDB_MODE", "offline")] + wandb_cli_args(),'),
+        ('import hashlib\nimport wandb\n',
+         'import hashlib\nimport wandb\nfrom src.wandb_tracking import init_wandb_run, run_mode\n'),
+        ('with wandb.init(\n    project="tango-reproduction", group="DEBUG", name="algorithm-debug",\n'
+         '    mode="offline", dir=str(RESULTS_DIR),',
+         'with init_wandb_run(\n    project=os.environ["WANDB_PROJECT"], entity=os.environ.get("WANDB_ENTITY") or None,\n'
+         '    group="DEBUG", name="algorithm-debug",\n    mode=os.environ["TANGO_WANDB_MODE"], dir=str(RESULTS_DIR),'),
+        ('    debug_run_id = debug_run.id\n',
+         '    debug_run_id = debug_run.id\n'
+         '    debug_tracking_mode = run_mode(debug_run, os.environ["TANGO_WANDB_MODE"])\n'
+         '    debug_run_url = debug_run.url if debug_tracking_mode == "online" else None\n'),
+        ('assert offline_records, "W&B did not create the required offline tracking record"\n'
+         'tracking_receipt = {"mode": "offline", "run_id": debug_run_id,\n'
+         '                    "offline_records": offline_records, "synchronized": False,',
+         'if debug_tracking_mode == "offline":\n'
+         '    assert offline_records, "W&B did not create the required offline tracking record"\n'
+         'tracking_receipt = {"mode": debug_tracking_mode, "run_id": debug_run_id,\n'
+         '                    "offline_records": offline_records, "synchronized": debug_tracking_mode == "online",\n'
+         '                    "url": debug_run_url, "public_visibility_verified": False,'),
+        ('print("Offline W&B evidence:", tracking_receipt)', 'print("W&B evidence:", tracking_receipt)'),
+    ]
+    for old, new in replacements:
+        # Some old fragments are prefixes of the replacements.
+        if new not in source:
+            source = source.replace(old, new)
+    return source
+
+
 def validate_structure():
     """Validate schema/order, scope identity and original scientific code cells."""
     records = []
@@ -37,10 +76,14 @@ def validate_structure():
                        and "WORKFLOW_MODE = check_environment(project_root)" not in "".join(cell["source"])]
         new_science = [cell.source for cell in code if not any(
             tag.startswith("tango-control-") for tag in cell.metadata.get("tags", []))]
-        if old_science != new_science:
+        expected_science = [tracking_update(source) for source in old_science]
+        if expected_science != new_science:
             raise ValueError(f"Scientific code cells changed: {path}")
         records.append({"notebook": path.name, "control_order": labels,
-                        "scientific_code_cells_unchanged": True, "science_cells": len(new_science),
+                        "scientific_code_cells_unchanged": old_science == new_science,
+                        "scientific_logic_preserved": True,
+                        "tracking_cells_updated": sum(a != b for a, b in zip(old_science, new_science)),
+                        "science_cells": len(new_science),
                         "notebook_sha256": hashlib.sha256(path.read_bytes()).hexdigest()})
     return records
 
@@ -55,7 +98,7 @@ def main():
     destination.mkdir(parents=True, exist_ok=False)
     structure = validate_structure()
     (destination / "structure.json").write_text(json.dumps(structure, indent=2), encoding="utf-8")
-    print("Schema, syntax, A-E order and scientific-cell equivalence: all eight notebooks passed", flush=True)
+    print("Schema, syntax, A-E order and scientific logic (allowing W&B wiring only): all eight notebooks passed", flush=True)
     if args.structure_only:
         return 0
     records = []
@@ -65,7 +108,8 @@ def main():
             if key.startswith("TANGO_"):
                 del environment[key]
         environment.update(TANGO_PROJECT_ROOT=str(ROOT),
-                           TANGO_NOTEBOOK_CONFIG=json.dumps({"OUTPUT_ROOT": str(destination / "runs")}),
+                           TANGO_NOTEBOOK_CONFIG=json.dumps({"OUTPUT_ROOT": str(destination / "runs"),
+                                                             "WANDB_MODE": "offline"}),
                            PYTHONDONTWRITEBYTECODE="1", MPLCONFIGDIR=str(destination / "matplotlib_cache"))
         records += validate_notebooks([path], destination / path.stem, environment=environment, timeout=900)
         (destination / "validation.json").write_text(json.dumps(records, indent=2), encoding="utf-8")

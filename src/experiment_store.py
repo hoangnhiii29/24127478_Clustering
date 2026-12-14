@@ -14,6 +14,7 @@ import sys
 import numpy as np
 import psutil
 from .portable_paths import artifact_path, dataset_path
+from .wandb_tracking import init_wandb_run, run_mode
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -231,7 +232,7 @@ class WandbTracker:
             return
         try:
             import wandb
-            with wandb.init(
+            with init_wandb_run(
                 project=self.project or "tango-reproduction", entity=self.entity,
                 group=record["experiment"], mode=self.mode,
                 dir=str(output), name=record["config_id"][:16],
@@ -247,6 +248,17 @@ class WandbTracker:
                 run.summary["execution_status"] = record["status"]
                 if record.get("error_message"):
                     run.summary["error_message"] = record["error_message"]
+                actual_mode = run_mode(run, self.mode)
+                receipt = {"config_id": record["config_id"], "id": run.id,
+                           "mode": actual_mode, "directory": str(run.dir),
+                           "url": run.url if actual_mode == "online" else None}
+            # Append to the runner's ledger only after W&B has finished. Retain
+            # earlier invocations when resuming; online URLs imply no public check.
+            path = Path(output) / "tracking.json"
+            tracking = json.loads(path.read_text(encoding="utf-8")) if path.is_file() else {"runs": []}
+            tracking["runs"].append(receipt)
+            tracking["public_visibility_verified"] = False
+            save_json(path, tracking)
         except Exception as error:
             # Tracking failure must never erase successfully saved local outputs.
             self.errors.append(f"{type(error).__name__}: {error}")

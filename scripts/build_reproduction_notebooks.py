@@ -100,7 +100,7 @@ def build(spec):
     Trước lần thực nghiệm mới, chuẩn bị data assets cố định bằng
     `python -m scripts.prepare_datasets` từ project root (cần network).
     Trong Colab: `subprocess.run([sys.executable, "-m", "scripts.prepare_datasets"], check=True)`.
-    Không tải mã thuật toán TANGO. W&B giữ offline; online cần project/entity và login.
+    Không tải mã thuật toán TANGO. W&B dùng chế độ/project/entity đã chọn tại Cell A.
     CLI tương ứng: `python -m experiments.{module}` với các flags trong cell dưới.
     ''')
     code(f'''
@@ -119,6 +119,7 @@ def build(spec):
             _command = [sys.executable, "-m", "experiments.{module}",
                         "--mode", EXECUTION_MODE, "--output", OUTPUT_DIRECTORY,
                         "--wandb", WANDB_MODE]
+            _command += wandb_cli_args()
             if "{identifier}" == "EXP02":
                 _command += ["--stage", STAGE]
             subprocess.run(_command, cwd=project_root, check=True)

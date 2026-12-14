@@ -62,7 +62,9 @@ print(evaluate_clustering(y, labels))
 - `fresh`: chạy checkout hiện tại, giữ frozen protocol, tạo output mới.
 - `resume`: chỉ tiếp tục run tương thích source/config/data/numerical environment; không sửa fingerprint để nối run khác nền tảng.
 
-Notebook đã có sẵn các cell A–E và mặc định **fresh smoke** với W&B offline. Mở/upload `.ipynb`, điền `SOURCE_REF` bằng SHA40 đã push chứa notebook/helper hiện tại, chọn scope/storage ở Cell A rồi Run All; không cần chèn cell thủ công. Giữ `EXPERIMENT` đã đặt sẵn, dùng `RUN_LABEL` mới cho fresh hoặc giữ label/scope/stage gốc khi resume. Seeds, grids và code cell khoa học được giữ nguyên.
+Notebook đã có sẵn các cell A–E và mặc định **fresh smoke** với W&B `auto`. Mở/upload `.ipynb`, điền `SOURCE_REF` bằng SHA40 đã push chứa notebook/helper hiện tại, chọn scope/storage ở Cell A rồi Run All; không cần chèn cell thủ công. Giữ `EXPERIMENT` đã đặt sẵn, dùng `RUN_LABEL` mới cho fresh hoặc giữ label/scope/stage gốc khi resume. Seeds, grids và logic khoa học được giữ nguyên.
+
+Để tự gửi kết quả lên W&B, thêm `WANDB_API_KEY` vào **Colab Secrets** và bật **Notebook access** cho từng notebook. Chọn `WANDB_PROJECT`/`WANDB_ENTITY` tại Cell A. Cell D tự xác thực và truyền cấu hình cho runner; thiếu key hoặc không kết nối được thì ghi offline. Historical review không upload, các run cũ không tự sync lại. Xem [hướng dẫn W&B tự động](docs/google_colab_setup_guide.md#wb-và-bằng-chứng-execution).
 
 Chọn `WORKFLOW="historical_review"` và bundle tương ứng ở Cell A để đọc lại kết quả; EXP03/04 dùng full historical bundles. Thiếu artifacts/trust chain thì withholding là hành vi bảo vệ, **không phải successful scientific-result review**. Kiểm local bằng `python -m scripts.validate_notebook_controls`; executed notebooks/logs/HTML và scientific outputs được lưu trong thư mục evidence mới, tách khỏi source và historical results.
 

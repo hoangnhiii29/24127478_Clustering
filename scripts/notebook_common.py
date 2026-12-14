@@ -106,6 +106,7 @@ def validate_notebooks(notebook_paths, destination, *, environment=None, timeout
             if workflow is None:
                 workflow = "fresh" if debug or execute else "historical_review"
             override = {"WORKFLOW": workflow, "SOURCE_REF": environment.get("TANGO_SOURCE_REF", ""),
+                        "WANDB_MODE": environment.get("TANGO_WANDB_MODE", "offline"),
                         "BENCHMARK_STAGE": environment.get("TANGO_BENCHMARK_STAGE", "reported"),
                         "RUN_SCOPE": requested_mode if requested_mode in ("smoke", "full") else
                                      environment.get("TANGO_EXECUTION_SCOPE", environment.get("TANGO_EXECUTION_MODE", "smoke"))}
@@ -132,6 +133,8 @@ def validate_notebooks(notebook_paths, destination, *, environment=None, timeout
                                       ("WANDB_PROJECT", "WANDB_PROJECT")):
                     if environment.get(variable):
                         override[key] = environment[variable]
+                if environment.get("TANGO_EXP06_WANDB_MODE"):
+                    override["WANDB_MODE"] = environment["TANGO_EXP06_WANDB_MODE"]
             worker_environment["TANGO_NOTEBOOK_CONFIG"] = json.dumps(override)
         command = [sys.executable, "-m", "scripts.notebook_common", "--worker", str(source),
                    "--destination", str(destination), "--timeout", str(timeout)]

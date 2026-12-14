@@ -18,7 +18,7 @@ def environment_cells():
 
         Cell A chọn `fresh` (mặc định smoke), `historical_review` (chỉ đọc), hoặc
         `resume` (chỉ checkpoint tương thích). Full grid cần chọn scope rõ ràng;
-        smoke và kết quả lịch sử có output riêng. W&B mặc định offline. Muốn tải
+        smoke và kết quả lịch sử có output riêng. W&B tự cấu hình tại Cell D. Muốn tải
         data EXP01–EXP04, đặt `TANGO_PREPARE_DATA=1` trước Run All hoặc chạy
         `python -m scripts.prepare_datasets`. EXP05 sinh dữ liệu từ config; EXP06
         dùng Wine đi kèm sklearn và Optdigits UCI đầy đủ. Xem hai hướng dẫn trong docs.

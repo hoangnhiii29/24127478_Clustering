@@ -1,7 +1,7 @@
 # Google Colab: cấu hình có sẵn, Run All và lưu kết quả
 
 Cả tám notebook trong `notebooks/` đã có cell A–E. **Không cần chèn cell thủ công.**
-Mặc định chạy `fresh` + `smoke`, dùng W&B offline và giữ frozen scientific configs.
+Mặc định chạy `fresh` + `smoke`, dùng W&B `auto` và giữ frozen scientific configs.
 Local fresh-kernel Run All, hosted historical review và hosted fresh execution là
 các loại evidence riêng. Chưa có verified hosted Colab execution hoặc public W&B URLs.
 
@@ -28,6 +28,9 @@ Local dùng kernel `.venv`, có thể để `SOURCE_REF=""`; receipt ghi actual 
 | `RUN_LABEL` | Tên cố định; fresh dùng tên mới, resume giữ tên gốc |
 | `USE_DRIVE` | `True` để mount và giữ outputs/checkpoints trên Drive |
 | `OUTPUT_ROOT` | Trống dùng default; có thể chọn root riêng |
+| `WANDB_MODE` | `auto` (mặc định), `online`, `offline` hoặc `disabled` |
+| `WANDB_PROJECT` | Project nhận kết quả; mặc định `tango-reproduction` |
+| `WANDB_ENTITY` | W&B team slug; trống dùng entity mặc định của tài khoản |
 | `BUNDLE_ID`, `BUNDLE_SOURCE`, `BUNDLE_LOCATION` | Chỉ cần khi historical review |
 
 EXP05A/B dùng labels khác nhau. Debug chỉ hỗ trợ fresh smoke.
@@ -40,9 +43,9 @@ Không sửa k grids, seeds, normalization hoặc evaluation để chạy nhanh 
 - **Shared setup:** cài `requirements-colab.txt`, kiểm Python >=3.11/pinned versions,
   native thread policy và chuẩn bị exact data assets.
 - **C:** fresh/resume bỏ qua bundle; historical review kiểm archive/manifest/producer chain.
-- **D:** kiểm actual model import/source/environment và lưu session receipt.
+- **D:** tự cấu hình W&B, kiểm actual model import/source/environment và lưu session receipt.
 - **Các cell thực nghiệm gốc:** gọi shared runners; code khoa học được giữ nguyên.
-- **E:** đọc counts/tracking receipts, tìm actual offline `.wandb` binaries; không upload.
+- **E:** hiển thị tracking mode, counts/receipts và `.wandb` binaries; không upload lại run cũ.
 
 Helpers nằm trong `src/notebook_controls.py`; templates trong
 `scripts/notebook_control_cells.py`. Builders tái tạo cả controls.
@@ -116,11 +119,33 @@ revision để resume; historical review dùng producer snapshot đã xác minh 
 
 ## W&B và bằng chứng execution
 
-W&B mặc định offline, project `tango-reproduction`, không cần login để chạy smoke.
-Cell E hiển thị tracking receipts và actual binaries. Không xóa offline data.
-Historical bundles giữ receipts nhưng không mang raw W&B directories; sync historical
-runs cần original offline directories. Xác thực và sync runs chủ động sau khi kiểm outputs;
-không ghi API key trong notebook. Chỉ ghi public URLs sau khi đã kiểm truy cập thật.
+Thiết lập một lần trong tài khoản Colab: mở **Secrets** (biểu tượng chìa khóa),
+thêm `WANDB_API_KEY` và bật **Notebook access** cho từng notebook cần dùng.
+Giữ `WANDB_MODE="auto"` tại Cell A, chọn `WANDB_PROJECT` và `WANDB_ENTITY`
+(team slug; có thể để trống để dùng mặc định tài khoản), rồi **Run all**.
+Không cần thêm cell login/init/sync thủ công. Với local Jupyter, đặt API key
+qua biến môi trường thay vì ghi vào notebook.
+
+Cell D đọc key từ environment hoặc Colab Secrets sau khi đã cài dependencies.
+Một tiến trình riêng kiểm tra xác thực, giới hạn tổng thời gian 20 giây; không
+in key hay lưu key vào receipt. Xác thực thành công chọn online; thiếu key,
+không cấp quyền Secrets, key không hợp lệ hoặc mất mạng chọn offline và vẫn
+chạy thực nghiệm. `online` cũng fallback offline nếu không xác thực được.
+`offline`/`disabled` không đọc Secrets hoặc kiểm tra xác thực. Nếu online init
+thất bại sau bước kiểm tra, runner thử ghi offline; lỗi tracking không xóa checkpoints.
+
+Project/entity và chế độ thực tế được truyền tự động cho EXP01–06 và debug.
+Giữ nguyên cách ghi kết quả hiện có: EXP01–04 log từng configuration sau khi có
+record; EXP05 log theo study sau khi chạy, EXP06 log theo batch khi runner kết thúc.
+Đây không phải progress streaming trong từng phép fit. Cell E hiển thị chế độ
+đã chọn, tracking receipts, URL do SDK trả về nếu có, và actual binaries.
+URL online không tự chứng minh quyền truy cập public. Không xóa offline data;
+đặt `USE_DRIVE=True` để giữ outputs và tracking qua các phiên Colab.
+
+Automation áp dụng cho các lần chạy mới; không tự upload lại lịch sử. Historical
+review không lấy Secrets hoặc liên hệ W&B. Historical bundles giữ receipts nhưng
+không mang raw W&B directories; sync historical runs cần original offline directories.
+Nếu cần đưa một run offline lên sau này, dùng `wandb sync` với đúng thư mục gốc.
 
 Cell D tạo `session_setup_only` receipt, chưa chứng nhận notebook đã Run All.
 Lưu bản `.ipynb` có outputs và ghi đúng loại thao tác: local fresh-kernel execution,
@@ -135,5 +160,7 @@ Kiểm local:
 
 Executed notebooks, HTML, logs và validation hashes nằm trong thư mục evidence mới
 dưới `results/notebook_controls_validation/`. `--structure-only` kiểm schema, syntax,
-thứ tự controls và scientific code-cell equivalence. Không ghi đè source notebooks
+thứ tự controls và tương đương logic khoa học, chỉ cho phép các thay đổi wiring W&B
+đã liệt kê rõ trong validator. Validation ép W&B offline để không upload thử nghiệm.
+Không ghi đè source notebooks
 hoặc historical outputs. Local checks không chứng nhận hosted Colab execution.

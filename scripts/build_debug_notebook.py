@@ -67,8 +67,8 @@ def build_notebook():
     Setup in ra phiên bản thực tế và từ chối môi trường không khớp pins. Google
     Colab **chưa được xác minh bằng lần chạy local**; chỉ ghi hosted execution
     khi đã chạy thật trên Colab. Debug luôn thực hiện cấu hình smoke bên dưới
-    và tạo một W&B run **offline** trong output directory mới; Run All không
-    tự sync hoặc upload. Kết quả scientific debug không phải historical review.
+    và tạo W&B run trong output directory mới theo cấu hình ở Cell A. Auto chọn
+    online khi xác thực được, còn lại offline. Kết quả debug không phải historical review.
     Root tự tìm theo working directory/các thư mục cha; có thể đặt biến môi trường
     `TANGO_PROJECT_ROOT` trỏ tới repository khi lưu notebook ở vị trí khác.
     """)
@@ -691,18 +691,19 @@ def build_notebook():
     assert all(invariants.values()), "Inspect failed validation rows before using this experiment"
     """)
     markdown(r"""
-    # 16. Offline W&B tracking
+    # 16. W&B tracking
 
     Ghi ARI/NMI/ACC, typicality residual, scientific invariants, seed, dataset,
     hyperparameters, source identity và numerical environment của lần chạy này.
     Utilities provenance/environment dùng chung với experiment runners. Mỗi
     Run All cần output directory mới (`TANGO_DEBUG_OUTPUT` nếu đặt); không tái
-    sử dụng hay ghi đè tracking lịch sử. Run được giữ offline ngay cả khi đã có
-    authentication. Chỉ sync thủ công sau khi review artifacts và chọn project.
+    sử dụng hay ghi đè tracking lịch sử. Cell A chọn auto/online/offline/disabled,
+    project và entity; auto xác thực Colab Secrets và giữ offline khi không có key.
     """)
     code(r"""
     import hashlib
     import wandb
+    from src.wandb_tracking import init_wandb_run, run_mode
     from src.experiment_store import (
         digest_file, environment_metadata, implementation_version, stable_digest,
     )
@@ -720,9 +721,10 @@ def build_notebook():
     debug_source_identity = {"sha256": stable_digest(debug_sources), **debug_sources}
     numerical_environment = environment_metadata()
     dataset_checksum = hashlib.sha256(np.ascontiguousarray(X).tobytes()).hexdigest()
-    with wandb.init(
-        project="tango-reproduction", group="DEBUG", name="algorithm-debug",
-        mode="offline", dir=str(RESULTS_DIR),
+    with init_wandb_run(
+        project=os.environ["WANDB_PROJECT"], entity=os.environ.get("WANDB_ENTITY") or None,
+        group="DEBUG", name="algorithm-debug",
+        mode=os.environ["TANGO_WANDB_MODE"], dir=str(RESULTS_DIR),
         config={"experiment": "DEBUG", "dataset": DATASET_NAME,
                 "seed": RANDOM_STATE, "parameters": CONFIG,
                 "dataset_checksum": dataset_checksum,
@@ -741,15 +743,19 @@ def build_notebook():
         debug_run.summary["execution_status"] = notebook_validation["execution_status"]
         debug_run.summary["source_fingerprint"] = debug_source_identity["sha256"]
         debug_run_id = debug_run.id
+        debug_tracking_mode = run_mode(debug_run, os.environ["TANGO_WANDB_MODE"])
+        debug_run_url = debug_run.url if debug_tracking_mode == "online" else None
 
     offline_records = [
         {"path": path.relative_to(RESULTS_DIR).as_posix(),
          "sha256": digest_file(path), "bytes": path.stat().st_size}
         for path in sorted((RESULTS_DIR / "wandb").glob(f"offline-run-*/run-{debug_run_id}.wandb"))
     ]
-    assert offline_records, "W&B did not create the required offline tracking record"
-    tracking_receipt = {"mode": "offline", "run_id": debug_run_id,
-                        "offline_records": offline_records, "synchronized": False,
+    if debug_tracking_mode == "offline":
+        assert offline_records, "W&B did not create the required offline tracking record"
+    tracking_receipt = {"mode": debug_tracking_mode, "run_id": debug_run_id,
+                        "offline_records": offline_records, "synchronized": debug_tracking_mode == "online",
+                        "url": debug_run_url, "public_visibility_verified": False,
                         "source_fingerprint": debug_source_identity["sha256"]}
     (RESULTS_DIR / "debug_tracking.json").write_text(
         json.dumps(tracking_receipt, indent=2), encoding="utf-8"
@@ -759,7 +765,7 @@ def build_notebook():
     (RESULTS_DIR / "notebook_validation.json").write_text(
         json.dumps(notebook_validation, indent=2, ensure_ascii=False), encoding="utf-8"
     )
-    print("Offline W&B evidence:", tracking_receipt)
+    print("W&B evidence:", tracking_receipt)
     """)
     markdown(r"""
     # 17. Conclusion and next steps

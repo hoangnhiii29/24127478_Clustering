@@ -251,7 +251,7 @@ invalid artifacts are shown as pending; the notebook never invents metrics.
 
 Select <code>RUN_SCOPE="smoke"</code>, <code>"core"</code> or <code>"extended"</code>
 and a new <code>RUN_LABEL</code> in Cell A to run study {study} in its own output
-directory with W&B offline. Existing outputs are preserved.
+directory with automatic W&B tracking. Existing outputs are preserved.
 Smoke is separate from final scientific
 evidence. Seeds, hyperparameters and evaluation stay in frozen configuration.
 
@@ -289,7 +289,8 @@ The runner uses reusable independent TANGO components, without author code."""))
                 _target.mkdir(parents=True, exist_ok=True)
             _execution = subprocess.run(
                 [sys.executable, "-m", "experiments.exp05_ablation", "--study", study,
-                 "--mode", _execution_mode, "--output", str(output_directory), "--wandb", "offline"],
+                 "--mode", _execution_mode, "--output", str(output_directory),
+                 "--wandb", os.environ.get("TANGO_WANDB_MODE", "offline")] + wandb_cli_args(),
                 cwd=project_root, env=_environment, capture_output=True, text=True,
                 encoding="utf-8", errors="replace", timeout=600 if _execution_mode == "smoke" else None)
             if _execution.returncode:
@@ -367,10 +368,10 @@ Locally open <code>python -m jupyterlab</code>; validate clean execution with
 <code>requirements-colab.txt</code> rather than the Windows freeze.
 GPU is not required.
 
-Optional smoke execution records W&B offline evidence. Sync deliberately with
-<code>python -m wandb sync &lt;verified-offline-run-directory&gt;</code> using
-the actual directory recorded by the runner. Never store credentials in the
-repository. Offline status does not imply an online run or public W&B URL.
+W&B uses Cell A's mode/project/entity. Auto reads Colab Secrets or the environment
+and uses online tracking after authentication, falling back to offline when
+unavailable. Never store credentials in the repository. Offline status does not
+imply an online run or public W&B URL; retain its original run directories.
 Local clean execution is not reported as hosted Colab execution.
 
 Mathematical source: paper/TANGO.pdf, Sections 3-4, Definitions 1-5,
@@ -382,7 +383,7 @@ AGENTS.md. EXP05 remains an independently implemented custom experiment."""))
         "language_info": {"name": "python", "version": "3.11"},
         "colab": {"name": metadata["filename"], "provenance": []},
         "tango": {"study": f"EXP05{study}", "platform": "Jupyter Notebook / Google Colab",
-                  "default_execution": "fresh smoke with offline W&B",
+                  "default_execution": "fresh smoke with automatic W&B",
                   "legacy_source_sha256": {
                       "A": "653d6f9b560ed6dcc5273d599b00b628140dd27aa20e5481e42eb7f0e8b59061",
                       "B": "34850084884bb7c94d51446bc514302f95f32b06d9e5241d3c384907705ceda4",

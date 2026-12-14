@@ -41,6 +41,10 @@ def with_controls(cells, experiment):
         USE_DRIVE = False
         OUTPUT_ROOT = ""            # Empty: /content/tango_runs, Drive, or local results/colab_runs.
 
+        WANDB_MODE = "auto"         # auto | online | offline | disabled
+        WANDB_PROJECT = "tango-reproduction"
+        WANDB_ENTITY = ""           # W&B team slug; empty uses the account default.
+
         # Historical review only. Upload the archive before Run All when using file.
         BUNDLE_ID = ""              # Empty: full bundle for this experiment; EXP05 defaults to Core.
         BUNDLE_SOURCE = "file"      # file | url
@@ -48,7 +52,8 @@ def with_controls(cells, experiment):
 
         _control_keys = ("SOURCE_REF", "REPO_URL", "EXPERIMENT", "WORKFLOW", "RUN_SCOPE",
                          "BENCHMARK_STAGE", "RUN_LABEL", "USE_DRIVE", "OUTPUT_ROOT",
-                         "BUNDLE_ID", "BUNDLE_SOURCE", "BUNDLE_LOCATION")
+                         "BUNDLE_ID", "BUNDLE_SOURCE", "BUNDLE_LOCATION",
+                         "WANDB_MODE", "WANDB_PROJECT", "WANDB_ENTITY")
         _control_settings = {{key: globals()[key] for key in _control_keys}}
         # Used by local validation tools; normal interactive use edits the fields above.
         _control_overrides = json.loads(os.environ.get("TANGO_NOTEBOOK_CONFIG", "{{}}"))
@@ -66,7 +71,7 @@ def with_controls(cells, experiment):
 
             Lấy đúng source revision trước khi import helper. Mount Drive nếu đã chọn;
             fresh yêu cầu output mới, resume giữ scope/stage gốc. Không tạo scientific
-            output tại bước này. W&B offline; không cần API key để chạy smoke.
+            output tại bước này. W&B được cấu hình tự động sau khi cài dependencies.
         '''),
         _code(bootstrap + f'''
 from src.notebook_controls import configure_run, prepare_storage
@@ -104,6 +109,8 @@ prepare_storage(_tango_control)
         '''),
         _code('''
             from src.notebook_controls import record_session
+            from src.wandb_tracking import configure_tracking, wandb_cli_args
+            wandb_setup = configure_tracking(_tango_control)
             session_file = record_session(project_root, _tango_control)
         ''', "D"),
     ]
@@ -119,14 +126,18 @@ prepare_storage(_tango_control)
 
             Đổi `RUN_LABEL` cho mỗi fresh run. Resume giữ label, output root, source,
             scope/stage và chỉ đổi `WORKFLOW="resume"`. Debug chỉ hỗ trợ fresh smoke.
-            Full/Core/Extended phải chọn rõ ràng. W&B mặc định offline, sync riêng.
+            Full/Core/Extended phải chọn rõ ràng. W&B `auto` đọc `WANDB_API_KEY`
+            từ Colab Secrets (bật Notebook access) hoặc environment. Xác thực thành
+            công thì online; thiếu key/mất mạng thì offline. Project/entity ở Cell A.
+            Historical review không xác thực hay upload. Không ghi API key vào cell.
         '''), configuration,
     ]
     cells += [
         _markdown('''
-            ## Cell E — trạng thái và offline W&B records
+            ## Cell E — trạng thái và W&B tracking records
 
-            Đọc counts/tracking receipts và actual `.wandb` binaries; không upload.
+            Hiển thị counts, chế độ tracking thực tế, receipts và `.wandb` binaries.
+            Online gửi kết quả từ runner; cell này không upload lại các run cũ.
             Historical bundles không kèm raw W&B directories. Smoke không thay full
             scientific evidence. Bảo toàn outputs, receipt và tracking trước khi rời runtime.
         '''),

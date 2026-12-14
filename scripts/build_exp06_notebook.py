@@ -92,7 +92,7 @@ def build():
         chỉ chạy/tiếp tục Optdigits. `ONLY_CONFIG` là configuration ID có trong
         checkpoint; dùng với `RETRY_FAILED=True` để retry một failed run.
         `MAX_RUNS=None` không giới hạn; đặt số nhỏ để kiểm tra progress/resume.
-        W&B mặc định offline, cùng project của đồ án; đổi project/entity theo
+        W&B dùng auto tại Cell A, cùng project của đồ án; đổi project/entity theo
         cấu hình thật của nhóm. Seeds/grids nằm trong frozen experiment config.
         """), code("""
         EXECUTION_MODE = os.environ.get("TANGO_EXP06_MODE", "load_results" if WORKFLOW_MODE == "historical_review" else os.environ.get("TANGO_EXECUTION_SCOPE", "smoke"))

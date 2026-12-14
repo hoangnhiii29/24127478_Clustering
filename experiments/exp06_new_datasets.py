@@ -324,13 +324,14 @@ def _track(output, manifest, mode, project, entity):
         return
     try:
         import wandb
+        from src.wandb_tracking import init_wandb_run, run_mode
         cache = output / "tracking_cache"
         cache.mkdir(exist_ok=True)
         os.environ.setdefault("WANDB_CACHE_DIR", str(cache))
         os.environ.setdefault("WANDB_CONFIG_DIR", str(cache / "config"))
         os.environ.setdefault("WANDB_DATA_DIR", str(cache / "data"))
         identity = stable_digest([stable_digest(r) for r in pending])[:16]
-        with wandb.init(project=project or manifest["config"]["wandb_project"], entity=entity,
+        with init_wandb_run(project=project or manifest["config"]["wandb_project"], entity=entity,
             group=manifest["config"]["wandb_group"], id=identity,
             name=f"EXP06-{manifest['mode']}-{identity}", mode=mode, dir=str(output),
             config={"experiment_id": "EXP06", "mode": manifest["mode"],
@@ -356,9 +357,11 @@ def _track(output, manifest, mode, project, entity):
             run.summary["selections"] = _read(output / "selections.json")
             run.summary["environment_ids"] = list(manifest["environments"])
             run_path = str(Path(run.dir).parent)
+            actual_mode = run_mode(run, mode)
+            run_url = run.url if actual_mode == "online" else None
         ledger["logged_signatures"] += [stable_digest(r) for r in pending]
-        ledger["runs"].append({"id": identity, "directory": run_path, "mode": mode})
-        ledger["status"] = "offline; pending sync" if mode == "offline" else "online logged; public visibility not verified"
+        ledger["runs"].append({"id": identity, "directory": run_path, "mode": actual_mode, "url": run_url})
+        ledger["status"] = "offline; pending sync" if actual_mode == "offline" else "online logged; public visibility not verified"
     except Exception as error:
         ledger["status"] = "tracking failed; checkpoints preserved"
         ledger["error"] = f"{type(error).__name__}: {error}"

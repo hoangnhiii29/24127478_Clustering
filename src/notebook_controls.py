@@ -59,9 +59,16 @@ def configure_run(root, in_colab, settings, *, expected_experiment):
         raise ValueError("USE_DRIVE must be a boolean")
     if settings["USE_DRIVE"] and not in_colab:
         raise ValueError("USE_DRIVE requires Google Colab; use OUTPUT_ROOT locally")
-    tracking_mode = settings.get("EXP06_WANDB_MODE", "offline") if experiment == "EXP06" else "offline"
-    if tracking_mode not in {"offline", "online", "disabled"}:
-        raise ValueError("Invalid EXP06_WANDB_MODE")
+    tracking_mode = settings.get("WANDB_MODE", "auto")
+    if experiment == "EXP06" and tracking_mode == "auto":
+        tracking_mode = settings.get("EXP06_WANDB_MODE", tracking_mode)
+    if tracking_mode not in {"auto", "offline", "online", "disabled"}:
+        raise ValueError("Invalid WANDB_MODE")
+    initial_tracking_mode = "offline" if tracking_mode == "auto" else tracking_mode
+    project = settings.get("WANDB_PROJECT", "tango-reproduction").strip()
+    entity = (settings.get("WANDB_ENTITY") or "").strip()
+    if not project:
+        raise ValueError("WANDB_PROJECT must identify the tracking project")
 
     default_store = ("/content/drive/MyDrive/TANGO/colab_runs" if settings["USE_DRIVE"]
                      else "/content/tango_runs") if in_colab else root / "results/colab_runs"
@@ -70,7 +77,8 @@ def configure_run(root, in_colab, settings, *, expected_experiment):
     tracking = store / "_tracking" / settings["RUN_LABEL"]
     cache = Path(settings.get("DATA_CACHE") or (store / "_data_cache/exp06" if in_colab
                                               else root / "data/exp06")).expanduser().resolve()
-    state = {**settings, "project_root": root, "IN_COLAB": in_colab,
+    state = {**settings, "WANDB_MODE": tracking_mode, "WANDB_PROJECT": project,
+             "WANDB_ENTITY": entity, "project_root": root, "IN_COLAB": in_colab,
              "STORE_ROOT": store, "RUN_OUTPUT": output, "ACTIVE_RUN": output,
              "TRACKING_ROOT": tracking, "SESSION_ROOT": store / "_sessions", "DATA_CACHE": cache}
 
@@ -93,13 +101,16 @@ def configure_run(root, in_colab, settings, *, expected_experiment):
         "TANGO_EXP06_OUTPUT_DIR": str(output), "TANGO_EXP06_CACHE_DIR": str(cache),
         "TANGO_EXP06_USE_DRIVE": "1" if settings["USE_DRIVE"] and workflow != "historical_review" else "0",
         "TANGO_EXP06_DRIVE_ROOT": str(store),
-        "TANGO_WANDB_MODE": "offline", "TANGO_EXP06_WANDB_MODE": tracking_mode,
-        "WANDB_MODE": tracking_mode, "WANDB_PROJECT": settings.get("WANDB_PROJECT", "tango-reproduction"),
+        "TANGO_WANDB_MODE": initial_tracking_mode, "TANGO_EXP06_WANDB_MODE": initial_tracking_mode,
+        "WANDB_MODE": initial_tracking_mode, "WANDB_PROJECT": project,
         "WANDB_CONFIG_DIR": str(tracking / "config"),
         "WANDB_CACHE_DIR": str(tracking / "cache"), "WANDB_DATA_DIR": str(tracking / "data"),
     })
+    if entity:
+        os.environ["WANDB_ENTITY"] = entity
+    else:
+        os.environ.pop("WANDB_ENTITY", None)
     # Preserve deliberately selected options of the existing EXP06 CLI validator.
-    # Interactive defaults still use both datasets and offline tracking.
     if experiment == "EXP06" and settings.get("EXP06_DATASETS"):
         os.environ["TANGO_EXP06_DATASETS"] = settings["EXP06_DATASETS"]
     return state
@@ -257,7 +268,8 @@ def record_session(root, state):
                "requested_execution_scope": state["RUN_SCOPE"], "bundle_id": state["BUNDLE_ID"] or None,
                "benchmark_stage": os.environ["TANGO_BENCHMARK_STAGE"],
                "active_run": str(state["ACTIVE_RUN"]), "data_cache": str(state["DATA_CACHE"]),
-               "tracking_root": str(state["TRACKING_ROOT"]), "python": sys.version,
+               "tracking_root": str(state["TRACKING_ROOT"]),
+               "wandb_tracking": state.get("WANDB_TRACKING"), "python": sys.version,
                "platform": platform.platform(), "in_colab_runtime": state["IN_COLAB"],
                "evidence_kind": "session_setup_only",
                "packages": {name: importlib.metadata.version(name) for name in
@@ -278,7 +290,7 @@ def record_session(root, state):
 
 
 def summarize_run(state):
-    """Show runner statuses and actual offline binaries, without syncing W&B."""
+    """Show runner statuses, tracking setup and retained W&B binaries."""
     active = state["ACTIVE_RUN"]
     path = active / "manifest.json"
     manifest = json.loads(path.read_text(encoding="utf-8")) if path.is_file() else {}
@@ -296,7 +308,7 @@ def summarize_run(state):
                           if base.is_dir() for p in base.rglob("*.wandb") if p.is_file()))
     summary = {"run": str(active), "scope": manifest_scope(manifest), "counts": counts,
                "producer": manifest.get("implementation", {}).get("sha256"),
-               "tracking_receipts": receipts,
+               "tracking_setup": state.get("WANDB_TRACKING"), "tracking_receipts": receipts,
                "offline_binaries": [{"path": str(p), "bytes": p.stat().st_size} for p in binaries]}
     print(json.dumps(summary, indent=2, ensure_ascii=False))
     return summary

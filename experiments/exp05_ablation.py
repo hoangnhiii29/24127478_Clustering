@@ -24,6 +24,7 @@ from src.experiment_store import (ROOT, digest_file, stable_digest, save_json,
 from src.metrics import evaluate_clustering
 from src.portable_paths import artifact_path
 from src.provenance import layered_identity, validate_layered
+from src.wandb_tracking import init_wandb_run, run_mode
 
 SCHEMA = "EXP05-1"
 VARIANT_NAMES = {"rank":"TANGO-Rank", "similarity":"TANGO-Similarity",
@@ -102,7 +103,7 @@ def track_results(output, records, manifest, mode, project=None, entity=None):
         import wandb
         for study in sorted({r["experiment"] for r in records}):
             selected = [r for r in records if r["experiment"] == study]
-            with wandb.init(project=project or "tango-reproduction", entity=entity,
+            with init_wandb_run(project=project or "tango-reproduction", entity=entity,
                 group=study, name=f"{study}-{manifest['scope']}-{manifest['config_hash'][:8]}",
                 mode=mode, dir=str(output), tags=["EXP05", manifest["scope"],
                     "Smoke test" if manifest["scope"] == "smoke" else "Final evaluation"],
@@ -124,9 +125,11 @@ def track_results(output, records, manifest, mode, project=None, entity=None):
                 for figure in figures:
                     run.log({f"figures/{figure.stem}":wandb.Image(str(figure))})
                 run.summary["status_counts"] = dict(Counter(row["status"] for row in selected))
-                tracking["runs"].append({"study":study, "id":run.id,
-                    "directory":str(run.dir), "url":run.url if mode == "online" else None})
-        tracking["status"] = "synced" if mode == "online" else "offline_not_synced"
+                actual_mode = run_mode(run, mode)
+                tracking["runs"].append({"study":study, "id":run.id, "mode":actual_mode,
+                    "directory":str(run.dir), "url":run.url if actual_mode == "online" else None})
+        tracking["status"] = "synced" if tracking["runs"] and all(
+            r["mode"] == "online" for r in tracking["runs"]) else "offline_not_synced"
     except Exception as error:
         tracking["status"] = "failed"
         tracking["errors"].append(f"{type(error).__name__}: {error}")
