@@ -44,13 +44,16 @@ def environment_cells():
         if IN_COLAB and not SOURCE_REF:
             raise RuntimeError("Set TANGO_SOURCE_REF to the official published commit before Run All")
         _override = os.environ.get("TANGO_PROJECT_ROOT")
+        _checkout = Path(os.environ.get("TANGO_CHECKOUT_DIR", "/content/TANGO_Project")).expanduser()
         _candidates = ([Path(_override).expanduser()] if _override else []) + [Path.cwd(), *Path.cwd().parents]
+        if IN_COLAB:
+            _candidates.append(_checkout)
         project_root = next((p.resolve() for p in _candidates if (p / "src/model.py").is_file()
                              and (p / "requirements-colab.txt").is_file()), None)
         if project_root is None and IN_COLAB:
-            _checkout = Path(os.environ.get("TANGO_CHECKOUT_DIR", "/content/TANGO_Project"))
             if _checkout.exists():
-                raise RuntimeError("Checkout directory exists; select it explicitly or use a new directory")
+                raise RuntimeError(f"Checkout directory exists but is missing src/model.py or requirements-colab.txt: {_checkout}. "
+                                   "Set TANGO_PROJECT_ROOT to a valid project or TANGO_CHECKOUT_DIR to a new directory")
             subprocess.run(["git", "-c", "core.autocrlf=false", "clone", "--no-checkout", REPO_URL, str(_checkout)], check=True)
             subprocess.run(["git", "-C", str(_checkout), "checkout", "--detach", SOURCE_REF], check=True)
             project_root = _checkout.resolve()

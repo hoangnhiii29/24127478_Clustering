@@ -36,6 +36,24 @@ Local dùng kernel `.venv`, có thể để `SOURCE_REF=""`; receipt ghi actual 
 EXP05A/B dùng labels khác nhau. Debug chỉ hỗ trợ fresh smoke.
 Không sửa k grids, seeds, normalization hoặc evaluation để chạy nhanh hơn.
 
+## Lỗi `Checkout directory exists`
+
+Sau restart, thư mục làm việc có thể trở lại `/content`, trong khi checkout vẫn ở
+`/content/TANGO_Project`. Bootstrap tìm lại `TANGO_CHECKOUT_DIR` (mặc định là đường
+dẫn này) và kiểm `HEAD` đúng `SOURCE_REF` trước khi import helper.
+
+Với notebook cũ đang mở trên Colab, thêm dòng dưới vào **Cell A**, sau `import os`,
+và giữ nó trong cell để đường dẫn được đặt lại mỗi lần Run All:
+
+```python
+os.environ["TANGO_PROJECT_ROOT"] = "/content/TANGO_Project"
+```
+
+Chọn **Restart session → Run all**. Nếu clone ở nơi khác, dùng đường dẫn thực tế.
+Nếu báo thiếu `src/model.py` hoặc `requirements-colab.txt`, kiểm tra lại nội dung
+checkout. Nếu báo `Checkout differs from SOURCE_REF`, cập nhật checkout về đúng
+commit đã push; thay `SOURCE_REF` không tự chuyển revision của checkout hiện có.
+
 ## Lỗi `Restart runtime: imported packages differ`
 
 `pip` có thể đã cài đúng phiên bản trên đĩa trong khi kernel vẫn giữ phiên bản cũ
