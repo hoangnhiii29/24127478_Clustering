@@ -2,6 +2,9 @@
 
 Cả tám notebook trong `notebooks/` đã có cell A–E. **Không cần chèn cell thủ công.**
 Mặc định chạy `fresh` + `smoke`, dùng W&B `auto` và giữ frozen scientific configs.
+Tracking mới, bảng cấu hình đủ tám notebook và hướng dẫn commit/source pin nằm ở
+[fresh tracking campaign](wandb_tracking.md). Fresh dùng project
+`tango_reproduction_final`; historical project/evidence giữ nguyên.
 Local fresh-kernel Run All, hosted historical review và hosted fresh execution là
 các loại evidence riêng. Chưa có verified hosted Colab execution hoặc public W&B URLs.
 
@@ -29,8 +32,8 @@ Local dùng kernel `.venv`, có thể để `SOURCE_REF=""`; receipt ghi actual 
 | `USE_DRIVE` | `True` để mount và giữ outputs/checkpoints trên Drive |
 | `OUTPUT_ROOT` | Trống dùng default; có thể chọn root riêng |
 | `WANDB_MODE` | `auto` (mặc định), `online`, `offline` hoặc `disabled` |
-| `WANDB_PROJECT` | Project nhận kết quả; mặc định `tango-reproduction` |
-| `WANDB_ENTITY` | W&B team slug; trống dùng entity mặc định của tài khoản |
+| `WANDB_PROJECT` | Trống: fresh dùng `tango_reproduction_final`, resume khôi phục project đã lưu; có thể điền project khác |
+| `WANDB_ENTITY` | Trống: fresh dùng team `nhnhi2436-faculty-of-it-university-of-science-vnuhcm`, resume khôi phục entity gốc |
 | `BUNDLE_ID`, `BUNDLE_SOURCE`, `BUNDLE_LOCATION` | Chỉ cần khi historical review |
 
 EXP05A/B dùng labels khác nhau. Debug chỉ hỗ trợ fresh smoke.
@@ -145,10 +148,17 @@ Default Colab output là `/content/tango_runs/<RUN_LABEL>`; với Drive là
 cùng storage root. `/content` là tạm; lưu executed notebook và artifacts trước khi rời VM.
 
 Fresh output đã tồn tại sẽ bị từ chối, không xóa hoặc ghi đè kết quả.
+Chọn `OUTPUT_ROOT` mới cho từng campaign, tách khỏi historical outputs. Result
+cache chỉ tìm trong root campaign này; Reported→Grid có thể tái sử dụng kết quả
+hợp lệ và sẽ được track rõ là cached. Dataset cache vẫn giữ cơ chế kiểm chứng cũ.
 Resume giữ source pin, scope/stage, label, output root, cache và numerical environment
 của run gốc, chỉ đổi `WORKFLOW="resume"`. EXP06 giữ `RUN_SCOPE="smoke"` hoặc `"full"`;
 không đặt EXP06 mode thành `resume`. Các runner tiếp tục kiểm source/config/data identity.
 Không chạy hai writers vào cùng output hoặc sửa fingerprint để nối Windows run trên Linux.
+Source-dependent fingerprints/config IDs mới được chấp thuận cho tracking
+refactor; công thức và strict guards không đổi. Checkpoint cũ dùng đúng revision
+cũ, checkpoint mới dùng revision mới. Project/entity của resume được phục hồi từ
+destination/receipts; legacy thiếu thông tin phải điền rõ destination gốc.
 
 CLI validation adapter giữ `TANGO_WORKFLOW_MODE` được chọn rõ ràng, kể cả khi có cờ
 execute; `TANGO_EXP06_MODE` vẫn là scope `smoke`/`full`. `TANGO_NOTEBOOK_CONFIG` từ
@@ -160,7 +170,7 @@ revision để resume; historical review dùng producer snapshot đã xác minh 
 Thiết lập một lần trong tài khoản Colab: mở **Secrets** (biểu tượng chìa khóa),
 thêm `WANDB_API_KEY` và bật **Notebook access** cho từng notebook cần dùng.
 Giữ `WANDB_MODE="auto"` tại Cell A, chọn `WANDB_PROJECT` và `WANDB_ENTITY`
-(team slug; có thể để trống để dùng mặc định tài khoản), rồi **Run all**.
+(team slug; để trống dùng defaults fresh hoặc destination resume đã lưu), rồi **Run all**.
 Không cần thêm cell login/init/sync thủ công. Với local Jupyter, đặt API key
 qua biến môi trường thay vì ghi vào notebook.
 
@@ -175,6 +185,10 @@ thất bại sau bước kiểm tra, runner thử ghi offline; lỗi tracking kh
 Project/entity và chế độ thực tế được truyền tự động cho EXP01–06 và debug.
 Giữ nguyên cách ghi kết quả hiện có: EXP01–04 log từng configuration sau khi có
 record; EXP05 log theo study sau khi chạy, EXP06 log theo batch khi runner kết thúc.
+Metadata có ngay lúc init; ledger bỏ qua tracking observations đã hoàn tất khi
+resume. Study snapshots mới chỉ được tạo khi nội dung kết quả thay đổi. Run offline
+bị ngắt sau init được giữ nguyên để phục hồi, không tự tạo run trùng; xem giới hạn
+và quy trình recovery trong [tracking guide](wandb_tracking.md#authentication-offline-behavior-and-recovery-limits).
 Đây không phải progress streaming trong từng phép fit. Cell E hiển thị chế độ
 đã chọn, tracking receipts, URL do SDK trả về nếu có, và actual binaries.
 URL online không tự chứng minh quyền truy cập public. Không xóa offline data;

@@ -14,7 +14,9 @@ import sys
 import numpy as np
 import psutil
 from .portable_paths import artifact_path, dataset_path
-from .wandb_tracking import init_wandb_run, run_mode
+from .wandb_tracking import (TRACKING_SCHEMA, TrackingLedger,
+    TrackingMetadata, append_tracking_receipts, historical_review, init_wandb_run,
+    run_mode, tracking_digest, tracking_failure, tracking_metadata)
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -220,45 +222,79 @@ def validate_run(output, check_current_source=True, *, historical_source=None):
 class WandbTracker:
     """Optional W&B logging; local checkpoints remain the source of truth."""
 
-    def __init__(self, mode, project=None, entity=None):
+    def __init__(self, mode, project=None, entity=None, *, scope=None, stage=None):
         self.mode, self.project, self.entity = mode, project, entity
+        self.scope, self.stage = scope, stage
         if mode == "online" and not project:
             raise ValueError("Online W&B requires an explicit --wandb-project")
         self.errors = []
 
     def log(self, record, environment, output):
         """Log one real configuration without uploading raw datasets or credentials."""
-        if self.mode == "disabled":
+        if self.mode == "disabled" or historical_review():
             return
         try:
             import wandb
+            output = Path(output)
+            ledger = TrackingLedger(output)
+            previous_path = output / "tracking.json"
+            # A legacy receipt is evidence, not a request to re-upload or rename.
+            if previous_path.is_file() and not ledger.path.is_file():
+                previous = json.loads(previous_path.read_text(encoding="utf-8"))
+                if previous.get("schema") != TRACKING_SCHEMA:
+                    return
+            signature = tracking_digest(record)
+            scope = self.scope or record.get("execution_mode")
+            if scope is None:
+                # Standalone legacy records may not identify their scope.
+                metadata = TrackingMetadata(record["config_id"][:16], record["experiment"],
+                                            ("legacy-metadata",), "configuration")
+            else:
+                metadata = tracking_metadata(record["experiment"], scope, record=record,
+                    stage=self.stage, run_label=output.name, observation=signature)
+            project, entity = ledger.destination(self.project, self.entity)
+            key = "configuration:" + record["config_id"] + ":" + signature
+            options = ledger.options(key, project, entity, metadata)
+            if options is None:
+                append_tracking_receipts(output, [ledger.receipt(key)])
+                return
             with init_wandb_run(
-                project=self.project or "tango-reproduction", entity=self.entity,
-                group=record["experiment"], mode=self.mode,
-                dir=str(output), name=record["config_id"][:16],
+                project=project, entity=entity, mode=self.mode,
+                dir=str(output), **options,
                 config={key: record.get(key) for key in
                     ("experiment", "dataset", "algorithm", "variant", "parameters",
                      "seed", "implementation_version", "dataset_checksum")},
                 settings=wandb.Settings(init_timeout=30),
             ) as run:
+                ledger.initialized(key, run, self.mode)
                 run.config.update({"environment": environment})
-                run.log({key: record[key] for key in
+                metrics = {key: record[key] for key in
                     ("ARI", "NMI", "ACC", "runtime_seconds", "n_predicted_clusters",
-                     "n_modes") if key in record})
+                     "n_modes") if key in record}
+                provenance = {"result_origin": "cached" if record.get("reused_from") else "computed",
+                    "producer_reference": record.get("reused_from"),
+                    "producer_implementation": record.get("implementation_version"),
+                    "runtime_source": record.get("runtime_source", "current computation"),
+                    "experiment": record["experiment"], "scope": scope,
+                    "stage": self.stage or record.get("protocol_stage")}
+                if record.get("reused_from") and "runtime_seconds" in metrics:
+                    metrics["producer_runtime_seconds"] = metrics.pop("runtime_seconds")
+                run.log(metrics)
+                run.summary["tracking_provenance"] = provenance
                 run.summary["execution_status"] = record["status"]
                 if record.get("error_message"):
                     run.summary["error_message"] = record["error_message"]
                 actual_mode = run_mode(run, self.mode)
                 receipt = {"config_id": record["config_id"], "id": run.id,
                            "mode": actual_mode, "directory": str(run.dir),
-                           "url": run.url if actual_mode == "online" else None}
+                           "url": run.url if actual_mode == "online" else None,
+                           "project": project, "entity": entity,
+                           "signature": signature, "metadata": metadata.init_kwargs(),
+                           "provenance": provenance}
             # Append to the runner's ledger only after W&B has finished. Retain
             # earlier invocations when resuming; online URLs imply no public check.
-            path = Path(output) / "tracking.json"
-            tracking = json.loads(path.read_text(encoding="utf-8")) if path.is_file() else {"runs": []}
-            tracking["runs"].append(receipt)
-            tracking["public_visibility_verified"] = False
-            save_json(path, tracking)
+            ledger.complete(key, receipt)
+            append_tracking_receipts(output, [receipt])
         except Exception as error:
             # Tracking failure must never erase successfully saved local outputs.
-            self.errors.append(f"{type(error).__name__}: {error}")
+            self.errors.append(tracking_failure(error))

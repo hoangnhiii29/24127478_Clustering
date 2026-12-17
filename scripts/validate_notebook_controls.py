@@ -48,6 +48,13 @@ def tracking_update(source):
          '                    "offline_records": offline_records, "synchronized": debug_tracking_mode == "online",\n'
          '                    "url": debug_run_url, "public_visibility_verified": False,'),
         ('print("Offline W&B evidence:", tracking_receipt)', 'print("W&B evidence:", tracking_receipt)'),
+        ('from src.wandb_tracking import init_wandb_run, run_mode\n',
+         'from src.wandb_tracking import init_wandb_run, run_mode, tracking_metadata\n'),
+        ('    group="DEBUG", name="algorithm-debug",\n',
+         '    **tracking_metadata("DEBUG", "smoke", record={\n'
+         '        "dataset": DATASET_NAME, "algorithm": "TANGO", "seed": RANDOM_STATE,\n'
+         '        "parameters": CONFIG}, identity=debug_source_identity["sha256"],\n'
+         '        run_label=RESULTS_DIR.name).init_kwargs(),\n'),
     ]
     for old, new in replacements:
         # Some old fragments are prefixes of the replacements.

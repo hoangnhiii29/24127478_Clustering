@@ -17,7 +17,8 @@ def settings(monkeypatch):
     return {"SOURCE_REF": "", "REPO_URL": "https://example.com/repo.git",
             "EXPERIMENT": "EXP01", "WORKFLOW": "fresh", "RUN_SCOPE": "smoke",
             "BENCHMARK_STAGE": "reported", "RUN_LABEL": "test_run", "USE_DRIVE": False,
-            "OUTPUT_ROOT": "", "BUNDLE_ID": "", "BUNDLE_SOURCE": "file", "BUNDLE_LOCATION": ""}
+            "OUTPUT_ROOT": "", "BUNDLE_ID": "", "BUNDLE_SOURCE": "file", "BUNDLE_LOCATION": "",
+            "WANDB_PROJECT": "chosen-project", "WANDB_ENTITY": "chosen-team"}
 
 
 def state_for(tmp_path, settings, **overrides):

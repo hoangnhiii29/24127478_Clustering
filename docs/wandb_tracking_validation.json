@@ -1,0 +1,842 @@
+{
+  "status": "local post-change validation passed; hosted execution remains unverified",
+  "tested_head": "d9395381d53ae12411717d0076990262c4f3eccd",
+  "tested_source": "uncommitted working tree, identified by the following source fingerprints",
+  "fingerprints": {
+    "EXP01_to_EXP05": {
+      "before": "ba65386e4b8b44d837d2e04274fa456d021cb53cdb351705aecaf646519f409e",
+      "after": "9ab6f38301c7b94c63d5286d84c33383a3b75ced4bfaae4d795c4d39a4ad63ba"
+    },
+    "EXP06": {
+      "before": "ebbe56869542c9da609ccfd2485228c6e9de8aa939992294d93d82ff10536cba",
+      "after": "92052b3038114b3f73324ad40f503d466670237536dfefc45d4f138e46c0ce1d"
+    }
+  },
+  "numerical_packages": {
+    "numpy": "2.4.6",
+    "scipy": "1.17.1",
+    "scikit-learn": "1.9.1"
+  },
+  "identity_examples": {
+    "EXP01": {
+      "before_config_id": "974e8d58366c409565c2519873f9293586eb80de4fc2c58c6e7a61b541b8b257",
+      "after_config_id": "2e6ff8a27417fd83d171d8109befe9c5294f0c010e760cf9f450f64601ae7145",
+      "changed_inputs": [
+        "computation.implementation"
+      ],
+      "scientific_inputs_unchanged": true,
+      "deterministic": true,
+      "before_computation_id": "1d3fa084cc91bcf24b62653af1f51e561c62f4efc7c0e4786edf8ba8bf1ad67d",
+      "after_computation_id": "fae9ee00d8b0d285ebb102bb674599ffe9e491e93b2952d461782fe5cac42d48"
+    },
+    "EXP05A": {
+      "before_config_id": "f0c6f33c40b5c7837ef20ec55096c082ab0a1ef25c3cbc99e259792b115af202",
+      "after_config_id": "849377a50ded040c4eee9e6fa28f6f36f09e1a17b6cf656833795eb90cb7c00f",
+      "changed_inputs": [
+        "source"
+      ],
+      "scientific_inputs_unchanged": true,
+      "deterministic": true
+    },
+    "EXP06": {
+      "before_config_id": "845d9d83f7995494a1a750ba7c8e826579d2c152a02538ad9f5a4951a98ee488",
+      "after_config_id": "d75eef29c9c4b8618de744f3dab02a0e290e4b6138cfd69433d09726d46b03d1",
+      "changed_inputs": [
+        "source_version"
+      ],
+      "scientific_inputs_unchanged": true,
+      "deterministic": true
+    }
+  },
+  "layered_computation_comparison": {
+    "EXP01": {
+      "before": "2f36daadb117e040a28348e95c7ad30a1f82c41793a54a22d700164ad5192033",
+      "after": "c4fd80cce780671792c7a9568b3f68f0d92693691f722748847cc791ad60379d",
+      "configuration_identity_unchanged": true
+    },
+    "EXP02": {
+      "before": "6c43b421eefa05f144377b72214b00cffd64f8e1ba853cbde46a52d07f66519b",
+      "after": "c2ed7e5ecb39c83dd20e5e1d39c5a496724f36957c20080baf08900aa09848b7",
+      "configuration_identity_unchanged": true
+    },
+    "EXP03": {
+      "before": "10344bb9b8202623810aec71068c093451c82898b44a9bef48ffc67b5feb20bf",
+      "after": "2fafa7ead276c6979429a976f8bc0b6bb50f84e43b468c7eae3458ff28b8841c",
+      "configuration_identity_unchanged": true
+    },
+    "EXP04": {
+      "before": "7e78934a7bb5f01cf49b70e45db63dc6badd475fd3b3d87b6f7340ec3c58bf68",
+      "after": "6eafeba4ed45eb28e1ab54d433997276e030d46d991f458dc7e00a5694749ea5",
+      "configuration_identity_unchanged": true
+    },
+    "EXP05": {
+      "before": "c2bd0aa16c26f5752bab3bdbbffd569fdae7e5540c8ae558474a17586bb5a9e6",
+      "after": "8a57039e0ea490f5f59a9357451c02a85f411f9ebd39e65549a1bc65ad185a91",
+      "configuration_identity_unchanged": true
+    },
+    "EXP06": {
+      "before": "3b812ab39cb09ad6c690bc04d0bef0d4fce8133d3fe0b3406f3ad0b0c01fab3f",
+      "after": "70a189dd4ab6c1e25acd84f8bad255e3afc10c7767f38cc4a4512bd4339f223f",
+      "configuration_identity_unchanged": true
+    }
+  },
+  "unchanged_function_contracts": 27,
+  "unchanged_scientific_files": 30,
+  "scientific_specification_contracts": {
+    "EXP01/smoke/reported": {
+      "count": 8,
+      "sha256": "b60b7eabe2eb7856ece48de2c0af384d2d16e9ff4de132a9cec42cdc5ff0fef5"
+    },
+    "EXP01/full/reported": {
+      "count": 536,
+      "sha256": "075240896a2646da53bf87d361204dc6905e70edd824f22d81305adbde028168"
+    },
+    "EXP02/smoke/reported": {
+      "count": 11,
+      "sha256": "782ae945df240d23b0b7db78f135435ca562975e95575c4bb868c7fe1334381d"
+    },
+    "EXP02/smoke/grid": {
+      "count": 13,
+      "sha256": "62c96d37a73ffdb002c98fa7ee6ba7e368a3d614ee817b2b9a5281689be7228d"
+    },
+    "EXP02/full/reported": {
+      "count": 176,
+      "sha256": "37b4f4c174c3c8412944bd728c353395ebd6cd21d678611250a5e390d560cd83"
+    },
+    "EXP02/full/grid": {
+      "count": 3312,
+      "sha256": "4e1cb5e7c8631609ddf21ecea1f015b4cbaaaee60208f592755374422e38fc6f"
+    },
+    "EXP03/smoke/reported": {
+      "count": 6,
+      "sha256": "0997918ff9b7126f6c30bcb93ee9a077bd715cad5136188f2a4b1ef797903c6f"
+    },
+    "EXP03/full/reported": {
+      "count": 612,
+      "sha256": "3d4f41ec53c168b2237879bf9d6f356baeb52212ea0915a2774fee0ac7b9f922"
+    },
+    "EXP04/smoke/reported": {
+      "count": 4,
+      "sha256": "c72dbe43004743e9c850fe9d62c06a4ce86112fa430822e86d4d20723be25bd5"
+    },
+    "EXP04/full/reported": {
+      "count": 32,
+      "sha256": "02f997e309f8aa43650022cc67178480a853cd90d803c2ef4947352d00643a06"
+    },
+    "EXP05A/smoke": {
+      "count": 20,
+      "sha256": "e7d19285829e11329e4deb0f93c72290874b00bf5012e403ad76a2cfdd0fcdf2"
+    },
+    "EXP05B/smoke": {
+      "count": 8,
+      "sha256": "f7f3217babcd66c0d94e02ffe3c9c1151b486a526207a0a46091807d52acc5b2"
+    },
+    "EXP05A/core": {
+      "count": 450,
+      "sha256": "b22185ac89ffba50329bcd6150bf85df2d32b4eece1911390afbd94ef45c5aac"
+    },
+    "EXP05B/core": {
+      "count": 160,
+      "sha256": "dd1b46a984dca3c30f02dcafbae6c75dbe3d5b96c724be021bbc97d0b36bb4cd"
+    },
+    "EXP05A/extended": {
+      "count": 600,
+      "sha256": "77ed249816b89183e21ac6ba20a7af4084305c6899f40481a93d9082ec6ece3b"
+    },
+    "EXP05B/extended": {
+      "count": 400,
+      "sha256": "baf1003f88fcfc6cddbf74d5d9955498094534e505d13c3c88429f7a9305ae34"
+    }
+  },
+  "fixture_equivalence": {
+    "kind": "bounded synthetic regression fixture; not experimental results or Colab execution",
+    "arrays_exact": {
+      "rho_": true,
+      "leaders_": true,
+      "ranks_": true,
+      "weights_": true,
+      "typicality_": true,
+      "parents_": true,
+      "roots_": true,
+      "modes_": true,
+      "sub_labels_": true,
+      "pbsim_": true,
+      "mode_labels_": true,
+      "labels_": true,
+      "knn_indices_": true,
+      "knn_distances_": true,
+      "X": true,
+      "y": true,
+      "A_data": true,
+      "A_indices": true,
+      "A_indptr": true
+    },
+    "metrics_equal": true,
+    "passed": true,
+    "runtime_comparison": "not performed"
+  },
+  "historical_preservation": {
+    "original_files_checked": 106126,
+    "content_hashes_rechecked": 45912,
+    "changes": [],
+    "unchanged": true,
+    "other_original_files": "size and mtime_ns checked; content hashes were not inventoried for binaries"
+  },
+  "tests": {
+    "tests": "712",
+    "errors": "0",
+    "failures": "0",
+    "skipped": "1",
+    "time": "153.391",
+    "timestamp": "2026-12-17T16:37:27.053001+07:00",
+    "passed": 711,
+    "junit_file": "reports/wandb_tracking_refactor_20261217/verified_tests.xml",
+    "skip_reason": "Native Windows symlink privilege unavailable"
+  },
+  "notebook_structure": [
+    {
+      "notebook": "00_algorithm_debug.ipynb",
+      "control_order": [
+        "A",
+        "B",
+        "setup",
+        "C",
+        "D",
+        "E"
+      ],
+      "scientific_code_cells_unchanged": false,
+      "scientific_logic_preserved": true,
+      "tracking_cells_updated": 1,
+      "science_cells": 16,
+      "notebook_sha256": "a625c1e371848d46194bc94ee28029abced9c46270db298a4198a6d3cd995a52"
+    },
+    {
+      "notebook": "01_synthetic_datasets.ipynb",
+      "control_order": [
+        "A",
+        "B",
+        "setup",
+        "C",
+        "D",
+        "E"
+      ],
+      "scientific_code_cells_unchanged": true,
+      "scientific_logic_preserved": true,
+      "tracking_cells_updated": 0,
+      "science_cells": 8,
+      "notebook_sha256": "a2324cb2e6d89e45fd254f2ef4e9f1fad2247a8eda315d1aea66ae2a40b56385"
+    },
+    {
+      "notebook": "02_real_world_benchmark.ipynb",
+      "control_order": [
+        "A",
+        "B",
+        "setup",
+        "C",
+        "D",
+        "E"
+      ],
+      "scientific_code_cells_unchanged": true,
+      "scientific_logic_preserved": true,
+      "tracking_cells_updated": 0,
+      "science_cells": 7,
+      "notebook_sha256": "5ed1ecf7c2a94bfe2c3df7b9d0e803bdf82284d4b7698b7b383a507fefbfb0f9"
+    },
+    {
+      "notebook": "03_parameter_sensitivity.ipynb",
+      "control_order": [
+        "A",
+        "B",
+        "setup",
+        "C",
+        "D",
+        "E"
+      ],
+      "scientific_code_cells_unchanged": true,
+      "scientific_logic_preserved": true,
+      "tracking_cells_updated": 0,
+      "science_cells": 7,
+      "notebook_sha256": "8a386c5a18f04af87099a943f9b48e02a47de5852bbd625bdbcb4d454b6c01e0"
+    },
+    {
+      "notebook": "04_original_ablation.ipynb",
+      "control_order": [
+        "A",
+        "B",
+        "setup",
+        "C",
+        "D",
+        "E"
+      ],
+      "scientific_code_cells_unchanged": true,
+      "scientific_logic_preserved": true,
+      "tracking_cells_updated": 0,
+      "science_cells": 7,
+      "notebook_sha256": "369341e0437d63297a4e192f96389c406fcff41ef9215d161fbf56617ad9b72e"
+    },
+    {
+      "notebook": "05a_dependency_weighting.ipynb",
+      "control_order": [
+        "A",
+        "B",
+        "setup",
+        "C",
+        "D",
+        "E"
+      ],
+      "scientific_code_cells_unchanged": true,
+      "scientific_logic_preserved": true,
+      "tracking_cells_updated": 0,
+      "science_cells": 11,
+      "notebook_sha256": "6c2a1e34faed86ad7bad528f1fee5bc3fe86671d14c86230a3d4adb00001440f"
+    },
+    {
+      "notebook": "05b_density_weighting.ipynb",
+      "control_order": [
+        "A",
+        "B",
+        "setup",
+        "C",
+        "D",
+        "E"
+      ],
+      "scientific_code_cells_unchanged": true,
+      "scientific_logic_preserved": true,
+      "tracking_cells_updated": 0,
+      "science_cells": 11,
+      "notebook_sha256": "f1a6477e4cfe662888f22fd5a438bee97eea76e6f4f15de517a6362184dcb157"
+    },
+    {
+      "notebook": "06_new_dataset_evaluation.ipynb",
+      "control_order": [
+        "A",
+        "B",
+        "setup",
+        "C",
+        "D",
+        "E"
+      ],
+      "scientific_code_cells_unchanged": true,
+      "scientific_logic_preserved": true,
+      "tracking_cells_updated": 0,
+      "science_cells": 17,
+      "notebook_sha256": "7a4e31e9e5cf64f74fff152deb4797b13c22f012a177d0d234e836a63ee76300"
+    }
+  ],
+  "modified_snapshotted_files": [
+    "src/experiment_store.py",
+    "src/notebook_controls.py",
+    "src/wandb_tracking.py",
+    "experiments/common.py",
+    "experiments/exp05_ablation.py",
+    "experiments/exp06_new_datasets.py",
+    "notebooks/00_algorithm_debug.ipynb",
+    "notebooks/01_synthetic_datasets.ipynb",
+    "notebooks/02_real_world_benchmark.ipynb",
+    "notebooks/03_parameter_sensitivity.ipynb",
+    "notebooks/04_original_ablation.ipynb",
+    "notebooks/05a_dependency_weighting.ipynb",
+    "notebooks/05b_density_weighting.ipynb",
+    "notebooks/06_new_dataset_evaluation.ipynb",
+    "scripts/build_debug_notebook.py",
+    "scripts/log_exp05_wandb.py",
+    "scripts/log_reproduction_wandb.py",
+    "scripts/notebook_common.py",
+    "scripts/notebook_control_cells.py",
+    "scripts/validate_notebook_controls.py"
+  ],
+  "metadata_previews": [
+    {
+      "kind": "actual configuration preview; real logging adds its observation suffix",
+      "experiment": "EXP01",
+      "scope": "full",
+      "stage": null,
+      "scientific_configuration": {
+        "dataset": "synthetic_1",
+        "algorithm": "TANGO",
+        "variant": "TANGO (typicality)",
+        "parameters": {
+          "k": 20
+        },
+        "experiment": "EXP01",
+        "execution_mode": "full",
+        "seed": 42,
+        "config_id": "2e6ff8a27417fd83d171d8109befe9c5294f0c010e760cf9f450f64601ae7145"
+      },
+      "name": "EXP01_full_synthetic-1_TANGO-typicality_k20_seed42_id2e6ff8a27417fd83_preview",
+      "group": "EXP01_full",
+      "tags": [
+        "exp01",
+        "full",
+        "reproduction",
+        "local",
+        "tango-typicality",
+        "configuration"
+      ],
+      "job_type": "configuration"
+    },
+    {
+      "kind": "actual configuration preview; real logging adds its observation suffix",
+      "experiment": "EXP01",
+      "scope": "full",
+      "stage": null,
+      "scientific_configuration": {
+        "dataset": "synthetic_1",
+        "algorithm": "TANGO",
+        "variant": "TANGO",
+        "parameters": {
+          "k": 20
+        },
+        "experiment": "EXP01",
+        "execution_mode": "full",
+        "seed": 42,
+        "config_id": "137feb2e52d75fa68b9d33f6bc70fd3c8198a8e741653fc73d8c82259aeefb82"
+      },
+      "name": "EXP01_full_synthetic-1_TANGO_k20_seed42_id137feb2e52d75fa6_preview",
+      "group": "EXP01_full",
+      "tags": [
+        "exp01",
+        "full",
+        "reproduction",
+        "local",
+        "tango",
+        "configuration"
+      ],
+      "job_type": "configuration"
+    },
+    {
+      "kind": "actual configuration preview; real logging adds its observation suffix",
+      "experiment": "EXP01",
+      "scope": "full",
+      "stage": null,
+      "scientific_configuration": {
+        "dataset": "synthetic_1",
+        "algorithm": "Quick Shift",
+        "variant": "Quick Shift",
+        "parameters": {
+          "k": 20,
+          "similarity_quantile": 0.0
+        },
+        "experiment": "EXP01",
+        "execution_mode": "full",
+        "seed": 42,
+        "config_id": "1da10a055a522328fa2c06014ba24d6cc8557263c0b55dc65b92b0e5a7318056"
+      },
+      "name": "EXP01_full_synthetic-1_QuickShift_k20_sq0.0_seed42_id1da10a055a522328_preview",
+      "group": "EXP01_full",
+      "tags": [
+        "exp01",
+        "full",
+        "reproduction",
+        "local",
+        "quickshift",
+        "configuration"
+      ],
+      "job_type": "configuration"
+    },
+    {
+      "kind": "actual configuration preview; real logging adds its observation suffix",
+      "experiment": "EXP01",
+      "scope": "full",
+      "stage": null,
+      "scientific_configuration": {
+        "dataset": "synthetic_1",
+        "algorithm": "DPC",
+        "variant": "DPC",
+        "parameters": {
+          "k": 20,
+          "similarity_quantile": 0.0,
+          "density_threshold": 0.0
+        },
+        "experiment": "EXP01",
+        "execution_mode": "full",
+        "seed": 42,
+        "config_id": "4e9f6d4f0604bc3d824c0d30d2607080b524cfdbeb6cac85964195139f43d099"
+      },
+      "name": "EXP01_full_synthetic-1_DPC_k20_sq0.0_dt0.0_seed42_id4e9f6d4f0604bc3d_preview",
+      "group": "EXP01_full",
+      "tags": [
+        "exp01",
+        "full",
+        "reproduction",
+        "local",
+        "dpc",
+        "configuration"
+      ],
+      "job_type": "configuration"
+    },
+    {
+      "kind": "actual configuration preview; real logging adds its observation suffix",
+      "experiment": "EXP02",
+      "scope": "full",
+      "stage": "reported",
+      "scientific_configuration": {
+        "dataset": "wdbc",
+        "algorithm": "TANGO",
+        "variant": "TANGO",
+        "parameters": {
+          "k": 86
+        },
+        "protocol_stage": "reported",
+        "experiment": "EXP02",
+        "execution_mode": "full",
+        "seed": 42,
+        "config_id": "4e000eedded4e7e69780b2164d81b0b35c174bf8ad62d4b32245b8c887618307"
+      },
+      "name": "EXP02_full_reported_wdbc_TANGO_k86_seed42_id4e000eedded4e7e6_preview",
+      "group": "EXP02_full_reported",
+      "tags": [
+        "exp02",
+        "full",
+        "reported",
+        "reproduction",
+        "local",
+        "tango",
+        "configuration"
+      ],
+      "job_type": "configuration"
+    },
+    {
+      "kind": "actual configuration preview; real logging adds its observation suffix",
+      "experiment": "EXP02",
+      "scope": "full",
+      "stage": "grid",
+      "scientific_configuration": {
+        "dataset": "wdbc",
+        "algorithm": "TANGO",
+        "variant": "TANGO",
+        "parameters": {
+          "k": 20
+        },
+        "protocol_stage": "grid",
+        "experiment": "EXP02",
+        "execution_mode": "full",
+        "seed": 42,
+        "config_id": "54e6cc888154d63680a1f9e574b6a1db1cd6e612277a5fe1986818f86c3093ad"
+      },
+      "name": "EXP02_full_grid_wdbc_TANGO_k20_seed42_id54e6cc888154d636_preview",
+      "group": "EXP02_full_grid",
+      "tags": [
+        "exp02",
+        "full",
+        "grid",
+        "reproduction",
+        "local",
+        "tango",
+        "configuration"
+      ],
+      "job_type": "configuration"
+    },
+    {
+      "kind": "actual configuration preview; real logging adds its observation suffix",
+      "experiment": "EXP03",
+      "scope": "full",
+      "stage": null,
+      "scientific_configuration": {
+        "dataset": "wdbc",
+        "algorithm": "TANGO",
+        "variant": "TANGO",
+        "parameters": {
+          "k": 20
+        },
+        "experiment": "EXP03",
+        "execution_mode": "full",
+        "seed": 42,
+        "config_id": "8ed7373425896661cde1c5fac4df6f2b4cc71c783fdfcb7fa2fc7c6f623fecac"
+      },
+      "name": "EXP03_full_wdbc_TANGO_k20_seed42_id8ed7373425896661_preview",
+      "group": "EXP03_full",
+      "tags": [
+        "exp03",
+        "full",
+        "reproduction",
+        "local",
+        "tango",
+        "configuration"
+      ],
+      "job_type": "configuration"
+    },
+    {
+      "kind": "actual configuration preview; real logging adds its observation suffix",
+      "experiment": "EXP04",
+      "scope": "full",
+      "stage": null,
+      "scientific_configuration": {
+        "dataset": "heartEW",
+        "algorithm": "TANGO",
+        "variant": "TANGO-a",
+        "parameters": {
+          "k": 35
+        },
+        "experiment": "EXP04",
+        "execution_mode": "full",
+        "seed": 42,
+        "config_id": "45e2447427533ad9691d26ef6f84fdd53c86553b5a6b6021eddeb6dc5f8bc8c3"
+      },
+      "name": "EXP04_full_heartEW_TANGO-a_k35_seed42_id45e2447427533ad9_preview",
+      "group": "EXP04_full",
+      "tags": [
+        "exp04",
+        "full",
+        "ablation",
+        "local",
+        "tango-a",
+        "configuration"
+      ],
+      "job_type": "configuration"
+    },
+    {
+      "kind": "actual configuration preview; real logging adds its observation suffix",
+      "experiment": "EXP04",
+      "scope": "full",
+      "stage": null,
+      "scientific_configuration": {
+        "dataset": "heartEW",
+        "algorithm": "TANGO",
+        "variant": "TANGO-b",
+        "parameters": {
+          "k": 35
+        },
+        "experiment": "EXP04",
+        "execution_mode": "full",
+        "seed": 42,
+        "config_id": "d505b92be65a31d27f2c6c79d60a6387c99a7327a702dd3150390cb5b5ba0c02"
+      },
+      "name": "EXP04_full_heartEW_TANGO-b_k35_seed42_idd505b92be65a31d2_preview",
+      "group": "EXP04_full",
+      "tags": [
+        "exp04",
+        "full",
+        "ablation",
+        "local",
+        "tango-b",
+        "configuration"
+      ],
+      "job_type": "configuration"
+    },
+    {
+      "kind": "actual configuration preview; real logging adds its observation suffix",
+      "experiment": "EXP04",
+      "scope": "full",
+      "stage": null,
+      "scientific_configuration": {
+        "dataset": "heartEW",
+        "algorithm": "TANGO",
+        "variant": "TANGO-c",
+        "parameters": {
+          "k": 35
+        },
+        "experiment": "EXP04",
+        "execution_mode": "full",
+        "seed": 42,
+        "config_id": "73cffb00b6ae58bde1f1bbbdb91147a4872da46f678e3c232789b4ce6b76e2ae"
+      },
+      "name": "EXP04_full_heartEW_TANGO-c_k35_seed42_id73cffb00b6ae58bd_preview",
+      "group": "EXP04_full",
+      "tags": [
+        "exp04",
+        "full",
+        "ablation",
+        "local",
+        "tango-c",
+        "configuration"
+      ],
+      "job_type": "configuration"
+    },
+    {
+      "kind": "actual configuration preview; real logging adds its observation suffix",
+      "experiment": "EXP04",
+      "scope": "full",
+      "stage": null,
+      "scientific_configuration": {
+        "dataset": "heartEW",
+        "algorithm": "TANGO",
+        "variant": "TANGO",
+        "parameters": {
+          "k": 35
+        },
+        "experiment": "EXP04",
+        "execution_mode": "full",
+        "seed": 42,
+        "config_id": "80351970ae7f3ab9b836f93a4a9eeb6cbb82671f3666a365c4fcf55c369f38c3"
+      },
+      "name": "EXP04_full_heartEW_TANGO_k35_seed42_id80351970ae7f3ab9_preview",
+      "group": "EXP04_full",
+      "tags": [
+        "exp04",
+        "full",
+        "ablation",
+        "local",
+        "tango",
+        "configuration"
+      ],
+      "job_type": "configuration"
+    },
+    {
+      "kind": "frozen study config preview; execution suffix binds actual study results",
+      "experiment": "EXP05A",
+      "scope": "smoke",
+      "name": "EXP05A_smoke_DependencyWeight_id3035e720dd98926e_preview",
+      "group": "EXP05A_smoke",
+      "tags": [
+        "exp05a",
+        "smoke",
+        "ablation",
+        "local",
+        "study"
+      ],
+      "job_type": "ablation-study"
+    },
+    {
+      "kind": "frozen study config preview; execution suffix binds actual study results",
+      "experiment": "EXP05A",
+      "scope": "core",
+      "name": "EXP05A_core_DependencyWeight_idd4ad0528adc8199d_preview",
+      "group": "EXP05A_core",
+      "tags": [
+        "exp05a",
+        "core",
+        "ablation",
+        "local",
+        "study"
+      ],
+      "job_type": "ablation-study"
+    },
+    {
+      "kind": "frozen study config preview; execution suffix binds actual study results",
+      "experiment": "EXP05A",
+      "scope": "extended",
+      "name": "EXP05A_extended_DependencyWeight_id9c6d7f48d31323cc_preview",
+      "group": "EXP05A_extended",
+      "tags": [
+        "exp05a",
+        "extended",
+        "ablation",
+        "local",
+        "study"
+      ],
+      "job_type": "ablation-study"
+    },
+    {
+      "kind": "frozen study config preview; execution suffix binds actual study results",
+      "experiment": "EXP05B",
+      "scope": "smoke",
+      "name": "EXP05B_smoke_DensityWeight_id3035e720dd98926e_preview",
+      "group": "EXP05B_smoke",
+      "tags": [
+        "exp05b",
+        "smoke",
+        "ablation",
+        "local",
+        "study"
+      ],
+      "job_type": "ablation-study"
+    },
+    {
+      "kind": "frozen study config preview; execution suffix binds actual study results",
+      "experiment": "EXP05B",
+      "scope": "core",
+      "name": "EXP05B_core_DensityWeight_idd4ad0528adc8199d_preview",
+      "group": "EXP05B_core",
+      "tags": [
+        "exp05b",
+        "core",
+        "ablation",
+        "local",
+        "study"
+      ],
+      "job_type": "ablation-study"
+    },
+    {
+      "kind": "frozen study config preview; execution suffix binds actual study results",
+      "experiment": "EXP05B",
+      "scope": "extended",
+      "name": "EXP05B_extended_DensityWeight_id9c6d7f48d31323cc_preview",
+      "group": "EXP05B_extended",
+      "tags": [
+        "exp05b",
+        "extended",
+        "ablation",
+        "local",
+        "study"
+      ],
+      "job_type": "ablation-study"
+    },
+    {
+      "kind": "frozen batch config preview; execution suffix binds actual pending records",
+      "experiment": "EXP06",
+      "scope": "smoke",
+      "name": "EXP06_smoke_BenchmarkBatch_id395e74ed3c202f86_preview",
+      "group": "EXP06_smoke",
+      "tags": [
+        "exp06",
+        "smoke",
+        "evaluation",
+        "local",
+        "batch"
+      ],
+      "job_type": "benchmark-batch"
+    },
+    {
+      "kind": "frozen batch config preview; execution suffix binds actual pending records",
+      "experiment": "EXP06",
+      "scope": "full",
+      "name": "EXP06_full_BenchmarkBatch_id6b23478b8ac4b3a0_preview",
+      "group": "EXP06_full",
+      "tags": [
+        "exp06",
+        "full",
+        "evaluation",
+        "local",
+        "batch"
+      ],
+      "job_type": "benchmark-batch"
+    },
+    {
+      "kind": "verified debug configuration preview; execution suffix includes full debug source identity",
+      "experiment": "DEBUG",
+      "scope": "smoke",
+      "name": "DEBUG_smoke_moons_TANGO_k15_seed42_id9ab6f38301c7b94c_preview",
+      "group": "DEBUG_smoke",
+      "tags": [
+        "debug",
+        "smoke",
+        "local",
+        "tango"
+      ],
+      "job_type": "debug"
+    }
+  ],
+  "remote_wandb_mutations_performed": false,
+  "full_experiments_performed": false,
+  "notebooks_executed": false,
+  "hosted_colab_verified": false,
+  "real_online_tracking_verified": false,
+  "tested_entrypoint_sha256": {
+    "src/experiment_store.py": "ac5b73b28d173c67c292a398329eff25405c0a23512dfedd33943be7a25611f2",
+    "src/notebook_controls.py": "d3a485d59f482966ae266c2153214a7ed0f62345ff6392e5ac7e51158c09b8a1",
+    "src/wandb_tracking.py": "f1547f9c30155eb96909b4009469a7ccc82c58ead8c50a6f5b2358b0d02667dd",
+    "experiments/common.py": "29df67c60135851f1e147905ae30237e306594858c0a91c560b488c4d9a68027",
+    "experiments/exp05_ablation.py": "6a08e074600fee21c901c0b1113dcc4cf4aff0835ec18f40ab0fd7c5b8961840",
+    "experiments/exp06_new_datasets.py": "feb1427e8c286061f83d74ceb3a8c7b3ec7160df8c587f80a38ea5dc89c4c8d0",
+    "notebooks/00_algorithm_debug.ipynb": "a625c1e371848d46194bc94ee28029abced9c46270db298a4198a6d3cd995a52",
+    "notebooks/01_synthetic_datasets.ipynb": "a2324cb2e6d89e45fd254f2ef4e9f1fad2247a8eda315d1aea66ae2a40b56385",
+    "notebooks/02_real_world_benchmark.ipynb": "5ed1ecf7c2a94bfe2c3df7b9d0e803bdf82284d4b7698b7b383a507fefbfb0f9",
+    "notebooks/03_parameter_sensitivity.ipynb": "8a386c5a18f04af87099a943f9b48e02a47de5852bbd625bdbcb4d454b6c01e0",
+    "notebooks/04_original_ablation.ipynb": "369341e0437d63297a4e192f96389c406fcff41ef9215d161fbf56617ad9b72e",
+    "notebooks/05a_dependency_weighting.ipynb": "6c2a1e34faed86ad7bad528f1fee5bc3fe86671d14c86230a3d4adb00001440f",
+    "notebooks/05b_density_weighting.ipynb": "f1a6477e4cfe662888f22fd5a438bee97eea76e6f4f15de517a6362184dcb157",
+    "notebooks/06_new_dataset_evaluation.ipynb": "7a4e31e9e5cf64f74fff152deb4797b13c22f012a177d0d234e836a63ee76300",
+    "scripts/build_debug_notebook.py": "e740468e0abe26b8a58cbb82537de4c5e37223736af2fd3ed1457fe53215a4b7",
+    "scripts/log_exp05_wandb.py": "7e2ceddec1009c1799b5f206b033d8662cd88e7283d1fb059ab4c22603459858",
+    "scripts/log_reproduction_wandb.py": "af9440c32fe1395a1aff66a4a07ba5f9a91960195b45214e0c0206800f8d6aee",
+    "scripts/notebook_common.py": "1e202ef6337e1c621252ce902663d2edf4607444ac040ba701d9307ed378f652",
+    "scripts/notebook_control_cells.py": "49cfeb9739bd020592f9ba215a7c2fe11bfe1c16341882ade85fc3181359f4ec",
+    "scripts/validate_notebook_controls.py": "3261e240f6943f2a1f22124fdc7a1d601771eb9eeda33936d4cbb9b8ff09ad1f"
+  },
+  "supplemental_identity_tests": {
+    "passed": 3,
+    "junit_file": "reports/wandb_tracking_refactor_20261217/identity_portability_tests.xml",
+    "scope": "AST contract ignores the empty Python 3.12 type_params parser field; checks run locally on Python 3.11, not hosted Colab"
+  }
+}

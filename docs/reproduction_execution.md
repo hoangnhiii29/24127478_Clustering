@@ -1,6 +1,6 @@
 # Chạy EXP01–EXP04
 
-Runners và frozen [paper protocol](../configs/paper_protocol.json) dùng chung cho Windows và Google Colab. Notebook mặc định review saved artifacts; fresh execution luôn dùng checkout hiện tại và output mới. Xem [Colab setup](google_colab_setup_guide.md) và [scope/limitations](results_and_limitations.md).
+Runners và frozen [paper protocol](../configs/paper_protocol.json) dùng chung cho Windows và Google Colab. Notebook mặc định fresh smoke; fresh execution luôn dùng checkout hiện tại và output mới. Xem [Colab setup](google_colab_setup_guide.md), [tracking campaign mới](wandb_tracking.md) và [scope/limitations](results_and_limitations.md).
 
 ## Môi trường và dữ liệu
 
@@ -24,6 +24,13 @@ Các tên dưới đây phải chưa có run. Nếu đã dùng, chọn tên mớ
 ```
 
 Smoke, checkpoint và full scopes không được gộp. `--max-configurations`/`--time-budget-seconds` tạo partial execution được ghi rõ; không thay frozen full plan.
+CLI chọn project/entity bằng `--wandb-project tango_reproduction_final` và
+`--wandb-entity nhnhi2436-faculty-of-it-university-of-science-vnuhcm` khi cần.
+Online vẫn yêu cầu explicit project. Với campaign CLI, đặt
+`$env:TANGO_REPRODUCTION_CACHE_ROOT` tới root mới chứa các run directories của
+campaign; hoặc dùng `--no-cache` khi chủ động recompute. Notebook tự đặt cache
+root theo `OUTPUT_ROOT`. Cached Grid results có tracking và producer provenance,
+không được gọi là newly computed results.
 
 ## Full và compatible resume
 

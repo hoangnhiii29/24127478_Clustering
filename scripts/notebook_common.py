@@ -127,10 +127,12 @@ def validate_notebooks(notebook_paths, destination, *, environment=None, timeout
                 override.update(OUTPUT_ROOT=str(run_output.parent), RUN_LABEL=run_output.name)
             if environment.get("TANGO_EXP06_CACHE_DIR"):
                 override["DATA_CACHE"] = environment["TANGO_EXP06_CACHE_DIR"]
+            for variable in ("WANDB_PROJECT", "WANDB_ENTITY"):
+                if environment.get(variable):
+                    override[variable] = environment[variable]
             if identifier == "06":
                 for variable, key in (("TANGO_EXP06_DATASETS", "EXP06_DATASETS"),
-                                      ("TANGO_EXP06_WANDB_MODE", "EXP06_WANDB_MODE"),
-                                      ("WANDB_PROJECT", "WANDB_PROJECT")):
+                                      ("TANGO_EXP06_WANDB_MODE", "EXP06_WANDB_MODE")):
                     if environment.get(variable):
                         override[key] = environment[variable]
                 if environment.get("TANGO_EXP06_WANDB_MODE"):

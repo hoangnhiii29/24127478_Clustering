@@ -24,7 +24,9 @@ from src.experiment_store import (ROOT, digest_file, stable_digest, save_json,
 from src.metrics import evaluate_clustering
 from src.portable_paths import artifact_path
 from src.provenance import layered_identity, validate_layered
-from src.wandb_tracking import init_wandb_run, run_mode
+from src.wandb_tracking import (TRACKING_SCHEMA, TrackingLedger,
+    append_tracking_receipts, historical_review, init_wandb_run, run_mode,
+    tracking_digest, tracking_failure, tracking_metadata)
 
 SCHEMA = "EXP05-1"
 VARIANT_NAMES = {"rank":"TANGO-Rank", "similarity":"TANGO-Similarity",
@@ -96,20 +98,40 @@ def track_results(output, records, manifest, mode, project=None, entity=None):
     A study run contains a table of every configuration (including failures).
     No credentials or raw observations are logged. Offline is never called synced.
     """
-    if mode == "disabled":
+    if mode == "disabled" or historical_review():
         return {"mode":mode, "status":"disabled", "runs":[], "errors":[]}
     tracking = {"mode":mode, "status":"pending", "runs":[], "errors":[]}
+    try:
+        ledger = TrackingLedger(output)
+        prior_path = Path(output) / "tracking.json"
+        if prior_path.is_file() and not ledger.path.is_file():
+            prior = json.loads(prior_path.read_text(encoding="utf-8"))
+            if prior.get("schema") != TRACKING_SCHEMA:
+                return {**prior, "legacy_receipts_preserved": True}
+    except Exception as error:
+        # Preserve corrupt/unknown tracking evidence and let scientific artifact
+        # finalization continue. Never repair a ledger by discarding its history.
+        return {**tracking, "status":"failed", "errors":[tracking_failure(error)]}
     try:
         import wandb
         for study in sorted({r["experiment"] for r in records}):
             selected = [r for r in records if r["experiment"] == study]
-            with init_wandb_run(project=project or "tango-reproduction", entity=entity,
-                group=study, name=f"{study}-{manifest['scope']}-{manifest['config_hash'][:8]}",
-                mode=mode, dir=str(output), tags=["EXP05", manifest["scope"],
-                    "Smoke test" if manifest["scope"] == "smoke" else "Final evaluation"],
+            signature = tracking_digest(sorted(selected, key=lambda r: r["config_id"]))
+            key = f"study:{study}:{manifest['config_hash']}:{signature}"
+            metadata = tracking_metadata(study, manifest["scope"],
+                identity=tracking_digest([manifest["config_hash"], signature]),
+                run_label=Path(output).name)
+            destination, tracking_entity = ledger.destination(project, entity)
+            options = ledger.options(key, destination, tracking_entity, metadata)
+            if options is None:
+                tracking["runs"].append(ledger.receipt(key))
+                continue
+            with init_wandb_run(project=destination, entity=tracking_entity,
+                mode=mode, dir=str(output), **options,
                 config={"protocol":manifest["config"], "source_hash":manifest["implementation"]["sha256"],
                         "config_hash":manifest["config_hash"], "environment":manifest["environment"]},
                 settings=wandb.Settings(init_timeout=30)) as run:
+                ledger.initialized(key, run, mode)
                 columns = ["config_id","family","variant","dataset_seed","algorithm_seed",
                            "k","K","status","ARI","NMI","ACC","q","runtime_seconds","error"]
                 table = wandb.Table(columns=columns)
@@ -126,14 +148,18 @@ def track_results(output, records, manifest, mode, project=None, entity=None):
                     run.log({f"figures/{figure.stem}":wandb.Image(str(figure))})
                 run.summary["status_counts"] = dict(Counter(row["status"] for row in selected))
                 actual_mode = run_mode(run, mode)
-                tracking["runs"].append({"study":study, "id":run.id, "mode":actual_mode,
-                    "directory":str(run.dir), "url":run.url if actual_mode == "online" else None})
+                receipt = {"study":study, "id":run.id, "mode":actual_mode,
+                    "directory":str(run.dir), "url":run.url if actual_mode == "online" else None,
+                    "project":destination, "entity":tracking_entity, "signature":signature,
+                    "metadata":metadata.init_kwargs()}
+            ledger.complete(key, receipt)
+            tracking["runs"].append(receipt)
         tracking["status"] = "synced" if tracking["runs"] and all(
             r["mode"] == "online" for r in tracking["runs"]) else "offline_not_synced"
     except Exception as error:
         tracking["status"] = "failed"
-        tracking["errors"].append(f"{type(error).__name__}: {error}")
-    save_json(output / "tracking.json", tracking)
+        tracking["errors"].append(tracking_failure(error))
+    append_tracking_receipts(output, tracking["runs"], mode=mode, errors=tracking["errors"])
     return tracking
 
 

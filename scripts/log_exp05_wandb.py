@@ -15,6 +15,7 @@ from pathlib import Path
 from src.ablation_artifacts import load_bundle
 from src.experiment_store import (ROOT, digest_file, environment_metadata,
     run_directory_lock, save_json, utc_now)
+from src.wandb_tracking import FRESH_PROJECT, historical_review, init_wandb_run, run_mode, tracking_metadata
 
 
 SCRIPT = Path(__file__).resolve()
@@ -90,11 +91,10 @@ def log_study(wandb, output, manifest, study, rows, args, verified_manifest_hash
     reference = {"study": study, "scope": manifest["scope"], "mode": args.mode,
                  "logged_rows": len(rows), "score_rows": sum(
                      row["status"] == "completed" for row in rows)}
-    with wandb.init(project=args.project, entity=args.entity, group=study,
-        name=f"{study}-{manifest['scope']}-complete-metadata-{manifest['config_hash'][:8]}",
+    metadata = tracking_metadata(study, manifest["scope"], identity=verified_manifest_hash,
+                                 run_label=output.name, purpose="result-export")
+    with init_wandb_run(project=args.project, entity=args.entity, **metadata.init_kwargs(),
         mode=args.mode, dir=str(output),
-        tags=["EXP05", study, manifest["scope"], "metadata-complete",
-              "Smoke test" if manifest["scope"] == "smoke" else "Final evaluation"],
         config={"study": study, "scope": manifest["scope"],
             "protocol": manifest["config"], "source_hash": manifest["implementation"]["sha256"],
             "config_hash": manifest["config_hash"], "verified_manifest_sha256": verified_manifest_hash,
@@ -104,8 +104,9 @@ def log_study(wandb, output, manifest, study, rows, args, verified_manifest_hash
             "scores_for_failed_runs": "missing; never imputed",
             "raw_point_arrays_uploaded": False},
         settings=wandb.Settings(init_timeout=30)) as run:
-        reference.update(id=run.id, directory=str(Path(run.dir).resolve()),
-                         url=run.url if args.mode == "online" else None)
+        actual_mode = run_mode(run, args.mode)
+        reference.update(id=run.id, directory=str(Path(run.dir).resolve()), mode=actual_mode,
+                         url=run.url if actual_mode == "online" else None)
         run.log({"configurations_complete": wandb.Table(columns=columns,
             data=[[record.get(column) for column in columns] for record in records])})
         for index, record in enumerate(records):
@@ -145,12 +146,14 @@ def log_study(wandb, output, manifest, study, rows, args, verified_manifest_hash
                             "missing_failed_scores": True, "raw_point_arrays_uploaded": False})
         reference.update(table_columns=len(columns), figure_png_count=png_count,
                          tracked_files=included)
-    reference["status"] = "synced" if args.mode == "online" else "offline_not_synced"
+    reference["status"] = "synced" if reference["mode"] == "online" else "offline_not_synced"
     return reference
 
 
 def export(args):
     """Verify all evidence before logging; preserve original tracking history."""
+    if historical_review():
+        raise ValueError("Historical review cannot export W&B runs")
     output = Path(args.output).resolve()
     with run_directory_lock(output):
         manifest_path = output / "manifest.json"
@@ -186,8 +189,8 @@ def export(args):
                 batch["errors"].append({"study": study,
                     "error": f"{type(error).__name__}: {error}"})
         batch["ended"] = utc_now()
-        batch["status"] = ("failed" if batch["errors"] else
-                           "synced" if args.mode == "online" else "offline_not_synced")
+        batch["status"] = ("failed" if batch["errors"] else "synced" if batch["runs"] and
+                           all(r["mode"] == "online" for r in batch["runs"]) else "offline_not_synced")
         history_path = output / "tracking_complete.json"
         history = (json.loads(history_path.read_text(encoding="utf-8"))
                    if history_path.exists() else {"schema_version": 1, "exports": []})
@@ -210,7 +213,7 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--mode", choices=("offline", "online"), default="offline")
-    parser.add_argument("--project", default="tango-reproduction")
+    parser.add_argument("--project", default=FRESH_PROJECT)
     parser.add_argument("--entity")
     return export(parser.parse_args(argv))
 

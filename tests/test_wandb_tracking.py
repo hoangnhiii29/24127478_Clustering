@@ -135,7 +135,7 @@ def test_all_notebooks_expose_tracking_controls_and_authenticate_after_setup():
         code = {tag.removeprefix("tango-control-"): cell.source for cell in notebook.cells
                 for tag in cell.metadata.get("tags", []) if tag.startswith("tango-control-")}
         assert 'WANDB_MODE = "auto"' in code["A"]
-        assert 'WANDB_PROJECT = "tango-reproduction"' in code["A"]
+        assert 'WANDB_PROJECT = ""' in code["A"]
         assert 'WANDB_ENTITY = ""' in code["A"]
         assert "configure_tracking(_tango_control)" in code["D"]
         assert "userdata.get" not in code["B"]  # Dependencies have not been installed yet.

@@ -42,8 +42,8 @@ def with_controls(cells, experiment):
         OUTPUT_ROOT = ""            # Empty: /content/tango_runs, Drive, or local results/colab_runs.
 
         WANDB_MODE = "auto"         # auto | online | offline | disabled
-        WANDB_PROJECT = "tango-reproduction"
-        WANDB_ENTITY = ""           # W&B team slug; empty uses the account default.
+        WANDB_PROJECT = ""          # Fresh: tango_reproduction_final; resume: saved destination.
+        WANDB_ENTITY = ""           # Fresh: project team; resume: saved entity. Explicit override allowed.
 
         # Historical review only. Upload the archive before Run All when using file.
         BUNDLE_ID = ""              # Empty: full bundle for this experiment; EXP05 defaults to Core.
@@ -129,6 +129,9 @@ prepare_storage(_tango_control)
 
             Đổi `RUN_LABEL` cho mỗi fresh run. Resume giữ label, output root, source,
             scope/stage và chỉ đổi `WORKFLOW="resume"`. Debug chỉ hỗ trợ fresh smoke.
+            Để trống project/entity: fresh dùng defaults tập trung cho campaign mới,
+            resume khôi phục destination đã lưu. Legacy resume thiếu destination
+            phải điền project/entity gốc; không tự chuyển sang project mới.
             Full/Core/Extended phải chọn rõ ràng. W&B `auto` đọc `WANDB_API_KEY`
             từ Colab Secrets (bật Notebook access) hoặc environment. Xác thực thành
             công thì online; thiếu key/mất mạng thì offline. Project/entity ở Cell A.

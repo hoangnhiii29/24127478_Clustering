@@ -157,7 +157,8 @@ def _csv(output, records):
 def _cache_index(output):
     """Index verified completed configurations from other reproduction runs."""
     index = {}
-    for path in (ROOT / "results" / "reproduction").glob("*/configurations/*.json"):
+    cache_root = Path(os.environ.get("TANGO_REPRODUCTION_CACHE_ROOT", ROOT / "results" / "reproduction"))
+    for path in cache_root.glob("*/configurations/*.json"):
         if path.parent.parent.resolve() == output.resolve():
             continue
         try:
@@ -207,7 +208,8 @@ def _reuse_predictions(output, record, cached, cached_output):
         shutil.copyfile(source, target)
         record[key] = target.relative_to(output).as_posix()
         record["output_hashes"][record[key]] = digest_file(target)
-    record["reused_from"] = cached_output.relative_to(ROOT).as_posix() + "/" + cached["config_id"]
+    producer = cached_output.relative_to(ROOT) if cached_output.is_relative_to(ROOT) else cached_output.resolve()
+    record["reused_from"] = producer.as_posix() + "/" + cached["config_id"]
     record["runtime_source"] = "original computation; no rerun"
     record["status"] = "completed"
 
@@ -284,7 +286,7 @@ def _run_locked(experiment, args, parser, output):
         validate_layered(previous, experiment, {"scope": scope, "stage": stage, "seed": args.seed,
             "specs": specs, "max_memory_gb": args.max_memory_gb})
     environment = environment_metadata()
-    tracker = WandbTracker(args.wandb,args.wandb_project,args.wandb_entity)
+    tracker = WandbTracker(args.wandb,args.wandb_project,args.wandb_entity,scope=scope,stage=stage)
     from src.datasets import load_dataset, DatasetUnavailable
     from src.baselines import fit_predict as baseline_predict
     loaded = {}
@@ -353,6 +355,10 @@ def _run_locked(experiment, args, parser, output):
     for index,record in enumerate(records):
         path = output / "configurations" / (record["config_id"]+".json")
         if record["status"] in ("completed","invalid","unavailable","failed"):
+            # Retry missing tracking only for a current-revision execution.
+            # The ledger skips finished observations without using display names.
+            if record["status"] in ("completed", "failed"):
+                tracker.log(record,environment,output)
             continue
         X,y,metadata,data_error = loaded[record["dataset"]]
         params,algorithm,variant = record["parameters"],record["algorithm"],record["variant"]
@@ -382,6 +388,7 @@ def _run_locked(experiment, args, parser, output):
             if reused:
                 record["end_timestamp"] = utc_now()
                 save_json(path,record)
+                tracker.log(record,environment,output)
                 continue
             if ((args.max_configurations is not None and fitted >= args.max_configurations)
                 or (args.time_budget_seconds is not None and time.perf_counter()-clock_start >= args.time_budget_seconds)):

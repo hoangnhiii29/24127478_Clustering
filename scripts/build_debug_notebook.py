@@ -703,7 +703,7 @@ def build_notebook():
     code(r"""
     import hashlib
     import wandb
-    from src.wandb_tracking import init_wandb_run, run_mode
+    from src.wandb_tracking import init_wandb_run, run_mode, tracking_metadata
     from src.experiment_store import (
         digest_file, environment_metadata, implementation_version, stable_digest,
     )
@@ -723,7 +723,10 @@ def build_notebook():
     dataset_checksum = hashlib.sha256(np.ascontiguousarray(X).tobytes()).hexdigest()
     with init_wandb_run(
         project=os.environ["WANDB_PROJECT"], entity=os.environ.get("WANDB_ENTITY") or None,
-        group="DEBUG", name="algorithm-debug",
+        **tracking_metadata("DEBUG", "smoke", record={
+            "dataset": DATASET_NAME, "algorithm": "TANGO", "seed": RANDOM_STATE,
+            "parameters": CONFIG}, identity=debug_source_identity["sha256"],
+            run_label=RESULTS_DIR.name).init_kwargs(),
         mode=os.environ["TANGO_WANDB_MODE"], dir=str(RESULTS_DIR),
         config={"experiment": "DEBUG", "dataset": DATASET_NAME,
                 "seed": RANDOM_STATE, "parameters": CONFIG,

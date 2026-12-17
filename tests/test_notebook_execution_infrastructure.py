@@ -75,7 +75,8 @@ def test_cli_workflow_wins_over_execution_flags(tmp_path, monkeypatch, adapter_r
     env = {"TANGO_WORKFLOW_MODE": workflow, "TANGO_EXECUTE_EXPERIMENT": "1",
            "TANGO_EXP05_EXECUTE_SMOKE": "1", "TANGO_EXECUTION_SCOPE": scope,
            "TANGO_EXP06_MODE": scope, "TANGO_BENCHMARK_STAGE": "grid",
-           "TANGO_EXPERIMENT_OUTPUT": str(output), "TANGO_EXP06_OUTPUT_DIR": str(output)}
+           "TANGO_EXPERIMENT_OUTPUT": str(output), "TANGO_EXP06_OUTPUT_DIR": str(output),
+           "WANDB_PROJECT": "original-project", "WANDB_ENTITY": "original-team"}
     notebook = notebook_common.ROOT / "notebooks" / filename
     notebook_common.validate_notebooks([notebook], tmp_path / "validation", environment=env)
     controls = json.loads(captures[0]["TANGO_NOTEBOOK_CONFIG"])

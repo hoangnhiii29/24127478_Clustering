@@ -18,14 +18,7 @@ import platform
 import re
 import subprocess
 import sys
-
-
-SCOPES = {
-    "DEBUG": {"smoke"},
-    **{name: {"smoke", "full"} for name in ("EXP01", "EXP02", "EXP03", "EXP04", "EXP06")},
-    "EXP05A": {"smoke", "core", "extended"},
-    "EXP05B": {"smoke", "core", "extended"},
-}
+from .wandb_tracking import DEFAULT_ENTITY, FRESH_PROJECT, SCOPES
 
 
 def manifest_scope(manifest):
@@ -65,16 +58,46 @@ def configure_run(root, in_colab, settings, *, expected_experiment):
     if tracking_mode not in {"auto", "offline", "online", "disabled"}:
         raise ValueError("Invalid WANDB_MODE")
     initial_tracking_mode = "offline" if tracking_mode == "auto" else tracking_mode
-    project = settings.get("WANDB_PROJECT", "tango-reproduction").strip()
+    project = (settings.get("WANDB_PROJECT") or "").strip()
     entity = (settings.get("WANDB_ENTITY") or "").strip()
-    if not project:
-        raise ValueError("WANDB_PROJECT must identify the tracking project")
 
     default_store = ("/content/drive/MyDrive/TANGO/colab_runs" if settings["USE_DRIVE"]
                      else "/content/tango_runs") if in_colab else root / "results/colab_runs"
     store = Path(settings["OUTPUT_ROOT"] or default_store).expanduser().resolve()
     output = store / settings["RUN_LABEL"]
     tracking = store / "_tracking" / settings["RUN_LABEL"]
+    saved_destinations = []
+    if workflow == "resume":
+        destination_path = tracking / "destination.json"
+        if destination_path.is_file():
+            saved_destinations.append(json.loads(destination_path.read_text(encoding="utf-8")))
+        else:
+            for path in sorted(tracking.glob("setup_*.json")):
+                saved_destinations.append(json.loads(path.read_text(encoding="utf-8")))
+            for name in ("tracking.json", "wandb_status.json"):
+                receipt_path = output / name
+                if receipt_path.is_file():
+                    saved_destinations += json.loads(receipt_path.read_text(encoding="utf-8")).get("runs", [])
+        known = {(r["project"], r.get("entity") or "") for r in saved_destinations if r.get("project")}
+        if len(known) > 1:
+            raise ValueError("Resume has conflicting recorded tracking destinations; preserve receipts")
+        if known:
+            saved_project, saved_entity = next(iter(known))
+            if project and project != saved_project or entity and entity != saved_entity:
+                raise ValueError("Resume must retain the original WANDB_PROJECT/WANDB_ENTITY")
+            project, entity = saved_project, saved_entity
+        elif not project:
+            # Scientific resume is still available without tracking when no
+            # original project evidence exists. Never guess a fresh destination.
+            if tracking_mode == "disabled":
+                project = "tracking-disabled"
+            else:
+                raise ValueError("Legacy resume requires the original explicit WANDB_PROJECT; its destination is unknown")
+    elif workflow == "fresh":
+        project = project or FRESH_PROJECT
+        entity = entity or DEFAULT_ENTITY
+    else:
+        project = project or "historical-review"
     cache = Path(settings.get("DATA_CACHE") or (store / "_data_cache/exp06" if in_colab
                                               else root / "data/exp06")).expanduser().resolve()
     state = {**settings, "WANDB_MODE": tracking_mode, "WANDB_PROJECT": project,
@@ -95,6 +118,8 @@ def configure_run(root, in_colab, settings, *, expected_experiment):
         "TANGO_PREPARE_DATA": "1" if experiment in {"EXP01", "EXP02", "EXP03", "EXP04"}
                               and workflow != "historical_review" else "0",
         "TANGO_EXECUTION_MODE": scope, "TANGO_EXECUTION_SCOPE": scope,
+        "TANGO_EXECUTION_PLATFORM": "colab" if in_colab else "local",
+        "TANGO_REPRODUCTION_CACHE_ROOT": str(store),
         "TANGO_BENCHMARK_STAGE": settings["BENCHMARK_STAGE"],
         "TANGO_EXPERIMENT_OUTPUT": str(output), "TANGO_DEBUG_OUTPUT": str(output),
         "TANGO_EXP06_MODE": "load_results" if workflow == "historical_review" else scope,

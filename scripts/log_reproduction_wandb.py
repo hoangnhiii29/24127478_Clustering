@@ -6,6 +6,7 @@ import os
 from pathlib import Path
 
 from src.experiment_store import ROOT, digest_file, save_json, utc_now, validate_run
+from src.wandb_tracking import FRESH_PROJECT, historical_review, init_wandb_run, run_mode, tracking_metadata
 
 
 def main(argv=None):
@@ -22,6 +23,8 @@ def main(argv=None):
     parser.add_argument("--entity")
     parser.add_argument("--tracking-output", type=Path, help="New tracking-only directory; never overwrite existing tracking evidence")
     args = parser.parse_args(argv)
+    if historical_review():
+        raise ValueError("Historical review cannot export W&B runs")
     if args.mode == "online" and not args.project:
         parser.error("Online tracking requires --project")
     folder = (args.tracking_output or ROOT / "results" / "reproduction_tracking" / (str(__import__("time").time_ns()) + "_" + str(os.getpid()))).resolve()
@@ -44,9 +47,11 @@ def main(argv=None):
         manifest = json.loads((output/"manifest.json").read_text(encoding="utf-8"))
         rows = [json.loads((output/"configurations"/(cid+".json")).read_text(encoding="utf-8"))
                 for cid in manifest["active_configuration_ids"]]
-        with wandb.init(project=args.project or "tango-reproduction",entity=args.entity,
-                group=manifest["experiment"],mode=args.mode,dir=str(folder),
-                name=output.name,config={
+        metadata = tracking_metadata(manifest["experiment"], manifest["execution_mode"],
+            stage=manifest["stage"], identity=digest_file(output / "manifest.json"),
+            run_label=output.name, purpose="result-export")
+        with init_wandb_run(project=args.project or FRESH_PROJECT,entity=args.entity,
+                **metadata.init_kwargs(),mode=args.mode,dir=str(folder),config={
                     "experiment":manifest["experiment"],"execution_mode":manifest["execution_mode"],
                     "stage":manifest["stage"],"seed":manifest["seed"],
                     "implementation_version":manifest["implementation"]["sha256"],
@@ -61,7 +66,7 @@ def main(argv=None):
             run.summary.update({"reproduction_status":manifest["reproduction_status"],
                 **{f"count_{status}":count for status,count in manifest["status_counts"].items()}})
             record = {"experiment":manifest["experiment"],"source_output":output.relative_to(ROOT).as_posix() if output.is_relative_to(ROOT) else str(output),
-                "mode":args.mode,"run_id":run.id,"run_directory":Path(run.dir).relative_to(folder).as_posix(), "tracking_root":str(folder),
+                "mode":run_mode(run,args.mode),"run_id":run.id,"run_directory":Path(run.dir).relative_to(folder).as_posix(), "tracking_root":str(folder),
                 "logged_rows":len(rows),"manifest_sha256":digest_file(output/"manifest.json"),
                 "timestamp":utc_now(),"raw_data_uploaded":False}
         save_json(folder/(output.name+"_tracking.json"),record)

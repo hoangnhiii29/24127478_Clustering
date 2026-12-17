@@ -33,6 +33,7 @@ from src.exp06.evaluation import (external_metrics, internal_metrics,
     select_label_free, select_oracle)
 from src.portable_paths import artifact_path
 from src.provenance import layered_identity, validate_layered
+from src.wandb_tracking import historical_review, tracking_destination, tracking_metadata
 
 ALGORITHMS = ("TANGO", "KNN-SC", "K-means", "DBSCAN", "Agglomerative")
 STOCHASTIC = {"TANGO", "KNN-SC", "K-means"}
@@ -314,6 +315,8 @@ def _track(output, manifest, mode, project, entity):
     """Track batches in the existing project; ledger prevents normal resume duplicates."""
     status_path = output / "wandb_status.json"
     ledger = _read(status_path) if status_path.is_file() else {"logged_signatures": [], "runs": []}
+    if historical_review():
+        return
     if mode == "disabled":
         ledger["status"] = "disabled; no W&B evidence for this invocation"
         save_json(status_path, ledger)
@@ -325,15 +328,17 @@ def _track(output, manifest, mode, project, entity):
     try:
         import wandb
         from src.wandb_tracking import init_wandb_run, run_mode
+        project, entity = tracking_destination(project, entity, ledger["runs"])
         cache = output / "tracking_cache"
         cache.mkdir(exist_ok=True)
         os.environ.setdefault("WANDB_CACHE_DIR", str(cache))
         os.environ.setdefault("WANDB_CONFIG_DIR", str(cache / "config"))
         os.environ.setdefault("WANDB_DATA_DIR", str(cache / "data"))
         identity = stable_digest([stable_digest(r) for r in pending])[:16]
-        with init_wandb_run(project=project or manifest["config"]["wandb_project"], entity=entity,
-            group=manifest["config"]["wandb_group"], id=identity,
-            name=f"EXP06-{manifest['mode']}-{identity}", mode=mode, dir=str(output),
+        metadata = tracking_metadata("EXP06", manifest["mode"], identity=identity,
+                                     run_label=output.name)
+        with init_wandb_run(project=project, entity=entity,
+            id=identity, **metadata.init_kwargs(), mode=mode, dir=str(output),
             config={"experiment_id": "EXP06", "mode": manifest["mode"],
                     "source_version": manifest["implementation"]["sha256"],
                     "config": manifest["config"]}, settings=wandb.Settings(init_timeout=30)) as run:
@@ -360,18 +365,20 @@ def _track(output, manifest, mode, project, entity):
             actual_mode = run_mode(run, mode)
             run_url = run.url if actual_mode == "online" else None
         ledger["logged_signatures"] += [stable_digest(r) for r in pending]
-        ledger["runs"].append({"id": identity, "directory": run_path, "mode": actual_mode, "url": run_url})
+        ledger["runs"].append({"id": identity, "directory": run_path, "mode": actual_mode, "url": run_url,
+                               "project": project, "entity": entity,
+                               "metadata": metadata.init_kwargs()})
         ledger["status"] = "offline; pending sync" if actual_mode == "offline" else "online logged; public visibility not verified"
     except Exception as error:
         ledger["status"] = "tracking failed; checkpoints preserved"
-        ledger["error"] = f"{type(error).__name__}: {error}"
+        ledger["error"] = type(error).__name__
     save_json(status_path, ledger)
 
 
 def run_experiment(mode="smoke", output=None, datasets=("wine", "optdigits"),
                    algorithms=None, cache_dir=None, manual_path=None, resume=True,
                    retry_failed=False, only_config=None, max_runs=None,
-                   wandb_mode="offline", wandb_project="tango-reproduction",
+                   wandb_mode="offline", wandb_project=None,
                    wandb_entity=None, download=True):
     """Run/resume EXP06, or review saved evidence without writing any artifacts.
 
@@ -516,7 +523,7 @@ def main():
     parser.add_argument("--only-config")
     parser.add_argument("--max-runs", type=int)
     parser.add_argument("--wandb", choices=("offline", "online", "disabled"), default="offline")
-    parser.add_argument("--wandb-project", default="tango-reproduction")
+    parser.add_argument("--wandb-project")
     parser.add_argument("--wandb-entity")
     args = parser.parse_args()
     result = run_experiment(mode=args.mode, output=args.output, datasets=args.datasets,
