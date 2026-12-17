@@ -1,6 +1,6 @@
 # TANGO Clustering — Independent Implementation
 
-Cài đặt độc lập **TANGO: Clustering with Typicality-Aware Nonlocal Mode-Seeking and Graph-Cut Optimization** cho đồ án Phân cụm và ứng dụng. Thuật toán được xây từ công thức và pseudocode trong [bài báo gốc](paper/TANGO.pdf), bằng Python, NumPy, SciPy và scikit-learn. Không sao chép hoặc import implementation TANGO của tác giả.
+Cài đặt độc lập **TANGO: Clustering with Typicality-Aware Nonlocal Mode-Seeking and Graph-Cut Optimization** cho đồ án Phân cụm và ứng dụng. Thuật toán được xây từ công thức và pseudocode trong [bài báo gốc](paper/TANGO.pdf), bằng Python, NumPy, SciPy và scikit-learn. Core của nhóm không sao chép hoặc import implementation TANGO của tác giả; EXP07 gọi reference code trong subprocess riêng để đối chiếu.
 
 Giảng viên đã chấp thuận **Jupyter Notebook + Google Colab** thay Marimo/Molab; xem [quyết định nền tảng](AGENTS.md). Các module dùng chung nằm trong `src/`, runners nằm trong `experiments/`. W&B hỗ trợ offline khi chưa xác thực.
 
@@ -28,6 +28,7 @@ Giảng viên đã chấp thuận **Jupyter Notebook + Google Colab** thay Marim
 | EXP05A | [Dependency weighting](notebooks/05a_dependency_weighting.ipynb) | Custom ablation | Chưa có link/hosted evidence | Offline; chưa sync |
 | EXP05B | [Density weighting](notebooks/05b_density_weighting.ipynb) | Custom ablation | Chưa có link/hosted evidence | Offline; chưa sync |
 | EXP06 | [New datasets](notebooks/06_new_dataset_evaluation.ipynb) | Wine và full UCI Optdigits | Chưa có link/hosted evidence | Offline; chưa sync |
+| EXP07 | [Official comparison](notebooks/07_official_implementation_comparison.ipynb) | Paper / official commit / independent core; controlled và optional native protocol | Chưa có link/hosted evidence | Auto/offline; xem receipts của từng run |
 
 [Debug notebook](notebooks/00_algorithm_debug.ipynb) giải thích pipeline và mathematical invariants; đây là supplementary demonstration, không phải main reproduction experiment. Scope trên là phạm vi bản nộp đề xuất, chưa phải xác nhận giảng viên chấp thuận baseline coverage hiện có.
 
@@ -70,6 +71,17 @@ Fresh tracking mặc định dùng `tango_reproduction_final`, với tên/group/
 
 Chọn `WORKFLOW="historical_review"` và bundle tương ứng ở Cell A để đọc lại kết quả; EXP03/04 dùng full historical bundles. Thiếu artifacts/trust chain thì withholding là hành vi bảo vệ, **không phải successful scientific-result review**. Kiểm local bằng `python -m scripts.validate_notebook_controls`; executed notebooks/logs/HTML và scientific outputs được lưu trong thư mục evidence mới, tách khỏi source và historical results.
 
+## EXP07 — đối chiếu implementation chính thức
+
+[Notebook EXP07](notebooks/07_official_implementation_comparison.ipynb) và [hướng dẫn tái lập](docs/exp07_reproducibility.md) bổ sung so sánh ba nguồn, prediction agreement, deviations, runtime eligibility, figures, W&B và checkpoint/resume. Reference source là [SWJTU-ML/TANGO_code](https://github.com/SWJTU-ML/TANGO_code), commit `8ce4d380293b29853f4e4cbb13679e8e1f6722aa`. Adapter đọc committed Git objects trong subprocess riêng; giữ nguyên dirty checkout `D:\TANGO_code`, independent core và kết quả EXP01–EXP06.
+
+```powershell
+.\.venv\Scripts\python.exe -B -m experiments.exp07_official_implementation_comparison --mode smoke --output results/exp07/my_smoke --official-repo D:\TANGO_code --wandb offline
+# Giữ nguyên settings/output; thêm --resume để tiếp tục configurations hợp lệ.
+```
+
+Mặc định smoke dùng wdbc/heartEW, seed 42 và controlled Min-Max float64. Full chọn `--mode full` và output mới cho 16 datasets tại k Table 2; không tự khởi chạy full grid. Optional native raw float32 khác preprocessing paper. Colab: dùng controls riêng trong notebook EXP07, điền published `SOURCE_REF`, chọn Drive nếu cần persist, rồi Run All. Bằng chứng local và hosted vẫn được phân biệt; không có URL được tạo giả.
+
 ## Dữ liệu và artifacts
 
 EXP01–04 tải đúng data assets tại upstream revision cố định, không tải thuật toán tác giả:
@@ -102,9 +114,9 @@ Xem [thiết kế thuật toán](docs/algorithm_design.md), [implementation deci
 
 ## Liêm chính và phần còn thiếu
 
-Có AI hỗ trợ code/tài liệu; sinh viên cần tự kiểm chứng và giải thích mọi thành phần khi vấn đáp. Author implementation result comparison **chưa thực hiện**. Khi thực hiện phải freeze trạng thái độc lập, pin original source trong môi trường riêng và trao đổi predictions/metrics để rescore; không đưa author algorithm vào production của đồ án.
+Có AI hỗ trợ code/tài liệu; sinh viên cần tự kiểm chứng và giải thích mọi thành phần khi vấn đáp. EXP07 cung cấp đối chiếu author implementation ở pinned commit, tách khỏi core của nhóm, giữ source/data provenance và rescoring chung. Phạm vi đã thực sự chạy, smoke evidence và giới hạn được ghi trong [tài liệu EXP07](docs/exp07_reproducibility.md); implementation-ready không đồng nghĩa đã chạy full 16 datasets hay xác minh hosted execution.
 
-Bản nộp còn cần `Report.pdf`, thông tin sinh viên, public Colab/W&B links, artifact publication và kết quả đối chiếu original code. Không có liên kết hoặc bằng chứng hosted được tạo giả.
+Bản nộp còn cần `Report.pdf`, public Colab/W&B links, artifact publication và phân tích EXP07 được sinh viên kiểm chứng theo phạm vi thực sự đã chạy. Không có liên kết hoặc bằng chứng hosted được tạo giả.
 
 ## Trích dẫn
 
