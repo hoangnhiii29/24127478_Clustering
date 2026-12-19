@@ -75,7 +75,7 @@ def _write_frame(output, filename, rows, columns=None):
 def _table(frame, columns=None, percent=False):
     """Render a small Markdown table without the optional tabulate package."""
     if frame.empty:
-        return "Chưa có cấu hình được chọn hoặc kết quả hợp lệ."
+        return "No selected configuration or valid result is available."
     frame = frame[[name for name in (columns or frame.columns) if name in frame]]
     maxima = {name: pd.to_numeric(frame[name], errors="coerce").max()
               for name in METRICS if name in frame}
@@ -229,7 +229,7 @@ def _repeated(records, selections, manifest):
 def _repeated_table(frame, protocol=None):
     """Format external-score means and sample SD without pooling environments."""
     if frame.empty:
-        return "Chưa có repeated evaluation; smoke mode không lập cohort nhiều seeds."
+        return "No repeated evaluation is available. Smoke mode does not create a multi-seed cohort."
     chosen = frame.loc[frame["protocol"] == protocol] if protocol else frame
     rows = []
     for _, row in chosen.iterrows():

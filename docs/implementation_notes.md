@@ -1,123 +1,173 @@
-# Ghi chú triển khai và tính độc lập
+# Implementation decisions and independence
 
-Tài liệu phân biệt điều paper quy định với lựa chọn cần thêm để chương trình chạy rõ ràng, có thể kiểm tra. Đọc kèm [algorithm_design.md](algorithm_design.md) và [results_and_limitations.md](results_and_limitations.md). Kết quả số thực nghiệm chỉ nằm trong báo cáo và artifacts của lần chạy thực tế.
+These notes describe the paper's prescriptions and the choices needed for an
+executable, verifiable implementation. Numerical findings are reported in the
+experiment reports and run artifacts. [Algorithm design](algorithm_design.md) ·
+[Results and limitations](results_and_limitations.md)
 
 ## Specified by the paper
 
-- Definition 1: weighted shared-neighbor similarity, OR KNN membership, global KNN maximum distance. Không normalize A; tổng similarity có thể >1.
-- Definition 2: density bằng tổng k similarity lớn nhất chia maximum raw density.
-- Definition 3–4: strict higher-density leader, similarity argmax, rank trên toàn bộ neighbor list theo similarity.
-- Eq. (6): dependency weight dùng rank chia global maximum rank. Mỗi điểm tối đa một leader.
-- Eq. (1)–(2), Algorithm 2: typicality tích lũy trên dependency gốc theo density tăng; giữ cạnh chỉ khi leader có typicality cao hơn. Điểm không leader là mode.
-- Algorithm 3, Appendix A.2: contracted sub-cluster graph, density-weighted inter-cluster edges, Kruskal maximum bottleneck connectivity, spectral aggregation với số cụm chỉ định.
-- Section 5.2: min-max normalization cho dữ liệu thực nghiệm; số cụm thật dùng làm target, không dùng nhãn thật để fit; tìm k trong 2..100 ở benchmark. Chạy k=86 cho WDBC là sanity check tại tham số Table 2, không thực hiện lại grid search.
+- Definition 1: weighted shared-neighbor similarity, OR KNN membership, global KNN maximum distance. Not normalize A; total similarity can be >1.
+- Definition 2: density is the sum of the top k affinities divided by the maximum raw density.
+- Definition 3–4: strict higher-density leader, similarity argmax, rank on the entire neighbor list by similarity.
+- Eq. (6): the dependency weight uses the leader's rank relative to the global maximum rank. Each point has at most one leader.
+- Eqs. (1)–(2) and Algorithm 2: propagate typicality on the original forest in increasing density order. Retain a dependency only if the leader has higher typicality. Each point without a retained leader is a mode.
+- Algorithm 3, Appendix A.2: contracted sub-cluster graph, density-weighted inter-cluster edges, Kruskal maximum bottleneck connectivity, spectral aggregation with specified clusters.
+- Section 5.2: min-max normalization for experimental data; the actual cluster number is used as a target, not using the actual label to fit; find k in 2..100 in the benchmark. Run k=86 for WDBC as a sanity check at the Table 2 parameter, without repeating grid search.
 
 ## Implementation decision
 
-### Dữ liệu và representation
+### Data and representation
 
-Core nhận finite real numeric 2D arrays, chuyển sang float64 để tính; không sửa X đầu vào và không tự scaling. Boolean/complex/text/NaN/infinity bị từ chối. Tham số số nguyên từ chối boolean; model dùng 2≤k<n, các hàm KNN riêng dùng 1≤k<n. `n_clusters` là số nguyên dương không lớn hơn n.
+The core accepts finite, real-valued 2D arrays and computes in float64.
+The input array remains unchanged and scaling is external to the model.
+Boolean, complex, text, NaN, and infinite values are rejected. Integer
+parameters exclude booleans. The model requires 2≤k<n and the standalone
+KNN functions require 1≤k<n. `n_clusters` is a positive integer no greater than n.
 
-A lưu CSR, shape `(n,n)`, diagonal=0, symmetric và nonnegative. Không giữ dense point-pair distances. KNN distances và indices shape `(n,k)` được lưu lại để debugging. Dependencies lưu ba vector `leaders,ranks,weights` O(n); chỉ dựng B dạng CSR khi cần. Helpers validation copy CSR để tránh sửa graph người gọi; điều này thêm transient O(n+m) bộ nhớ, vẫn không densify.
+$A$ is a symmetric, nonnegative CSR matrix of shape `(n,n)` with a zero
+diagonal. The implementation retains KNN distances and indices of shape
+`(n,k)` for debugging. The dependency vectors `leaders,ranks,weights`
+use O(n) storage, and $B$ is constructed as CSR on request. Sparse
+validation copies the caller's CSR graph, using O(n+m) transient space.
 
-`leaders=-1`, `ranks=0`, `weights=0` biểu diễn không có leader. `parents` sau pruning tách khỏi `leaders` gốc. `roots` chứa sample index của mode; `sub_labels` là index liên tục của sub-cluster. `mode_labels[sub_labels]` là phép gán cuối cùng.
+`leaders=-1`, `ranks=0`, `weights=0` represent without a leader. `parents` after pruning separates from the original `leaders`. `roots` contains the mode sample index; `sub_labels` is the continuous index of the sub-cluster. `mode_labels[sub_labels]` is the final assignment.
 
-### Ties và số học
+### Ties and numerical behavior
 
-- KNN dùng Euclidean KD-tree; self bị loại theo index. Duplicate coordinates của điểm khác vẫn hợp lệ.
-- Mỗi row radius-query tại khoảng cách thứ k (radius mở rộng bằng `nextafter` để không bỏ tie do biên floating point), thu thập tất cả boundary candidates rồi sort `(distance,index)` và lấy đúng k. Đây không phải policy được paper quy định. Thứ tự index nên phụ thuộc sample ordering nếu dữ liệu có ties.
-- Similarity ties xếp theo neighbor index tăng dần. Leader và rank dùng cùng một order. Đây là total order cần thiết để có rank một-based; paper không mô tả cách xử lý ties.
-- Shared-neighbor indices và candidate pairs được sort trước khi cộng. Điều này giúp ổn định thứ tự summation và thêm chi phí sort được ghi trong phân tích complexity.
-- Density dùng strict `>` đúng paper, không thêm epsilon hay relative tolerance để gộp densities gần nhau. Typicality cutting dùng `>=` đúng Algorithm 2. Khác biệt rất nhỏ float có thể đổi topology ở các điểm gần tie.
-- Kiểm tra symmetry sparse có absolute tolerance 1e-12; tolerance này dùng kiểm tra input, không biến đổi threshold của thuật toán. Mathematical residual tests dùng `allclose` phù hợp rounding.
-- `d_max=0` báo ValueError vì Definition 1 chia 0; không tự thay bằng sigma/epsilon. Duplicates một phần vẫn được hỗ trợ nếu tồn tại positive KNN distance. Toàn bộ raw density bằng 0 cũng báo lỗi; các điểm isolated riêng lẻ được rho=0 nếu maximum chung dương.
-- Với graph do người gọi cung cấp, raw-density sum bị overflow sẽ báo lỗi rõ;
-  PBSim complex bị từ chối trước khi chuyển float để không mất phần ảo.
-  Feature hữu hạn nhưng Euclidean distances bị overflow cũng báo lỗi, kèm yêu
-  cầu rescale bên ngoài model; không âm thầm tạo graph sai.
+- KNN uses the Euclidean KD-tree; self is excluded by index. The duplicate coordinates of the other points remain valid.
+- The radius query expands the $k$th distance with `nextafter` to include floating-point boundary candidates. It sorts by `(distance,index)` and selects the first $k$. Sample order can affect tied cases.
+- Similarity ties are broken by increasing neighbor index. Leader selection and one-based ranking use the same total order. The paper leaves this convention unspecified.
+- Shared-neighbor indices and candidate pairs are sorted for a stable summation order. The complexity analysis includes this sorting cost.
+- Leader selection uses strict density comparison `>` without epsilon or tolerance. Typicality cuts use `>=` as specified by Algorithm 2. Small floating-point differences can change the forest near a tie.
+- The sparse symmetry test has an absolute tolerance 1e-12; this tolerance uses input testing, without changing the threshold of the algorithm. Mathematical residual tests use `allclose` to match rounding.
+- `d_max=0` raises `ValueError` because Definition 1 would divide by zero.
+  Duplicate coordinates remain valid when a positive KNN distance exists.
+  All-zero raw density also raises an error. Isolated points can have
+  rho=0 when the maximum density is positive.
+- An overflowing raw-density sum in a caller-supplied graph raises an error.
+  Complex PBSim arrays are rejected before conversion. Finite features can
+  still produce overflowing Euclidean distances and require external rescaling.
 
-### Graph và spectral clustering
+### Graph and spectral clustering
 
-Mỗi cạnh A vô hướng chỉ duyệt một lần từ upper triangle. Cạnh liên sub-cluster được xác định từ **quan hệ labels khác nhau**, không từ kiểm tra numeric `C != 1`. Parallel edges có thể gộp maximum vì cạnh yếu hơn cùng endpoints không giúp tăng bottleneck.
+Each undirected edge of $A$ is visited once in the upper triangle.
+Inter-sub-cluster edges are identified by different endpoint labels,
+including legitimate edges of weight 1. Parallel edges retain the
+maximum weight because weaker edges cannot improve the bottleneck.
 
-PBSim được khởi tạo 0, diagonal=0; components không kết nối giữ similarity=0. Kruskal sort weights giảm dần; ties không thay đổi max-min connectivity. DSU tự cài find, path compression, union by size và member lists. Oracle tests dùng max-min Floyd–Warshall độc lập; oracle không được dùng làm core.
+PBSim is initiated 0, diagonal=0; unconnected components retain similarity=0. Kruskal sort weights decrease gradually; ties do not change max-min connectivity. DSU automatically installs find, path compression, union by size and member lists. Oracle tests use max-min Floyd–Warshall independently; oracle is not used as a core.
 
-Spectral dùng `affinity="precomputed"`, `eigen_solver="arpack"`, `assign_labels="kmeans"`, `n_init=20`, random seed mặc định 42. Những tham số này là lựa chọn implementation. Spectral embedding dùng normalized Laplacian của scikit-learn; không fit trực tiếp X hoặc tái tính RBF affinity từ PBSim.
+Spectral uses `affinity="precomputed"`, `eigen_solver="arpack"`, `assign_labels="kmeans"`, `n_init=20`, random seed default 42. These parameters are the implementation options. Spectral embedding uses normalized Laplacian of scikit-learn; does not directly fit X or recalculate RBF affinity from PBSim.
 
-- c=1: gán tất cả nhãn 0 sau khi đã tính các stages trước.
-- q<c: báo lỗi, vì chỉ gộp sub-clusters không thể tạo thêm modes; không đổi k/c tự động.
-- q=c: mỗi sub-cluster thành một cluster, không cần eigendecomposition.
-- 1<c<q và PBSim toàn 0: báo lỗi vì không có affinity quyết định cách gộp.
-- Graph không liên thông: ghi warning, chuyển graph thực vào spectral khi có affinity; không thêm fake edges. Partition của các components có thể không xác định duy nhất khi target không khớp số components, và cần đọc warnings trong artifacts.
+- c=1: assign all 0 labels after counting the previous stages.
+- q<c: error message, because only adding sub-clusters cannot create additional modes; do not automatically change k/c.
+- q=c: each sub-cluster into a cluster, without the need for eigendecomposition.
+- 1<c<q with an all-zero PBSim raises an error because affinity provides no basis for merging.
+- A disconnected graph with nonzero affinity generates a warning and is passed to the spectral routine as given. The partition may be ambiguous when the target count differs from the number of components.
 
-Không có `predict(X_new)` vì TANGO hiện là transductive clustering; chưa có thiết kế gán out-of-sample được paper xác định.
+No `predict(X_new)` because TANGO is currently transductive clustering; no paper-defined out-of-sample designation has yet been made.
 
-### Metrics và reproducibility
+### Metrics and reproducibility
 
-ARI/NMI dùng scikit-learn; NMI normalization chọn arithmetic. ACC dùng contingency matrix và Hungarian matching một-một; hỗ trợ rectangular matrix khi số cụm khác số lớp. Giá trị trả về giữ thang raw; ARI có thể âm.
+ARI/NMI uses scikit-learn; NMI normalization selects arithmetic. ACC uses contingency matrix and Hungarian one-to-one matching; supports rectangular matrix when the cluster number is different from the class number. The return value keeps the scale raw; ARI may be negative.
 
-Synthetic generation và spectral K-means dùng random_state=42. Các kết quả cần lưu Python/package versions, config, stage timings, warnings và trạng thái execution. Seed cố định không bảo đảm cùng kết quả tuyệt đối giữa OS/BLAS/library versions. Floating-point summation, eigensolver và K-means đều có thể dẫn đến khác biệt quanh các trường hợp gần tie. Runtime cũng phụ thuộc tải máy; không diễn giải một lần đo như benchmark hiệu năng chính thức.
+Synthetic generation and spectral K-means use random_state=42. Results need to save Python/package versions, config, stage timings, warnings and execution status. Fixed Seed does not guarantee the same absolute results between OS/BLAS/library versions. Floating-point summation, eigensolver and K-means can all lead to differences around near tie cases. Runtime is also dependent on machine load; not interpreted as a single measurement as an official performance benchmark.
 
-Notebook dùng Jupyter `.ipynb` và Google Colab theo quyết định đã được giảng viên
-xác nhận trong `AGENTS.md`. Không cần GPU. Debug sanity-check ban đầu không có
-W&B; các thực nghiệm EXP01–EXP05 giữ tích hợp W&B offline/online trong runner và
-hướng dẫn notebook. Chỉ báo Colab đã chạy khi thật sự chạy trên Colab; local
-clean execution không thay thế chứng cứ đó. Xem [hướng dẫn Colab](google_colab_setup_guide.md).
+Notebooks using Jupyter `.ipynb` and Google Colab have been decidedly confirmed by faculty in
+`AGENTS.md`. It doesn't need a GPU. The original sanity-check debug had no W&B; the EXP01–EXP05
+experiments kept integrated W&B offline/online in runner and notebook instructions. The
+indicator Colab ran when it actually ran on Colab; local clean execution did not replace that
+proof. See [The Colab manual](google_colab_setup_guide.md).
 
 ## Unresolved ambiguity
 
-### Intra-cluster C=1 và trọng số liên cụm lớn hơn 1
+### Intra-cluster C=1 and intergroup weight greater than 1
 
-Definition 1 cộng các exponential terms nên A không bị chặn bởi 1. Bởi rho≤1, tích Aij·rhoi·rhoj **vẫn có thể lớn hơn 1**. Tuy nhiên Definition 5 gọi intra-sub-cluster C=1 là maximum possible similarity. Điều kiện đủ để contraction giữ nguyên literal widest-path giữa modes là mọi inter-cluster edge weight≤1 và các sub-clusters có đường nội bộ nối mode đến endpoints. Forest dependencies bảo đảm tính connected nội bộ, nhưng paper không đưa normalization bảo đảm weight≤1.
+Definition 1 sums exponential terms, so $A$ can exceed 1. Even with
+rho≤1, an adjusted inter-sub-cluster weight Aij·rhoi·rhoj can exceed 1.
+Definition 5 assigns internal edges C=1. A sufficient condition for
+contraction to preserve literal widest-path similarity between modes
+is that each inter-sub-cluster affinity is at most 1 and internal
+unit-weight paths connect each mode to its crossing-edge endpoints.
+The dependency forests provide internal connectivity. The paper's
+raw inter-sub-cluster weights need not satisfy the bound.
 
-Phản ví dụ: graph gốc có ba vertices 0—1—2, sub-clusters `{0,1}` và `{2}`, modes 0 và 2. Intra edge C01=1 và inter edge C12=2. Literal Definition 5 cho mode path 0→1→2 bottleneck min(1,2)=1. Contracted graph chỉ có một inter edge=2, nên Kruskal trả 2. Vì vậy không thể tuyên bố hai cách luôn tương đương.
+For example, consider 0—1—2, with sub-clusters `{0,1}` and `{2}` and
+modes 0 and 2. The internal edge C01=1 and crossing edge C12=2 give
+literal Definition 5 similarity min(1,2)=1. The contracted graph keeps
+only the weight-2 crossing edge, so Kruskal returns 2.
 
-Implementation mặc định giữ nguyên density-weighted inter-cluster weights và làm theo **contracted procedure** Algorithm 3 / Appendix A.2 như yêu cầu nhiệm vụ. Không clip C, không normalize A, không thêm cạnh khác. Test cases cho weights bằng 1 và >1 cùng phản ví dụ giúp diễn giải rõ lựa chọn này. Đây là ambiguity giữa các phần paper; chưa xác nhận tác giả intended literal hay contracted behavior bằng reference code.
+Implementation maintains the default density-weighted inter-cluster weights and follows the **contracted procedure** Algorithm 3 / Appendix A.2 as required by the task. No C-clips, no normalize A, no other edges. Test cases for weights equal to 1 and >1 together with counterexamples help explain this option. This is ambiguity between the paper sections; not confirming the author's intended literal or contracted behavior by reference code.
 
-### Dòng `C != 1` trong Algorithm 3
+### The `C != 1` line in Algorithm 3
 
-Dòng này có thể loại bỏ nhầm cạnh liên cụm thật sự có weight đúng bằng 1 nếu được hiểu theo numeric value. Appendix A.2 định nghĩa E bằng endpoints **thuộc hai sub-clusters khác nhau**. Implementation dùng quan hệ labels để giữ đầy đủ inter edges, kể cả weight=1; đây là cách đọc có căn cứ từ định nghĩa contracted graph.
+Filtering by the numeric value can discard a legitimate crossing edge
+of weight 1. Appendix A.2 defines the edge set by membership in different
+sub-clusters. The implementation uses sub-cluster labels to keep all
+such edges.
 
-### Chi tiết paper chưa xác định đủ
+### The paper details aren't clear enough
 
-Paper không nêu tie-breaking, duplicate handling, all-zero graph strategy, exact spectral initialization/solver configuration, NMI normalization method hay out-of-sample prediction. Table 2 là best tuned result trên dataset của tác giả; sklearn WDBC cùng tên không chứng minh dataset ordering/preprocessing/versions giống hoàn toàn. Không suy diễn sai lệch chỉ có một nguyên nhân nếu chưa cô lập từng stage.
+The paper leaves tie-breaking, duplicate handling, all-zero graph behavior,
+spectral initialization and solver settings, NMI normalization, and
+out-of-sample prediction unspecified. Table 2 reports tuned scores on
+the authors' datasets. The scikit-learn WDBC dataset name alone does not
+establish identical ordering, preprocessing, or software. Diagnosing an
+ARI discrepancy requires evidence at the relevant stages.
 
-Theorem 3 dạng rút gọn dựa q≪n; Appendix A.2 thực tế có O(q²). Khi q≈n, dense PBSim và spectral aggregation có thể lấn át graph construction. KNN KD-tree có thể suy giảm về brute-force-like behavior trong nhiều chiều; deterministic radius ties có worst-case nhiều candidates. Không tuyên bố universal O(n log n) cho KNN hoặc O(n) cho toàn bộ typicality stage có sorting.
+Theorem 3's shorthand bound assumes q≪n. Appendix A.2 includes O(q²)
+work. When q≈n, dense PBSim and spectral aggregation can dominate graph
+construction. KD-tree queries can approach brute-force behavior in high
+dimensions, and deterministic radius queries can return many boundary
+candidates. Typicality propagation takes O(n) after sorting.
 
-## Hạn chế của phương pháp và phạm vi hiện tại
+## Limitations of current methods and scope
 
-Appendix C.7.2 nêu trường hợp low-density points nằm quanh high-density groups với density discrepancy rất lớn: typicality của chúng không vượt leader nên dependency sai có thể không bị cắt. Giai đoạn aggregation chỉ gộp sub-clusters, không tách lại một sub-cluster đã trộn sai các nhóm.
+Appendix C.7.2 states the case of low-density points lying around high-density groups with very large density discrepancy: their typicality does not exceed the leader so the wrong dependency may not be cut. The aggregation phase only aggregates sub-clusters, not separates a sub-cluster that has mistakenly mixed the groups.
 
-Các trường hợp khác cần quan sát: k quá nhỏ cho SNN rỗng; data có ties/equal densities tạo nhiều roots; q<c; disconnected graphs; q lớn gây O(q²) memory; high-dimensional KNN; outliers hoặc low-density bridges. Đây không phải lý do tự đổi công thức hoặc tối ưu k dựa vào nhãn ở model.
+Other cases to monitor include empty SNN graphs at small `k`, multiple roots
+when densities tie, `q < c`, disconnected graphs, the O(q²) memory cost for
+large `q`, high-dimensional KNN, outliers, and low-density bridges. Document
+these conditions using the agreed equations and parameter selection protocol.
 
-Hiện chỉ triển khai core, module/integration validation, synthetic smoke tests, WDBC sanity check và debug notebook. Không phải full reproduction của 16 datasets; synthetic datasets tự tạo không được gọi là tái hiện chính xác Figure 4. Chưa thực hiện main benchmark, baselines, formal ablation, new-dataset study, image segmentation, AE, W&B experiments hoặc báo cáo IEEE hoàn chỉnh.
+At the initial implementation snapshot, evidence covered the core,
+module and integration validation, synthetic smoke tests, the WDBC
+sanity check, and the debug notebook. The [current report](../Report.pdf)
+documents the later evaluation scope.
 
-## Quy trình independent implementation
+## The process of independent implementation
 
-1. Đọc local PDF, công thức, pseudocode, Appendix A và yêu cầu đồ án.
-2. Tự chuyển định nghĩa thành các module Python; viết tests từ tính tay, invariants và oracle max-min độc lập.
-3. Chạy module tests theo stages, full tests, synthetic validation, WDBC và local notebook execution; ghi actual results và warnings.
-4. Ghi cấu hình và trạng thái implementation trước mọi bước tham khảo reference code. Không tự commit/push hoặc đổi Git history.
+1. Read the local PDF, formula, pseudocode, Appendix A and request a draft.
+2. Self-defined into Python modules; write tests from hand calculations, invariants and independent max-min oracles.
+3. Run module tests in stages, full tests, synthetic validation, WDBC and local notebook execution; record actual results and warnings.
+4. Configuration and implementation status before each reference code step. Do not commit/push or change Git history by yourself.
 
-Mã nguồn chính thức chỉ được dùng trong giai đoạn verification riêng sau khi independent implementation hoàn thành và có bản ghi trạng thái. Không được copy, dịch, đổi tên để tái sử dụng, import hoặc đưa reference source vào `src/`. Nếu verification được thực hiện sau này, mọi chỉnh sửa phải có lý do độc lập từ paper/toán học, kèm ghi nhận sự khác biệt và evidence; không sửa chỉ để ép metric trùng.
+The official source code is only used during the separate verification phase after the independent implementation has been completed and there is a status record. Not to copy, translate, rename for reuse, import or insert reference source into `src/`. If the verification is made later, any editing must have a reason independent of paper/mathematics, accompanied by recording differences and evidence; not editing merely to compress metrics.
 
-## Verified against reference
+## Reference verification at the initial snapshot
 
-**Chưa thực hiện đối chiếu hoặc chạy implementation chính thức.** Không truy cập source code TANGO của tác giả hoặc implementation bên thứ ba trong quá trình cài đặt độc lập. Đối chiếu công thức/pseudocode trong PDF và so sánh metrics WDBC với Table 2 không đồng nghĩa source-level hoặc output-level reference verification. Vì vậy chưa tuyên bố tương đương implementation của tác giả.
+The independent implementation was developed from the paper. At this
+stage, the WDBC check only compared reported metrics. The separate
+reference implementation comparison is documented under
+[EXP07](exp07_reproducibility.md).
 
-## Lộ trình đọc code để chuẩn bị vấn đáp
+## Code reading for the oral examination
 
-| Thứ tự / file | Vai trò và hàm chính | Paper cần đọc lại | Câu hỏi tự kiểm tra |
+| Order and file | Main roles and functions | Relevant sections of the paper | Questions to check your understanding |
 |---|---|---|---|
-| 1. `src/utils.py` | Validation data, sparse A, leaders/vectors | Input assumptions; Def. 1–3 | Vì sao finite, symmetry, zero diagonal cần thiết? Validation copy tốn bao nhiêu? |
-| 2. `src/similarity.py` | `find_knn`, `build_similarity` | Definition 1, Figure 2 | Vì sao OR? d_max lấy từ đâu? Duplicate khác self thế nào? A có thể >1 vì sao? |
-| 3. `src/dependency.py` | `compute_density`, `build_dependency`, `build_dependency_matrix` | Def. 2–4, Eq. (3)–(6) | Top-k similarity khác KNN thế nào? Vì sao rank không chỉ tính trong higher-density set? Vì sao không có cycle? |
-| 4. `src/typicality.py` | `compute_typicality`, `find_modes` | Eq. (1)–(2), Theorems 1–2, Algorithm 2 | Vì sao density order đủ để giải hệ? T có thể >1 không? Vì sao cắt khi bằng nhau? Có tính lại T sau cắt không? |
-| 5. `src/path_similarity.py` | Edge construction, DSU, Kruskal/PBSim | Def. 5, Eq. (7), Algorithm 3, Appendix A.2 | Tại sao maximum parallel edge đủ? Weight lúc DSU merge là widest-path value thế nào? Contraction khác literal ở đâu? |
-| 6. `src/model.py` | `TANGO.fit`, `fit_predict`, `aggregate_subclusters` | Section 4.4, Algorithm 3 | Spectral fit vào X hay PBSim? q<c xử lý vì sao? Nhãn modes truyền về điểm thế nào? |
-| 7. `src/metrics.py` | `clustering_accuracy`, `evaluate_clustering` | Section 5.2 | Vì sao không dùng classification accuracy? Hungarian tối ưu objective nào? NMI normalization nào? |
-| 8. `tests/` | Hand calculations, residual, max-min oracle, integration | Công thức tương ứng | Expected values được kiểm chứng độc lập thế nào? Test nào bắt được lỗi đổi OR thành AND hoặc rank sai? |
-| 9. `scripts/validate_tango.py`, `scripts/validate_wdbc.py` | Actual smoke tests và paper comparison | Section 5.2, Table 2, C.7.2 | Config nào cố định trước? Ground truth đi vào bước nào? Sai lệch có những nguyên nhân khả dĩ nào? |
-| 10. `notebooks/00_algorithm_debug.ipynb` | Quan sát toàn pipeline, mathematical invariants, figures | Figure 2 và ba stages | Chỉ từ plots có chứng minh correctness không? Sub-clusters khác final clusters thế nào? Local execution khác Colab evidence thế nào? |
+| 1. `src/utils.py` | Input validation, sparse A, labels and vectors | Input assumptions, Definitions 1–3 | Why do we require finite values, symmetry, and a zero diagonal? How much memory does a validation copy use? |
+| 2. `src/similarity.py` | `find_knn`, `build_similarity` | Definition 1, Figure 2 | Why does the implementation use OR? How is `d_max` computed? How does a duplicate differ from a self-neighbor? Why can an entry of A exceed 1? |
+| 3. `src/dependency.py` | `compute_density`, `build_dependency`, `build_dependency_matrix` | Definitions 2–4, Eqs. (3)–(6) | How does top-k similarity differ from k-nearest neighbors? Which candidates enter the rank calculation? Why is the dependency graph acyclic? |
+| 4. `src/typicality.py` | `compute_typicality`, `find_modes` | Eqs. (1)–(2), Theorems 1–2, Algorithm 2 | Why does density order suffice for propagation? Can T exceed 1? Why cut on equality? Does the algorithm recompute T after a cut? |
+| 5. `src/path_similarity.py` | Edge construction, disjoint sets, Kruskal's algorithm, PBSim | Definition 5, Eq. (7), Algorithm 3, Appendix A.2 | Why does keeping the maximum parallel edge suffice? Why does the edge at a disjoint-set merge give the widest-path value? How does this implementation represent contraction? |
+| 6. `src/model.py` | `TANGO.fit`, `fit_predict`, `aggregate_subclusters` | Section 4.4, Algorithm 3 | What input does spectral clustering receive? How does the code handle `q < c`? How does each point inherit its mode's cluster label? |
+| 7. `src/metrics.py` | `clustering_accuracy`, `evaluate_clustering` | Section 5.2 | Why must clustering accuracy align the labels first? What objective does the Hungarian assignment optimize? Which NMI normalization does the code use? |
+| 8. `tests/` | Hand calculations, residual checks, max-min oracle, integration | The corresponding formulas | How do the tests verify expected values independently? Which tests can detect using AND instead of OR or computing the wrong rank? |
+| 9. `scripts/validate_tango.py`, `scripts/validate_wdbc.py` | Smoke tests and comparison with the paper | Section 5.2, Table 2, Appendix C.7.2 | Which configuration is fixed first? At what stage do the ground-truth labels enter? What could explain the observed discrepancies? |
+| 10. `notebooks/00_algorithm_debug.ipynb` | Full pipeline, mathematical invariants, and figures | Figure 2 and the three stages | What do the plots establish? How do sub-clusters become final clusters? What separate evidence establishes local and hosted execution? |
 
-Nên tự tính chain typicality `[0.2,0.4,0.6,0.9]` với weights `[0.8,0.7,0.5,0]` để nhận `[0.2,0.56,0.992,1.396]`, rồi giải thích từng contribution. Sau đó tự tính widest-path graph ba đỉnh trước khi đọc Kruskal loops.
+Calculate the typicality chain `[0.2, 0.4, 0.6, 0.9]` with weights
+`[0.8, 0.7, 0.5, 0]` by hand to obtain `[0.2, 0.56, 0.992, 1.396]`.
+Explain each contribution, then calculate the widest paths in the three-vertex
+graph before reading the Kruskal loop.

@@ -10,26 +10,29 @@ def environment_cells():
     loads the environment checks when the notebook runs.
     """
     return [nbf.v4.new_markdown_cell(dedent('''
-        ## Environment — một source revision cho local và Google Colab
+        ## Environment—a source revision for local and Google Colab
 
-        Trên Colab, đặt `TANGO_SOURCE_REF` thành **commit SHA đầy đủ đã push** trước
-        Run All. `TANGO_REPO_URL` mặc định là origin chính thức bên dưới. Cell setup
-        chỉ clone khi chưa có checkout và từ chối checkout sai revision. Source,
-        runners, configs và metrics được dùng chung; notebook không chứa thuật toán.
+        On Colab, set `TANGO_SOURCE_REF` to **commit full SHA pushed** before Run
+        All. `TANGO_REPO_URL` is the default official origin below. Cell setup only
+        clones when there is no checkout and rejects the wrong checkout revision.
+        Source, runners, configs and metrics are common; notebooks do not contain
+        algorithms.
 
-        CPU đủ cho EXP01–EXP06; không cần GPU. Dùng requirements-colab.txt, Python
-        >=3.11, seed theo protocol, một native thread và memory policy của runner.
-        Colab giữ Jupyter/kernel có sẵn; chỉ cài dependencies thực nghiệm đã pin.
-        Nếu báo imported/installed khác nhau, chọn Runtime → Restart session rồi
-        Runtime → Run all từ Cell A; chỉ chạy lại cell setup không nạp lại thư viện.
+        CPU is enough for EXP01–EXP06; no GPU required. Use requirements-colab.txt, Python
+        >=3.11, seed by protocol, a native thread and runner's memory policy.
+        Colab keeps the Jupyter/kernel available; only installs battery-powered
+        experimental dependencies. If the imported/installed message is different,
+        select Runtime → Restart session and then Runtime → Run all from Cell A;
+        only run cell setup without reloading library.
 
-        Cell A chọn `fresh` (mặc định smoke), `historical_review` (chỉ đọc), hoặc
-        `resume` (chỉ checkpoint tương thích). Full grid cần chọn scope rõ ràng;
-        smoke và kết quả lịch sử có output riêng. W&B tự cấu hình tại Cell D. Muốn tải
-        data EXP01–EXP04, đặt `TANGO_PREPARE_DATA=1` trước Run All hoặc chạy
-        `python -m scripts.prepare_datasets`. EXP05 sinh dữ liệu từ config; EXP06
-        dùng Wine đi kèm sklearn và Optdigits UCI đầy đủ. Xem hai hướng dẫn trong docs.
-        Kiểm tra local không chứng nhận hosted Colab execution.
+        Cell A selects `fresh` (defining smoke), `historical_review` (reading only), or
+        `resume` (compatible checkpoint only). Full grid needs to select a clear scope;
+        smoke and historical results have their own output. W&B is self-configured at
+        Cell D. If you want to download EXP01–EXP04, set `TANGO_PREPARE_DATA=1` ahead
+        of Run All or run `python -m scripts.prepare_datasets`. EXP05 generates data
+        from config; EXP06 uses Wine with sklearn and full UCI Optdigits. Look at the
+        two instructions in the docs. Local checks don't confirm the hosted Colab
+        execution.
         ''').strip()), nbf.v4.new_code_cell(dedent('''
         import importlib.util
         import os

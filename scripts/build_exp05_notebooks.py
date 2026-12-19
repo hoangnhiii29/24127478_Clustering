@@ -20,17 +20,16 @@ STUDIES = {
     "A": {
         "filename": "05a_dependency_weighting.ipynb",
         "title": "EXP05A — Rank versus Similarity Dependency",
-        "objective": """Thử nghiệm năm dependency weighting strategies: `rank`,
-        `similarity`, `uniform_matched`, `uniform`, `similarity_scale_matched`, trên cùng initial
-        leader forest để kiểm tra density bias, attenuation và ảnh hưởng của rank.
-        Đây là custom ablation: vẫn giữ Typicality-aware Mode-seeking và
-        aggregation. Appendix C.6 của paper bỏ cả mode-seeking (TANGO-a), bỏ
-        typicality (TANGO-b), hoặc bỏ aggregation (TANGO-c); EXP05A không trùng
-        những thí nghiệm đó. H1–H5 là hypotheses, không phải kết luận có sẵn.""",
-        "math": r"""Giữ nguyên direct SNN similarity $A$, density $\rho$, leader, rank
-        và initial edge set $E_B$. Chỉ thay weight trên cạnh $i\to j=leader(i)$:
+        "objective": """Test five dependency weighting strategies: `rank`, `similarity`, `uniform_matched`, `uniform`,
+`similarity_scale_matched`, over the initial leader forest to test density bias, attenuation and
+impact of rank. This is custom ablation: still keeping Typicality-aware Mode-seeking and
+aggregation. Appendix C.6 of the paper excludes either mode-seeking (TANGO-a), excluding
+typicality (TANGO-b), or excluding aggregation (TANGO-c); EXP05A does not match those
+experiments. H1–H5 are hypotheses, not conclusions.""",
+        "math": r"""Maintain direct SNN similarity $A$, density $\rho$, leader, rank and initial
+edge set $E_B$. Just change the weight to $i\to j=leader(i)$:
 
-        | Variant | Weight trên cạnh tồn tại |
+        | Variant | Weight on the edge exists |
         |---|---|
         | TANGO-Rank | $\exp[-(rank(i)/R_{max})^2]$ — Equation (6) |
         | TANGO-Similarity | $A_{ij}/\max_{u\ne v}A_{uv}$ — custom |
@@ -38,165 +37,169 @@ STUDIES = {
         | TANGO-Uniform | $1$ — extreme control |
         | TANGO-Similarity-Scale-Matched | Map $A_{i,leader(i)}$ linearly into observed Rank-weight min/max; tied edge similarities use mean Rank weight — custom sensitivity |
 
-        Rank là vị trí **one-based** của leader trong tất cả positive-similarity
-        neighbors được sắp giảm theo similarity, không chỉ higher-density
-        neighbors. $R_{max}$ dùng toàn dataset. Ties dùng point index. Roots
-        không có outgoing edge; khi $E_B$ rỗng, $B=0$, không chia cho 0.
+        Rank is the one-based position of the leader in all positive-similarity
+        neighbors that are about to decrease by similarity, not just
+        higher-density neighbors. $R_{max}$ uses the entire dataset. The tie
+        uses the point index. Roots have no outgoing edge; when $E_B$ is empty,
+        $B=0$, not divided by 0.
 
-        Tính $T=\rho+B^\top T$ bằng density-ascending propagation; chỉ phá cạnh
-        khi $T_i\ge T_j$. Với Uniform, $T_j=T_i+\rho_j+\sum_{h\ne i}T_h>T_i$:
-        không cạnh hợp lệ nào bị phá và modes là initial roots. Vì thế $q<K$
-        là mathematical infeasibility, không phải lý do để chỉnh threshold/k/K.
-        Appendix B giả sử $B<1$, nên không chuyển kết luận tail sang Uniform.
+        Characterizing $T=\rho+B^\top T$ by density-ascending propagation; only
+        breaking the edge when $T_i\ge T_j$. With Uniform,
+        $T_j=T_i+\rho_j+\sum_{h\ne i}T_h>T_i$: no valid edge is broken and modes
+        are initial roots. So $q<K$ is mathematical infeasibility, not a reason
+        to adjust threshold/k/K. Appendix B assumes $B<1$, so do not move the
+        tail conclusion to Uniform.
 
-        Similarity weights có scale khác Rank; Uniform-Matched chỉ match mean,
-        không match toàn distribution hoặc path products. Range-matched
-        Similarity được khai báo trong Core như sensitivity check; không kết luận mạnh về density bias nếu
-        chưa kiểm tra scale confounding.""",
-        "datasets": r"""Core study gồm Gaussian density-contrast sweep và surrounding
-        structure lấy cảm hứng từ Appendix C.7.2, không phải exact Figure 12.
-        Với Gaussian 2D có cùng số mẫu, density ratio $r$ cần
-        $\sigma_{low}=\sqrt r\,\sigma_{high}$; tỷ lệ sigma không phải density ratio.
-        Cần đọc cấu hình đã đóng băng để biết chính xác levels, n, seeds, k và K.
-        Separation, overlap, empirical density và TANGO estimated density là các
-        đại lượng khác nhau. Covariance có thể làm đổi overlap; không gán toàn bộ
-        thay đổi ARI cho density. Extended data và sensitivity được báo cáo riêng.
+        Similarity weights have a different scale Rank; Uniform-Matched only match mean, not match full
+        distribution or path products. Range-matched Similarity is declared in the Core as a sensitivity
+        check; no strong conclusion about density bias has been made without the confounding scale test.""",
+        "datasets": r"""The core study consisted of Gaussian density-contrast sweep and surrounding
+structure inspired by Appendix C.7.2, not exact Figure 12. For Gaussian 2D with the
+same number of samples, density ratio $r$ needs $\sigma_{low}=\sqrt
+r\,\sigma_{high}$; sigma ratio is not density ratio. It's necessary to read the
+frozen configuration to know exactly levels, n, seeds, k and K. Separation, overlap,
+empirical density and TANGO estimated density are different masses. Covariance can
+change overlap; not assign the entire ARI change to density. Extended data and
+sensitivity are reported separately.
 
-        Các variants ghép cặp theo dataset seed và algorithm seed; không tune
-        riêng k bằng final labels. Ground truth chỉ dùng sau clustering cho
-        evaluation/diagnostics. Downstream T, modes và sub-clusters được phép
-        thay đổi tự nhiên vì đó là tác động cần đo.""",
-        "mechanism": r"""RQ1: so sánh dependency weight–source-density association và
-        cross-cluster dependencies. RQ2: so sánh ARI/NMI/ACC theo density contrast.
-        RQ3: đối chiếu Rank với Uniform-Matched để kiểm soát mean attenuation.
-        RQ4: xem $T_i-T_j$ (cut khi margin $\ge0$), relative margin,
-        weight distributions, số cạnh bị phá,
-        modes, sub-cluster purity và fragmentation. RQ5: xem các cross-region
-        dependencies còn giữ trong surrounding case. Cần tách within/cross ground
-        truth edges và xét scale-matched sensitivity trước causal interpretation.
+        The variants pair according to the seed dataset and seed algorithm; do
+        not separate k by final labels. Ground truth is only used after
+        clustering for evaluation/diagnostics. Downstream T, modes and
+        sub-clusters are allowed to change naturally because that's a measurable
+        effect.""",
+        "mechanism": r"""RQ1: compare dependency weight–source-density association and cross-cluster
+dependencies. RQ2: compare ARI/NMI/ACC by density contrast. RQ3: Relate Rank to
+Uniform-Matched to control mean attenuation. RQ4: see $T_i-T_j$ (cut when margin
+$\ge0$), relative margin, weight distributions, number of broken edges, modes,
+sub-cluster purity and fragmentation. RQ5: see the cross-region dependencies that
+remain in the surrounding case. Separate within/cross ground truth edges and
+consider scale-matched sensitivity before causal interpretation.
 
-        Uniform có thể thất bại vì q<K; bảng vẫn giữ các failure đó. Không gán
-        ARI=0 cho run không có final labels. Một weighting strategy có thể tốt hơn
-        Rank; mọi negative result phải được giữ. Kết luận H1–H5 chỉ được điền từ
-        dữ liệu thực tế, với supported / partially supported / not supported /
-        insufficient evidence.""",
-        "limitations": """Giới hạn: số independent datasets/seeds, geometry và overlap
-        confounding, k và K biết trước, normalization choice, mean matching chưa
-        kiểm soát toàn weight distribution, estimated density khác theoretical
-        density, và failure-dependent success-only scores. Synthetic evidence
-        không chứng minh tính tổng quát trên real-world data.""",
+        Uniform can fail because q<K; the table still keeps those failures. Not
+        assigned ARI=0 to a run without final labels. A weighting strategy can be
+        better than Rank; every negative result must be kept. The H1–H5 conclusion
+        is filled only from actual data, with supported / partially supported /
+        not supported / insufficient evidence.""",
+        "limitations": """Limits: number of independent datasets/seeds, geometry and overlap confounding,
+k and K predictions, normalization choice, mean matching uncontrolled full
+weight distribution, estimated density other than theoretical density, and
+failure-dependent success-only scores. Synthetic evidence does not prove
+generality on real-world data.""",
     },
     "B": {
         "filename": "05b_density_weighting.ipynb",
         "title": "EXP05B — Density-weighted Path-based Similarity",
-        "objective": """Kiểm tra endpoint density weighting trong aggregation qua
-        spurious bridges và legitimate low-density connections. Đây là custom
-        ablation của thành phần trong Definition 5, khác TANGO-c của Appendix
-        C.6: EXP05B vẫn giữ aggregation. H6–H10 là hypotheses có thể bị dữ liệu
-        bác bỏ; Density không mặc định tốt hơn NoDensity.""",
-        "math": r"""Tính upstream rank-based pipeline một lần, dùng cùng $A$, $\rho$,
-        leaders, ranks, $B$, $T$, parents, modes và sub-cluster labels $g(i)$ cho
-        cả hai arms. Chỉ thay inter-sub-cluster edge weight:
+        "objective": """Check endpoint density weighting in aggregation through spurious bridges and
+legitimate low-density connections. This is the custom ablation of the component
+in Definition 5, other than TANGO-c of Appendix C.6: EXP05B still retains
+aggregation. H6–H10 are hypotheses that can be rejected by the data; Density is
+not better than NoDensity.""",
+        "math": r"""Type upstream rank-based pipeline once, using the same $A$, $\rho$, leaders,
+ranks, $B$, $T$, parents, modes and sub-cluster labels $g(i)$ for both arms. Just
+change the inter-subcluster edge weight:
 
         $$C^{density}_{ij}=\begin{cases}1,&g(i)=g(j)\\
         A^{agg}_{ij}\rho_i\rho_j,&g(i)\ne g(j)\end{cases}$$
         $$C^{no-density}_{ij}=\begin{cases}1,&g(i)=g(j)\\
         A^{agg}_{ij},&g(i)\ne g(j).\end{cases}$$
 
-        Không thay toàn bộ $C$ bằng $A$. Chỉ giữ graph support từ $A>0$ và lọc
-        inter edges bằng $g(i)\ne g(j)$: cạnh cross có weight đúng 1 vẫn hợp lệ.
-        $A$ là **direct SNN similarity**, $C$ là adjusted edge similarity,
-        $PBSim$ là **path-based similarity**, $W$ là affinity đưa vào spectral.
+        Don't replace the whole $C$ with $A$. Just hold the support graph from
+        $A>0$ and filter the inter edges by $g(i)\ne g(j)$: the cross edge has
+        the correct weight 1 is still valid. $A$ is **direct SNN similarity**,
+        $C$ is adjusted edge similarity, $PBSim$ is **path-based similarity**,
+        $W$ is affinity put into spectral.
 
         $$PBSim(r_s,r_t)=\max_{P:r_s\leadsto r_t}\min_{(i,j)\in P}C_{ij}.$$
 
-        Descending Kruskal trên contracted graph tính maximum bottleneck;
-        strongest parallel edge đủ để bảo toàn connectivity. Disconnected pairs
-        bằng 0; diagonal W bằng 0. Không thêm artificial edges. Khi q<K,
-        aggregation không thể split sub-clusters: lưu failure, giữ diagnostics,
-        không tạo final labels hay metrics giả.""",
-        "datasets": r"""Core study gồm spurious bridge-ratio sweep (control ratio 0)
-        và legitimate low-density connections. Bridge ratio được định nghĩa
-        $n_{bridge}/n_{core}$. Core samples giữ nguyên theo dataset seed khi đổi
-        bridge ratio. Bridge width/length, density, cluster separation và sample
-        count phải được đọc trong frozen configuration. Bridge ít điểm không tự
-        động đồng nghĩa estimated density thấp: kiểm tra rho theo point roles.
+        Descending Kruskal on the contracted graph calculates maximum
+        bottleneck; strongest parallel edge enough to preserve connectivity.
+        Disconnected pairs equal to 0; diagonal W equal to 0. No more artificial
+        edges. When q<K, aggregation cannot split into sub-clusters: save
+        failure, keep diagnostics, do not create final labels or fake metrics.""",
+        "datasets": r"""The core study included spurious bridge-ratio sweep (control ratio 0) and
+legitimate low-density connections. Bridge ratio is defined as
+$n_{bridge}/n_{core}$. Core samples remain in the seed dataset when the bridge
+ratio is changed. Bridge width/length, density, cluster separation and sample
+count must be read in frozen configuration. Bridge less non-automatic points
+means estimated low density: check rho by point roles.
 
-        Spurious bridge/background points được đưa vào clustering graph nhưng
-        evaluation mask loại khỏi core ARI/NMI/ACC theo protocol. Legitimate
-        corridor points mang nhãn cluster thật từ lúc generate và được đánh giá
-        như thành viên hợp lệ. Không gọi một unlabeled bridge là cluster riêng.
-        Extended background noise và real-world validation không được lẫn vào
-        core evidence. Dataset/algorithm seeds, preprocessing, k, K và spectral
-        settings ghép cặp giữa hai arms.""",
-        "mechanism": r"""RQ6/RQ10: xem distributions của cross-edge weights và PBSim,
-        within/cross ground-truth sub-cluster pairs, bottleneck connectivity,
-        matrix differences và final affinity. RQ7: xét bridge-involved inter
-        edges, pairwise false merging và q<K/failure rates. RQ8 cần background
-        noise runs thực sự; nếu chưa chạy, ghi insufficient evidence. RQ9: xem
-        legitimate low-density edges và pairwise false splitting.
+        Spurious bridge/background points are included in the clustering graph
+        but the evaluation mask is removed from the core ARI/NMI/ACC by
+        protocol. Legitimate corridor points bear the actual cluster label from
+        the time they are generated and are rated as valid members. Don't call
+        an unlabeled bridge a separate cluster. Extended background noise and
+        real-world validation are not included in core evidence.
+        Dataset/algorithm seeds, preprocessing, k, K and spectral settings pair
+        between the two arms.""",
+        "mechanism": r"""RQ6/RQ10: see distributions of cross-edge weights and PBSim, within/cross
+ground-truth sub-cluster pairs, bottleneck connectivity, matrix differences and
+final affinity. RQ7: consider bridge-involved inter edges, pairwise false
+merging and q<K/failure rates. RQ8 needs real background noise runs; if not
+running, record insufficient evidence. RQ9: see legitimate low-density edges and
+pairwise false splitting.
 
-        Density weighting tác động trực tiếp lên **hai endpoint của inter edge**,
-        không nhân density mọi intermediate point trên đường đi. Bridge nằm
-        trong một sub-cluster có unit internal connectivity; aggregation không
-        sửa được ground-truth clusters đã gộp sai upstream. Một bridge có thể
-        không phải bottleneck. Cross-edge attenuation chỉ là direct mechanism;
-        final partition còn phụ thuộc global Normalized Cut. Phân biệt direct
-        evidence, indirect evidence và correlation. NoDensity có thể tốt hơn;
-        conclusions H6–H10 chỉ dựa vào measured results.""",
-        "limitations": """Giới hạn: upstream sub-cluster purity, mixed labels trong
-        sub-clusters, trade-off noise robustness versus legitimate connectivity,
-        synthetic bridge geometry, finite independent seeds, k/K, evaluation
-        mask và chưa có broad real-world evidence. Không suy rộng rằng density
-        weighting phạt mọi sparse path hoặc luôn giảm false merging.""",
+        Density weighting directly affects the endpoints of the inter edge, not
+        multiplying the density of any intermediate points along the path. The
+        bridge is located in a sub-cluster with internal connectivity units;
+        uncorrected aggregation ground-truth clusters have clustered wrong
+        upstream. A bridge may not be a bottleneck. Cross-edge attenuation is
+        only a direct mechanism; the final partition also depends on global
+        Normalized Cut. Distinguish between direct evidence, indirect evidence
+        and correlation. NoDensity can be better; conslusions H6–H10 It's just
+        based on the motod resuls.""",
+        "limitations": """Limitations: upstream sub-cluster purity, mixed labels in sub-clusters,
+trade-off noise robustness versus legitimate connectivity, synthetic bridge
+geometry, finite independent seeds, k/K, evaluation mask and not yet broad
+real-world evidence. It is not widespread that density weighting penalizes any
+sparse path or always reduces false merging.""",
     },
 }
 
 
 COMMON_MARKDOWN = {3: '## 3. Shared normalization and verified baseline\n'
     '\n'
-    'Definition 1 là tổng contributions nên raw $A$ có thể vượt 1; Definition 5\n'
-    'đặt intra $C=1$ và gọi đây là maximum. Existing TANGO default giữ raw\n'
-    'contracted Algorithm 3/A.2 interpretation. EXP05 dùng **normalized\n'
-    'experimental formulation**, ghi rõ trong manifest:\n'
+    'Definition 1 is the total contributions so raw $A$ can exceed 1; Definition 5\n'
+    'Put the intra $C=1$ and call this maximum. Existing TANGO default holds raw\n'
+    'contracted Algorithm 3/A.2 interpretation. EXP05 using **normalized\n'
+    'experimental formulation**, clearly stated in the manifesto:\n'
     '\n'
     '$$s=\\max(1,\\max_{i\\ne j}A_{ij}),\\qquad A^{agg}=A/s.$$\n'
     '\n'
-    'Raw A dùng upstream không đổi. Cùng s cho cả arms, không dùng ground truth.\n'
-    'Cross C <= 1 và positive-A dependency tree kết nối mỗi sub-cluster nên\n'
-    'contraction tương đương literal mode-to-mode max-min. Với partition cố định,\n'
-    '$PBSim_{norm}=PBSim_{raw}/s$; Normalized Cut bất biến dưới global positive\n'
-    'scaling. Regression/literal point-graph tests kiểm tra điều kiện này.\n'
-    'Default EXP01–EXP04 và artifacts trước vẫn được giữ. Xem\n'
-    '`docs/exp05_paper_audit.md` để đọc audit paper và mapping toàn pipeline.',
+    'Raw A is upstream unchanged. Same for the arms, no ground truth.\n'
+    'Cross C <= 1 and positive-A dependency tree connecting each sub-cluster should\n'
+    'contraction is equivalent to literal mode-to-mode max-min. With a fixed partition,\n'
+    '$PBSim_{norm}=PBSim_{raw}/s$; Normalized Cut unchanged under global positive\n'
+    'scaling. Regression/literal point-graph tests test this condition.\n'
+    'Default EXP01–EXP04 and previous artifacts remain. Let\'s see\n'
+    '`docs/exp05_paper_audit.md` to read the audit paper and map the entire pipeline.',
  6: '## 6. Evaluation and failure accounting\n'
     '\n'
-    'Primary metric là ARI; secondary metrics là arithmetic-average NMI và ACC với Hungarian '
+    'Primary metrics are ARI; secondary metrics are arithmetic-average NMI and ACC with Hungarian '
     'matching,\n'
-    'tính trên cùng evaluation mask. Metrics ở raw [0,1] scale (ARI có thể âm).\n'
-    'Mọi run/failure status được giữ; q<K không có final labels và không được\n'
-    'thay bằng score 0. Bảng conditional-success scores phải đọc cùng completion\n'
-    'rate và paired-complete count. Không dùng ground truth để cluster, normalize,\n'
-    'set weights hoặc chọn hyperparameters.',
+    'It\'s the top evaluation mask. Metrics are in the raw [0,1] scale (ARI may be negative).\n'
+    'All run/failure status is retained; q<K has no final labels and cannot be\n'
+    'Instead of scoring 0. The conditional-success scores table must read the same completion\n'
+    'rate and paired-complete count. Not using ground truth to cluster, normalize,\n'
+    'set weights or select hyperparameters.',
  8: '## 8. Statistical analysis\n'
     '\n'
-    'So sánh paired differences trên cùng dataset instance và algorithm seed.\n'
-    'Primary unit là independent dataset seed, không phải từng algorithm repeat.\n'
-    'Dùng paired-complete runs, đồng thời báo failures và paired missingness;\n'
-    'không bỏ failure để tuyên bố superiority. Bootstrap confidence intervals và\n'
-    'effect sizes chỉ có nghĩa trong sampled design, không chứng minh universal\n'
-    'ordering. Smoke sample không dùng làm final inferential evidence. Cần đọc\n'
-    'exact resampling/pairing plan trong frozen config/report.',
+    'Compare paired differences over the same dataset instance and seed algorithm.\n'
+    'The primary unit is an independent dataset seed, not a repeat algorithm.\n'
+    'Use paired-complete runs, while reporting failures and paired missingness;\n'
+    'Don\'t give up failure to claim superiority. Bootstrap confidence intervals and\n'
+    'effect sizes only mean in sampled design, not universal proof\n'
+    'ordering. Smoke sample is not used as final inferential evidence. I need to read\n'
+    'exact resampling/pairing plan in frozen config/report.',
  9: '## 9. Figures from actual executions\n'
     '\n'
-    'Figures dưới đây đọc từ artifacts đã kiểm tra integrity. Dataset overview,\n'
+    'Figures below read from artifacts that tested integrity. Dataset overview,\n'
     'metric sweeps, weight/typicality distributions, dependency cuts, margins,\n'
-    'limitation cases, bottleneck/affinity comparisons và failure rates được tạo\n'
-    'lại từ raw diagnostic arrays. Không sao chép figures của paper, không dùng\n'
-    'reference scores để lấp missing run. Figure title/scope phân biệt smoke,\n'
-    'core và extended; trường hợp failed được hiển thị bằng status. Figure chưa\n'
-    'xuất hiện vẫn là pending; danh sách loại figure ở đây không phải chứng nhận\n'
-    'rằng mọi figure đã được tạo.'}
+    'limitation cases, bottleneck/affinity comparisons and failure rates are generated\n'
+    'from raw diagnostic arrays. No copy of the paper figures, no use\n'
+    'reference scores to fill the missing run. Figure title/scope distinguishing smoke,\n'
+    'core and extended; the failed case is displayed by status. Did you figure it out?\n'
+    'appearing is still pending; the list of figure types here is not certified\n'
+    'That every figure was created.'}
 
 def markdown_cell(text):
     """Render explanatory text as a genuine notebook Markdown cell."""

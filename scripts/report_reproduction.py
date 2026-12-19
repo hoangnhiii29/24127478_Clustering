@@ -1,4 +1,4 @@
-"""Create the Vietnamese final report from actual checkpointed experiment rows."""
+"""Create the EXP01–04 reproduction report from saved experiment checkpoints."""
 
 from collections import Counter
 import csv
@@ -46,88 +46,85 @@ def main():
     evidence = ROOT / "results" / "reproduction_validation"
     evidence.mkdir(parents=True, exist_ok=True)
     save_json(evidence / "experiment_status.json", {"created_at": utc_now(), "runs": summary})
-    tests = "Xem JUnit trong results/reproduction_validation/pytest_results.xml."
+    tests = "See JUnit in results/reproduction_validation/pytest_results.xml."
     junit = evidence / "pytest_results.xml"
     if junit.is_file():
         suites = ET.parse(junit).getroot()
         suites = list(suites) if suites.tag == "testsuites" else [suites]
         totals = {key: sum(int(s.get(key, 0)) for s in suites) for key in ("tests", "failures", "errors", "skipped")}
-        tests = f"{totals['tests']} tests; {totals['failures']} failures; {totals['errors']} errors; {totals['skipped']} skipped."
-    lines = ["# Báo cáo tái lập TANGO EXP01–EXP04", "",
-        "Ngày làm việc: 13/12/2026 (Asia/Saigon). Báo cáo này được tạo từ các checkpoint thực tế; "
-        "không điền điểm paper vào các kết quả chưa chạy.", "",
-        f"Mốc chụp trạng thái: `{utc_now()}`. Nếu tiến trình continuation còn chạy, số lượng mới nhất "
-        "nằm trong manifests và state.json; báo cáo sẽ được cập nhật khi chuỗi continuation kết thúc.", "",
-        "## A. Implementation và kiểm chứng", "",
-        "Đã đọc đầy đủ paper 19 trang, rubric và yêu cầu đính kèm; tái sử dụng core độc lập có sẵn. "
-        "Không đọc, sao chép, import hoặc chạy mã TANGO gốc. Đã tải đúng 20 data assets từ commit "
-        "`8ce4d380293b29853f4e4cbb13679e8e1f6722aa`; 16 benchmark khớp toàn bộ shape/số lớp Table 1, "
-        "bao gồm đặc trưng AE 64 chiều gốc.", "",
-        "Core sửa `src/model.py` (memory preflight, optional budget), `src/typicality.py` "
-        "(báo lỗi overflow). Module mới: `datasets.py`, `baselines.py`, `resources.py`, "
+        tests = f"{totals['tests']} tests, {totals['failures']} failures, {totals['errors']} errors, and {totals['skipped']} skipped."
+    lines = ["# TANGO reproduction report — EXP01–04", "",
+        "Work began on 13 December 2026 (Asia/Saigon). This report uses recorded experiment checkpoints. "
+        "Unexecuted settings have no measured scores.", "",
+        f"Snapshot time `{utc_now()}`. The manifests and `state.json` contain the latest counts while "
+        "continuation is running. The report can be regenerated after the sequence completes.", "",
+        "## A. Implementation and verification", "",
+        "EXP01–04 reuse the independent core based on the 19-page paper and the project requirements. "
+        "The 20 data assets come from commit `8ce4d380293b29853f4e4cbb13679e8e1f6722aa`. "
+        "All 16 benchmark datasets match the shapes and class counts in Table 1, including the original "
+        "64-dimensional autoencoder features.", "",
+        "The core adds a memory preflight and optional budget in `src/model.py` and reports overflow in "
+        "`src/typicality.py`. This stage introduced `datasets.py`, `baselines.py`, `resources.py`, "
         "`experiment_variants.py`, `experiment_store.py`, `experiment_artifacts.py`. "
-        "Thêm package `experiments/` với bốn runner và shared protocol, scripts chuẩn bị dữ liệu/reference, "
-        "tracking offline và notebook validation, bốn notebook Jupyter `.ipynb` cho Google Colab, "
-        "configs/references/manifests và tests. Quyết định nền tảng đã được giảng viên chấp thuận "
-        "và ưu tiên hơn yêu cầu nền tảng ban đầu trong rubric.", "",
-        "README và .gitignore được bổ sung; requirements hiện có đã đáp ứng môi trường, không cài thêm package. "
-        "Giữ nguyên notebook debug và kết quả validation cũ, không reset/commit/push Git.", "",
+        "It also added the four runners and shared protocol in `experiments/`, data and reference preparation, "
+        "offline tracking, notebook validation, four Jupyter notebooks, configurations, references, manifests, "
+        "and tests. The instructor approved Google Colab and Jupyter for the project.", "",
+        "The README and ignore rules were updated at this stage. The existing requirements covered the environment, "
+        "and the earlier debug notebook and validation results were preserved.", "",
         tests, "",
-        "Kiểm chứng gồm Typicality so với linear solve; widest paths so với oracle max–min; "
-        "normalized cut; duplicates/ties/zero graphs; đúng thành phần ablation; checksum tampering; "
-        "interrupted/resume, stale-source rejection, corrupted-output rerun và lock chống ghi đồng thời. "
-        "Warnings graph không liên thông được giữ, không chèn cạnh giả.", "",
-        "## B. Trạng thái thực nghiệm", "",
-        "Mode `full` là phạm vi yêu cầu chạy, không đồng nghĩa FULL_REPRODUCTION. "
-        "Số dataset dưới đây là dataset có ít nhất một kết quả, không phải tất cả baseline đã hoàn thành.", "",
-        "| Run | Phân loại | Dataset có kết quả | Method/variant | Completed | Failed | Invalid | Unavailable records | Pending |",
+        "The checks cover typicality against a linear solve, widest paths against a max–min oracle, "
+        "normalized cut, duplicates, ties, zero graphs, ablation components, checksum tampering, "
+        "interruption and resume, stale source rejection, corrupted output recovery, and concurrent write locks. "
+        "Disconnected graphs retain their original edges and warnings.", "",
+        "## B. Experiment status", "",
+        "`full` describes the requested execution scope. The dataset count includes every dataset "
+        "with at least one completed method.", "",
+        "| Run | Classification | Datasets with results | Methods or variants | Completed | Failed | Invalid | Unavailable records | Pending |",
         "|---|---|---:|---:|---:|---:|---:|---:|---:|"]
     for row in summary:
         counts = row["status_counts"]
         lines.append(f"| {row['run']} | {row['reproduction_status']} | {row['datasets_with_results']} | "
             f"{len(row['completed_methods_or_variants'])} | {counts.get('completed',0)} | {counts.get('failed',0)} | "
             f"{counts.get('invalid',0)} | {counts.get('unavailable',0)} | {counts.get('pending',0)} |")
-    lines += ["", "Unavailable scope records trong grid gom một method/dataset không chạy được, "
-        "không được hiểu là chỉ thiếu một cấu hình. Nguyên grid C.1 được lưu trong `protocol.json` và "
-        "`configs/paper_protocol.json`. Ví dụ QKSPP có 99×11=1089 settings/dataset; CPF presets và "
-        "USPEC k endpoints vẫn UNRESOLVED, không gán số lượng giả.", ""]
+    lines += ["", "An unavailable scope record represents the entire grid for its method and dataset. "
+        "The Appendix C.1 grid is recorded in `protocol.json` and `configs/paper_protocol.json`. "
+        "QKSPP has 99 × 11 = 1,089 settings per dataset. CPF presets and USPEC grid endpoints remain unresolved.", ""]
     for row in summary:
         if "TANGO_status_counts" in row:
-            lines += [f"- {row['run']}: riêng TANGO `{json.dumps(row['TANGO_status_counts'])}`; "
-                f"{row['datasets_with_all_99_TANGO_k_processed']} dataset đã xử lý đủ 99 k. "
-                f"Có {row['reused_completions']} completion dùng lại đúng hash trong toàn run."]
+            lines += [f"- {row['run']} reports TANGO counts `{json.dumps(row['TANGO_status_counts'])}`. "
+                f"Datasets with all 99 k values processed total {row['datasets_with_all_99_TANGO_k_processed']}. "
+                f"The run reused {row['reused_completions']} completed configurations with matching hashes."]
     lines += ["", "### Artifact index", ""]
     for row in summary:
-        lines.append(f"- `{row['run']}`: figures `{', '.join(row['figures']) or 'chưa tạo'}`; "
-                     f"tables `{', '.join(row['tables']) or 'chưa tạo'}`.")
+        lines.append(f"- `{row['run']}` has figures `{', '.join(row['figures']) or 'not generated'}` "
+                     f"and tables `{', '.join(row['tables']) or 'not generated'}`.")
     lines += ["", "### EXP01", "",
-        "Đã xử lý 536 cấu hình trên cả bốn dataset gốc, giữ k=20/30/70/30. "
-        "Bảng metric là supplementary vì Figure 4 không công bố metric đầy đủ. "
-        "`figure_04_reproduction.png/.pdf` vẽ stages, modes và cạnh giữ/cắt từ kết quả thực tế.", "",
-        "Quick Shift/DPC dùng A/rho được định nghĩa trong paper nhưng threshold grid do nhóm công bố. "
-        "Tiêu chí primary là c≤q≤2c. DS1 có forest floor 8>6, DS4 có 10>6; vì chỉ cắt cạnh, "
-        "không threshold nào trong protocol này có thể giảm số cụm xuống khoảng primary. "
-        "Các panel đó ghi NA; `supplementary_figure_04_unconstrained.png/.pdf` hiển thị best-ARI thực tế "
-        "ngoài phạm vi với chú thích, không gọi là lựa chọn hợp lệ. `synthetic_selected_configurations.csv` "
-        "lưu rõ eligibility/fallback. Vì vậy Figure 4 chưa khớp đầy đủ paper dù mọi cấu hình đã chạy.", ""]
+        "The saved run processed 536 configurations across all four original datasets with k values 20, 30, 70, and 30. "
+        "Figure 4 does not publish the full metrics, so the metric table supplements it. "
+        "`figure_04_reproduction.png/.pdf` visualizes stages, modes, and observed retained and cut edges.", "",
+        "Quick Shift and DPC use the paper's A and ρ with a project-defined threshold grid. "
+        "The primary criterion is c ≤ q ≤ 2c. DS1 and DS4 start with 8 and 10 forest roots, respectively, "
+        "above the maximum of 6. Cutting can only increase the number of sub-clusters. The corresponding "
+        "primary panels therefore report NA. `supplementary_figure_04_unconstrained.png/.pdf` shows the observed "
+        "best-ARI fallback, and `synthetic_selected_configurations.csv` records selection and eligibility. "
+        "The Figure 4 reproduction remains incomplete despite processing every planned setting.", ""]
     if "exp01_full" in bundles:
         full = [r for r in bundles["exp01_full"][2] if r["status"] == "completed" and r["variant"] == "TANGO"]
         lines += ["| Dataset | ARI (%) | NMI (%) | ACC (%) | Modes |", "|---|---:|---:|---:|---:|"]
         for r in sorted(full,key=lambda r:r["dataset"]):
             lines.append(f"| {r['dataset']} | {r['ARI']*100:.4f} | {r['NMI']*100:.4f} | {r['ACC']*100:.4f} | {r.get('n_modes')} |")
     lines += ["", "### EXP02", "",
-        "Stage A dùng đúng Table 2: TANGO và KNN-SC đã chạy trên đủ 16 dataset. "
-        "Chín baseline chuyên biệt chưa có executable adapter đã được xác minh; "
-        "xem lý do, sources/license/runtime trong `dataset_and_baseline_provenance.md`. "
-        "Không thay bằng K-means/DBSCAN. Mọi bảng/hình giữ đủ 16×11 ô, ô thiếu là NA.", "",
-        "Stage A có sai lệch lớn trên một số dataset. Đã điều tra trước grid; "
-        "xem [báo cáo diagnostic](stage_a_diagnostics.md). Những phép thử supplementary "
-        "không thay kết quả chính hoặc dùng để chọn seed tốt nhất.", ""]
+        "Stage A runs TANGO and KNN-SC on all 16 datasets with the Table 2 settings. "
+        "Nine specialized baselines lack verified executable adapters. The tables and figures retain "
+        "all 16 × 11 cells with NA for unavailable results. [Dataset and baseline provenance](dataset_and_baseline_provenance.md)", "",
+        "Several Stage A results differed substantially from the paper. The pre-grid investigation "
+        "documents supplementary tests alongside the main results, with seed 42 fixed. "
+        "[Stage A diagnostics](stage_a_diagnostics.md)", ""]
     if "exp02_reported" in bundles:
         reference = {}
         with (ROOT / "references" / "paper_table_2.csv").open(encoding="utf-8") as stream:
             reference = {(r["dataset"],r["algorithm"]):r for r in csv.DictReader(stream)}
-        lines += ["| Dataset | Paper ARI (%) | Tái lập ARI (%) | Chênh lệch (pp) | NMI (%) | ACC (%) |",
+        lines += ["| Dataset | Paper ARI (%) | Reproduced ARI (%) | Difference (pp) | NMI (%) | ACC (%) |",
                   "|---|---:|---:|---:|---:|---:|"]
         for r in bundles["exp02_reported"][2]:
             if r["algorithm"] != "TANGO" or r["status"] != "completed":
@@ -144,90 +141,82 @@ def main():
                        for m in ("ARI", "NMI", "ACC")):
                     matched.append(r["dataset"])
             if actual:
-                lines += ["", f"{method}: khớp cả ba metric sau làm tròn hai chữ số trên {len(matched)}/{len(actual)} "
-                    f"dataset ({', '.join(matched)}); mean absolute ARI deviation "
-                    f"{sum(differences)/len(differences):.5f} pp, maximum {max(differences):.5f} pp."]
-    lines += ["", "`paper_vs_reproduction.csv` giữ signed/absolute differences bằng percentage points và "
-        "relative error (%) riêng. Zero-reference có relative error undefined; reference gần zero "
-        "có thể làm relative error lớn. `figure_05_reproduction`, Table 2 reproduction, deviation heatmaps "
-        "và runtime CSV đều được tạo từ actual rows. Không đủ baseline để kết luận ranking tổng thể.", "",
+                lines += ["", f"{method} matches all three metrics to two decimal places on {len(matched)}/{len(actual)} "
+                    f"datasets ({', '.join(matched)}). Mean absolute ARI deviation is "
+                    f"{sum(differences)/len(differences):.5f} pp and the maximum is {max(differences):.5f} pp."]
+    lines += ["", "`paper_vs_reproduction.csv` reports signed and absolute differences in percentage points "
+        "and relative error in percent. Relative error is undefined at a zero reference and can be large "
+        "near zero. The Figure 5 reproduction, Table 2 reproduction, deviation heatmaps, and runtime tables "
+        "use observed results. The subset of executed baselines leaves the overall ranking unresolved.", "",
         "### EXP03", "",
-        "Phạm vi giữ đúng sáu dataset, bốn thuật toán và k=2..100; beta QKSPP=.7, CPF=.5. "
-        "Các baseline unavailable có scope record cho toàn bộ 99 k. Reuse chỉ khi exact checksum, "
-        "preprocessing, params, seed và source/package fingerprints trùng. Đường Figure 9 giữ gap, "
-        "không smoothing/nội suy. Stability summary chỉ phản ánh phần thực sự đã quan sát; "
-        "không suy ra TANGO ổn định hơn baseline chưa chạy.", "",
+        "The planned scope covers six datasets, four algorithms, and k = 2 through 100, with beta 0.7 "
+        "for QKSPP and 0.5 for CPF. An unavailable baseline record covers all 99 values of k for the "
+        "corresponding dataset. Reuse requires matching checksums, preprocessing, parameters, seed, and "
+        "source and package fingerprints. Figure 9 retains gaps between observations. The stability "
+        "summary covers observed results only.", "",
         "### EXP04", "",
-        "Giữ tám dataset và bốn variants. TANGO-a trực tiếp point-level PBSim/spectral; "
-        "TANGO-b dùng roots của strict-density forest, không Typicality; TANGO-c dùng trực tiếp sublabels, "
-        "không path/spectral và không ép số cụm. Full TANGO dùng cùng core với EXP02/03. "
-        "TANGO-b và shared Table2 k là controlled implementation decisions, không khẳng định exact Figure 10. "
-        "Các lỗi q<c hoặc RAM không được xử lý bằng thay k/c hoặc giả metric. Negative performance drops "
-        "được giữ khi variant tốt hơn full. Không có raw numerical reference Figure 10 nên không tuyên bố "
-        "so sánh exact bar heights; không digitize thành kết quả thực nghiệm.", "",
-        "## C. Deviations, unknowns và paper discrepancies", "",
-        "- `PAPER_EXPLICIT`: exact data assets, all Table1 shapes/classes, min-max benchmark, true target count, "
-        "reported TANGO k và đủ 176 rows Table2/528 metric cells; hai paper failure rows giữ NA.",
-        "- `IMPLEMENTATION_DECISION`: seed42, NMI arithmetic, Hungarian ACC, deterministic ties, "
-        "scikit-learn spectral precomputed/ARPACK/K-means/n_init20; ARI-primary oracle selection, "
-        "NMI/ACC cùng configuration. Ground truth tuning là oracle benchmark, không phải parameter "
-        "selection hoàn toàn unsupervised trong ứng dụng.",
-        "- `UNRESOLVED`: Definition5 C(intra)=1 nhưng inter A*rho*rho có thể >1; "
-        "giữ Algorithm3 contraction, không normalize/clip thêm. Dòng C!=1 được hiểu theo endpoints "
-        "liên sub-cluster để không mất cạnh thực có weight1.",
-        "- `UNRESOLVED`: Table2 DPC-DBFN/wdbc198 và KNN-SC/ver2190 vượt C.1's100; "
-        "hai protocols được giữ riêng. Banknote TANGO Figure5=96.24/93.17/99.05 và "
-        "Table2=96.53/93.59/99.13; Table2 là primary reported-setting reference, không kết luận bảng đúng hơn hình.",
-        "- `IMPLEMENTATION_DECISION`/`UNRESOLVED`: DS3 giữ47 noise labels-1 như một category, target8; "
-        "paper không công bố noise policy Figure4. TANGO-b original rule, Figure10 k, "
-        "manual core choices và CPF presets cũng chưa xác định.",
-        "- `DEVIATION`: Figure4 threshold search do nhóm định nghĩa; primary panels không eligible được "
-        "giữ NA và tách supplementary. Nine unavailable baselines và pending grid configurations "
-        "ngăn mọi claim FULL_REPRODUCTION.", "",
-        "## D. Reproduction, tracking và validation", "",
-        "Lệnh PowerShell đầy đủ: [reproduction_execution.md](reproduction_execution.md). "
-        "Bốn notebook Jupyter đọc/check artifacts và gọi runner độc lập khi được cấu hình; "
-        "Google Colab là nền tảng hosted đã được chấp thuận. Kiểm tra local bằng "
-        "`python -m scripts.validate_reproduction_notebooks` dùng kernel sạch và Run All. "
-        "Kiểm tra notebook `.ipynb` được ghi riêng với execution scope và không chứng nhận "
-        "thực thi trên Google Colab. Chưa có W&B public project đã xác minh. "
-        "W&B offline tables chứa actual configuration rows, "
-        "status, metrics, params, seed, runtime, modes, dataset/source versions và environment; "
-        "không upload raw datasets/labels/credentials. Evidence trong `results/reproduction_tracking/`.", "",
-        "| Run | Provenance hợp lệ | Configurations kiểm tra | Artifacts kiểm tra |", "|---|---|---:|---:|"]
+        "EXP04 covers eight datasets and four variants. TANGO-a applies point-level PBSim and spectral "
+        "clustering. TANGO-b uses the roots of the strict-density dependency forest. TANGO-c directly "
+        "uses the sub-cluster labels. Full TANGO uses the same core as EXP02 and EXP03. The TANGO-b rule "
+        "and shared Table 2 k values are project choices. Runs with q < c or insufficient memory retain "
+        "their recorded status. A negative drop records an ablated variant outperforming the full method. "
+        "Figure 10 lacks numerical bar values for an exact comparison.", "",
+        "## C. Deviations, unknowns and paper discrepancies", "",
+        "- `PAPER_EXPLICIT` covers the data assets, Table 1 shapes and class counts, Min–Max scaling, known "
+        "cluster counts, reported TANGO k values, and all 176 Table 2 rows with 528 metric cells. Two paper rows retain NA.",
+        "- `IMPLEMENTATION_DECISION` covers seed 42, arithmetic-mean NMI, Hungarian ACC, deterministic ties, "
+        "and scikit-learn spectral clustering with precomputed affinity, ARPACK, K-means, and n_init=20. "
+        "The oracle selection uses ground-truth labels to rank by ARI and reports NMI and ACC from the same configuration.",
+        "- `UNRESOLVED` covers the difference between C = 1 within a sub-cluster and cross-edge Aρᵢρⱼ, "
+        "which can exceed 1. The implementation retains Algorithm 3's contraction and raw weights. "
+        "Endpoint membership identifies cross-edges, including those with weight 1.",
+        "- `UNRESOLVED` covers the Table 2 settings k = 198 for DPC-DBFN on wdbc and k = 190 for KNN-SC "
+        "on ver2, both above Appendix C.1's upper bound of 100. Banknote TANGO scores are "
+        "96.24/93.17/99.05 in Figure 5 and 96.53/93.59/99.13 in Table 2. Table 2 is the primary reference "
+        "for the reported-settings protocol.",
+        "- `IMPLEMENTATION_DECISION` and `UNRESOLVED` cover the decision to keep the 47 DS3 noise labels "
+        "at −1 as a category and use eight target clusters. The paper leaves the Figure 4 noise policy, "
+        "original TANGO-b rule, Figure 10 k values, manual core selections, and CPF presets unspecified.",
+        "- `DEVIATION` covers the project-defined Figure 4 threshold search. Ineligible primary panels "
+        "retain NA and fallback results are supplementary. Nine unavailable baselines and pending grid "
+        "settings limit the reproduced scope.", "",
+        "## D. Reproduction, tracking and validation", "",
+        "Four Jupyter notebooks verify artifacts and call the independent runners when configured. "
+        "`python -m scripts.validate_reproduction_notebooks` runs all cells in a clean local kernel "
+        "and records the execution scope. The offline W&B evidence in `results/reproduction_tracking/` "
+        "records configurations, status, metrics, parameters, seed, runtime, modes, versions, and environment. "
+        "The README documents hosted Colab and public W&B evidence. "
+        "[PowerShell commands](reproduction_execution.md) · [Colab and W&B verification](../README.md#colab-and-wb-verification)", "",
+        "| Run | Provenance is valid | Configurations checked | Artifacts examined |", "|---|---|---:|---:|"]
     for row in summary:
         v=row["provenance"]
         validation_label = str(v["valid"])
         if v["valid"] and not row["artifact_inventory_present"]:
-            validation_label = "Checkpoint hợp lệ; artifact inventory đang chờ"
+            validation_label = "Checkpoint valid. Artifact inventory pending."
         lines.append(f"| {row['run']} | {validation_label} | {v['checked_configurations']} | {v['checked_artifacts']} |")
-    lines += ["", "Evidence unit/integration tests nằm trong `results/reproduction_validation/`; "
-        "Bằng chứng Jupyter gồm notebook đã thực thi và `validation.json` tại output được "
-        "chọn khi chạy validator; local execution không thay thế hosted Colab verification. "
-        "Memory preflight dùng ước lượng sáu ma trận float64 q², không phải peak RAM measurement. "
-        "Runtime một lần đo, một thread, chịu ảnh hưởng tải máy; không dùng để tuyên bố performance benchmark "
-        "cùng hardware với paper.", "",
-        "## E. Phần còn lại và tiếp tục đúng checkpoint", "",
-        "Grid đã khởi tạo đủ phạm vi nhưng cấu hình pending chưa chạy, không được tính completed. "
-        "Các scope records unavailable cần adapter gốc/độc lập đúng phương pháp và runtime/license tương thích; "
-        "không chỉ chạy lại command là giải quyết được manual cores/presets không công bố.", "",
+    lines += ["", "Unit and integration test evidence is saved in `results/reproduction_validation/`. "
+        "Local Jupyter evidence consists of the executed notebook and `validation.json` in the selected output. "
+        "The memory preflight estimates six q × q float64 matrices. Timing records are single-threaded "
+        "measurements from one run and depend on the machine load.", "",
+        "## E. Pending work and checkpoint continuation", "",
+        "The initialized grid includes pending configurations. Unavailable scopes require compatible "
+        "algorithm adapters, runtimes, and licenses. Missing manual core choices and presets remain unresolved.", "",
         "```powershell",
         ".\\.venv\\Scripts\\python.exe -m experiments.exp02_benchmark --mode resume --output results/reproduction/exp02_grid",
         ".\\.venv\\Scripts\\python.exe -m experiments.exp03_sensitivity --mode resume --output results/reproduction/exp03_full",
         ".\\.venv\\Scripts\\python.exe -m experiments.exp04_ablation --mode resume --output results/reproduction/exp04_full --retry-failed",
         "```", "",
-        "Khi thay implementation/protocol/data/package, giữ run cũ và dùng output mới; stale results bị từ chối. "
-        "Không triển khai custom ablation, new dataset, significance testing, image segmentation, noise "
-        "robustness hoặc limitation experiment ngoài scope được yêu cầu.", ""]
+        "Changes to the implementation, protocol, data, or package versions require a new output directory. "
+        "The runner rejects stale results. This report covers the four reproduction experiments and their planned analyses.", ""]
     continuation_states = sorted((ROOT / "results" / "reproduction_continuation").glob("*/state.json"),
                                  key=lambda path: path.stat().st_mtime)
     if continuation_states:
         state_path = continuation_states[-1]
         state = json.loads(state_path.read_text(encoding="utf-8"))
-        lines += [f"Continuation ghi nhận PID `{state.get('pid')}`, trạng thái `{state.get('status')}`. "
-            f"State/logs: `{state_path.relative_to(ROOT).as_posix()}`. "
-            "Đây là trạng thái tại mốc chụp báo cáo; kiểm tra PID/state để biết tiến trình còn sống.", ""]
-    lines += ["## File mới trong nhiệm vụ", ""]
+        lines += [f"Continuation recorded PID `{state.get('pid')}` with status `{state.get('status')}`. "
+            f"The state and logs are under `{state_path.relative_to(ROOT).as_posix()}`. "
+            "Check the PID and state file for current status.", ""]
+    lines += ["## Files added for the reproduction", ""]
     legacy = {
         "src/__init__.py", "src/utils.py", "src/typicality.py", "src/similarity.py",
         "src/path_similarity.py", "src/model.py", "src/metrics.py", "src/dependency.py",
@@ -250,8 +239,8 @@ def main():
                 new_files.add(relative)
     new_files.add("docs/experimental_reproduction_report.md")
     lines += [f"- `{name}`" for name in sorted(new_files)]
-    lines += ["", "Generated datasets và hàng nghìn per-configuration artifacts không liệt kê từng file "
-        "ở đây; paths/hashes đầy đủ nằm trong dataset manifests và experiment manifests.", ""]
+    lines += ["", "Dataset and experiment manifests list the full paths and hashes for generated "
+        "datasets and individual configuration artifacts.", ""]
     destination = ROOT / "docs" / "experimental_reproduction_report.md"
     destination.write_text("\n".join(lines),encoding="utf-8")
     print(destination)

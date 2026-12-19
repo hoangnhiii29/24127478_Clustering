@@ -1,85 +1,92 @@
-# Sắp xếp existing W&B runs
+# Arranging existing W&B runs
 
-Utility: `scripts/organize_wandb_runs.py`. Chỉ bảo trì metadata của project
+Utility: `scripts/organize_wandb_runs.py`. Only maintain project metadata
 `nhnhi2436-faculty-of-it-university-of-science-vnuhcm/tango_reproduction`.
-Trạng thái hiện tại: apply đã dừng sau pilot `000nbee1` do API description đổi
-cùng tên. Không chạy apply/rollback theo các ví dụ dưới đây khi chưa có policy
-mới được review và phê duyệt; guard hiện tại vẫn nghiêm ngặt.
-Không import scientific modules, không chạy notebook/clustering, không tạo,
-xóa, merge, duplicate hay upload lại runs. Mọi lệnh dưới đây chạy từ Git root
-với Python trong `.venv` đã có W&B. Không đưa API key vào lệnh hay file.
+Current status: apply stopped after pilot `000nbee1` due to API description
+renaming. Do not run apply/rollback in the examples below until a new policy has
+been reviewed and approved; current guard remains strict. No import scientific
+modules, no running notebook/clustering, no creating, deleting, merging,
+duplicating or reuploading runs. All the commands below running from Git root
+with Python in `.venv` already have W&B. No API key in the command or file.
 
-## Audit nguồn và nguyên nhân tên hex
+## Audit source and cause name hex
 
-- `src/experiment_store.py:84`: `stable_digest` dùng SHA256 của canonical JSON.
-- `experiments/common.py:322`: `config_id` bind experiment, scope, stage,
-  computation identity và execution settings. Computation bind dataset checksum,
-  preprocessing, algorithm, variant, parameters, seed, implementation và thread limit.
-- `src/experiment_store.py:235`: tracker EXP01–04 đặt
-  `name=record["config_id"][:16]`. Không truyền `id`; W&B cấp run ID riêng.
-  Vì thế chuỗi hex là display name của configuration fingerprint, không phải
-  W&B run ID. Không thay đổi cả hai loại fingerprint hay run ID.
-- Config remote của tracker này có experiment/dataset/algorithm/variant/
-  parameters/seed/implementation_version/dataset_checksum/environment; **không
-  có scope, stage hay full config_id**. Summary có ARI/NMI/ACC/runtime, số modes/
-  clusters, execution_status và lỗi nếu có. Tracking receipt local bind full
-  config_id với W&B `id`, mode, directory và URL.
-- `experiments/exp05_ablation.py:93`: một run cho mỗi study trong invocation;
-  config chứa toàn protocol, source_hash, config_hash và environment. Group
-  EXP05A/B phân biệt study; `protocol.scope` phân biệt smoke/core/extended.
-  Mỗi run bao gồm nhiều datasets, strategies và seeds trong các tables/history.
-- `scripts/log_exp05_wandb.py`: supplemental export có study/scope và verified
-  manifest hashes; không thay thế tracking gốc. Hai export của cùng study/scope
-  là hai records riêng, không được merge hoặc xóa.
-- `experiments/exp06_new_datasets.py:313`: một run cho batch các records chưa có
-  trong ledger. `id=stable_digest(pending_record_signatures)[:16]`; display name
-  là `EXP06-<mode>-<identity>`. Config chứa experiment_id/mode/source_version/
-  frozen config. Batch có thể chứa nhiều datasets/methods/seeds, không được
-  gán tên như một configuration riêng.
-- `scripts/log_reproduction_wandb.py`: exporter legacy tạo một run cho cả
-  manifest; tên theo output directory, config chứa execution_mode/stage/seed/
-  manifest hash, table chứa nhiều configurations. Không nhầm với tracker từng row.
-- DEBUG trong `notebooks/00_algorithm_debug.ipynb` và builder tương ứng tạo một
-  diagnostic run, tên `algorithm-debug`, group DEBUG; config có dataset,
-  parameters, seed, checksum, source_identity và numerical_environment.
-- `src/wandb_tracking.py` giữ offline fallback; `src/notebook_controls.py` và
-  `scripts/notebook_control_cells.py` quản lý fresh/resume/historical_review,
-  scope/stage/session receipts. `wandb.init` tập trung trong wrapper và các
-  exporters. Logging dùng `run.log`, kết thúc qua context manager; không yêu cầu
-  có lời gọi `wandb.log()` hoặc `wandb.finish()` cấp module.
+- `src/experiment_store.py:84`: `stable_digest` uses SHA256 of canonical JSON.
+- `experiments/common.py:322`: `config_id` bind experiment, scope, stage, computation
+  identity and execution settings. Computation bind dataset checksum, preprocessing,
+  algorithm, variant, parameters, seed, implementation and thread limit.
+- `src/experiment_store.py:235`: tracker EXP01–04 set
+  `name=record["config_id"][:16]`. Not transmitting `id`; W&B provides its own
+  run ID. So the hex sequence is the display name of the fingerprint
+  configuration, not the W&B run ID. It doesn't change either fingerprint or run
+  ID.
+- The remote configuration of this tracker has
+  experiment/dataset/algorithm/variant/parameters/seed/implementation_version/dataset_checksum/environment;
+  **no scope, stage or full config_id**. Summary has ARI/NMI/ACC/runtime, number
+  of modes/clusters, execution_status and error if any. Tracking receipt local
+  bind full config_id with W&B `id`, mode, directory and URL.
+- `experiments/exp05_ablation.py:93`: one run for each study in invocation;
+  config contains the entire protocol, source_hash, config_hash and environment.
+  Group EXP05A/B distinguished study; `protocol.scope` distinguished
+  smoke/core/extended. Each run includes multiple datasets, strategies and seeds
+  in tables/histories.
+- `scripts/log_exp05_wandb.py`: supplemental export has study/scope and verified
+  manifest hashes; does not replace original tracking. Two exports of the same
+  study/scope are two separate records, not merged or deleted.
+- `experiments/exp06_new_datasets.py:313`: a run for the batch of records not
+  yet in the ledger. `id=stable_digest(pending_record_signatures)[:16]`; display
+  name is `EXP06-<mode>-<identity>`. Config contains
+  experiment_id/mode/source_version/ frozen config. Batches may contain multiple
+  datasets/methods/seeds, not being named as a separate configuration.
+- `scripts/log_reproduction_wandb.py`: legacy exporter creates a run for the
+  entire manifest; named after the output directory, config containing
+  execution_mode/stage/seed/ manifest hash, table containing multiple
+  configurations. Not to be confused with row-by-row tracker.
+- DEBUG in `notebooks/00_algorithm_debug.ipynb` and builder respectively creates
+  a diagnostic run, named `algorithm-debug`, group DEBUG; the config contains
+  dataset, parameters, seed, checksum, source_identity and
+  numerical_environment.
+- `src/wandb_tracking.py` keeps offline fallback; `src/notebook_controls.py` and
+  `scripts/notebook_control_cells.py` manage fresh/resume/historical_review,
+  scope/stage/session receipts. `wandb.init` focuses on wrappers and exporters.
+  Logging using `run.log`, ending via context manager; no `wandb.log()` or
+  `wandb.finish()` call is required for module level.
 
-Resume và provenance đọc manifest/checkpoint/config_id/implementation hashes,
-không lookup theo remote display name. EXP06 dùng ledger signatures và batch ID.
-Đổi display name giữ các identity này. Resume tương lai có thể tạo thêm tracking
-records hoặc đặt lại tên từ code hiện hành; utility không sửa runners để thay
-đổi hành vi đó. Historical review không sinh fresh W&B evidence.
+Resume and provenance read manifest/checkpoint/config_id/implementation hashes,
+not lookup by remote display name. EXP06 uses ledger signatures and batch ID.
+Changing the display name keeps these identities. Future resumes may add
+tracking records or rename from existing code; the utility does not modify
+runners to change that behavior. Historical review not born fresh W&B evidence.
 
-Đã đọc AGENTS.md, clustering-paper.md, configs/paper_protocol.json, configs EXP05/
-EXP06, references/historical_runs.json, baseline/dataset manifests, notebooks,
-tracking modules, receipts, docs/google_colab_setup_guide.md,
-docs/results_and_limitations.md và các tài liệu reproducibility EXP05/EXP06.
-Giới hạn khoa học trong các tài liệu đó vẫn có hiệu lực; W&B `finished` chỉ mô tả
-tracking process, không bảo đảm mọi configuration bên trong completed.
+Have read AGENTS.md, clustering-paper.md, configs/paper_protocol.json, configs
+EXP05/ EXP06, references/historical_runs.json, baseline/dataset manifests,
+notebooks, tracking modules, receipts, docs/google_colab_setup_guide.md,
+docs/results_and_limitations.md and reproducibility documents EXP05/EXP06. The
+scientific limitations in those documents are still valid; W&B`finished` only
+describes the tracking process, not guaranteeing all internal configurations
+completed.
 
-## Bằng chứng và quy tắc tên
+## Evidence and naming rules
 
-Không phân loại dựa trên tên hex, đường dẫn output, thời gian, dataset hay seed.
-Thứ tự bằng chứng: config/group remote; receipts khớp immutable run ID và
-scientific identity; explicit CLI `--mode`/`--stage` trong file
-`wandb-metadata.json` của đúng run. File producer được đọc vào RAM qua public
-`Run.files()`/`File.url`; chỉ giữ các trường cần thiết và SHA256, không lưu raw
-args, signed URLs, credentials hay toàn bộ file. Cache cho phép tiếp tục đọc khi
-bị gián đoạn. Cache cũ được chấp nhận khi scientific config digest vẫn khớp;
-trước khi apply vẫn cần audit fresh và dừng mọi experiment writers.
+Not classified based on hex name, output path, time, dataset or seed. Proof
+sequence: config/group remote; receipts matching immutable run ID and scientific
+identity; explicit CLI `--mode`/`--stage` in the `wandb-metadata.json` file of
+the correct run. The file producer is read into RAM via public
+`Run.files()`/`File.url`; only retains the required fields and SHA256, not
+saving raw args, signed URLs, credentials or entire files. The cache allows you
+to continue reading when interrupted. The old cache is accepted when the
+scientific config digest is still matched; before applying it still needs to
+audit fresh and stop all experiment writers.
 
-DEBUG chỉ suy ra smoke khi đối chiếu đúng notebook bytes trong Git và hash của
-controls mà producer đã ghi. Không lấy defaults hiện tại để gán cho producer
-không xác minh được. `--mode resume` không tự chứng minh original scope.
-`workflow` fresh/historical_review không được tự thêm nếu không có receipt.
-Linux, `/content` và việc dùng requirements-colab không chứng minh Google Colab;
-tag colab chỉ đề xuất nếu có SDK-recorded Colab notebook URL.
+DEBUG only deduces smoke when it matches the correct notebook bytes in Git and
+hash of the controls that the producer has recorded. Do not take current
+defaults to assign the unverified producer. `--mode resume` does not self-verify
+original scope. `workflow` fresh/historical_review is not automatically added
+without receipt. Linux, `/content` and the use of requirements-colab do not
+prove Google Colab; the colab tag only suggests if there is an SDK-recorded
+Colab notebook URL.
 
-| Tracking unit | Mẫu tên |
+| Tracking unit | Model of name |
 |---|---|
 | EXP01/03/04 configuration | `<EXP>_<scope>_<dataset>_<method-or-variant>_<parameters>_seed<seed>` |
 | EXP02 configuration | `EXP02_<scope>_<reported-or-grid>_<dataset>_<method>_<parameters>_seed<seed>` |
@@ -89,268 +96,294 @@ tag colab chỉ đề xuất nếu có SDK-recorded Colab notebook URL.
 | DEBUG diagnostic | `DEBUG_smoke_<dataset>_TANGO_<verified-parameters>_seed<seed>` |
 | Legacy manifest export | `<EXP>_<scope>_<stage-if-EXP02>_manifest` |
 
-Dataset/method fields trong CSV giữ giá trị gốc. Display tokens thay separator
-không hợp lệ bằng `-`; `Quick Shift` hiển thị `QuickShift`, `TANGO (typicality)`
-hiển thị `TANGO-Typicality`, các TANGO-a/b/c giữ riêng. Parameters được sort keys;
-seed chỉ xuất hiện khi có trong config. DEBUG chỉ đưa k/K/n/noise vào tên, giữ
-đầy đủ parameters trong CSV để tránh lặp dataset, seed và display settings.
-Tên dài được rút gọn và dùng run ID;
-parameters đầy đủ vẫn có trong mapping. Collision dùng `_id<full-run-id>` cho
-mọi member, deterministic qua các lần audit. Không đổi tên khi thiếu hoặc xung
-đột experiment/scope/stage/identity. Group/job type/tags hiện có được giữ nguyên.
+The dataset/method fields in the CSV retain their original values. Display tokens
+instead of separators are invalid as `-`; `Quick Shift` displays `QuickShift`,
+`TANGO (typicality)` displays `TANGO-Typicality`, the TANGO-a/b/c keeps private.
+Parameters are sorted by keys; seed only appears when it is in configuration.
+DEBUG only enters k/K/n/noise into the name, keeping full parameters in CSV to
+avoid duplication of dataset, seed and display settings. Long names are shortened
+and run IDs; full parameters remain in the mapping. Collision uses
+`_id<full-run-id>` for each member, deterministic through audits. No name change
+in the absence or conflict experiment/scope/stage/identity. Group/job type/tags
+are maintained.
 
-## Inventory và dry-run
+## Inventory and dry-run
 
 ```powershell
 .\.venv\Scripts\python.exe -m scripts.organize_wandb_runs dry-run --entity nhnhi2436-faculty-of-it-university-of-science-vnuhcm --project tango_reproduction
 ```
 
-Đây cũng là default mode khi bỏ `dry-run`. `inventory` xuất cùng bundle chỉ đọc
-để xem proposal ngay. API paginator được tiêu thụ hết và kiểm count/duplicate IDs.
-API auth dùng thông tin đăng nhập có sẵn; không gọi login, tạo key hoặc ghi key.
-SDK local 0.31.3 dùng endpoint CoreWeave mặc định; không ép endpoint W&B legacy.
+This is also the default mode when you remove `dry-run`. `inventory` comes out
+with the same bundle just read to see the proposal right away. The paginator API
+consumes and counts/duplicates IDs. The auth API uses the available login
+information; does not call logins, create keys or write keys. The local 0.31.3 SDK
+uses the default CoreWeave endpoint; does not press the W&B legacy endpoint.
 
-Để bổ sung producer evidence cho snapshot đã đọc (remote chỉ đọc file metadata):
+To add producer evidence to the read snapshot (remotely read metadata file only):
 
 ```powershell
 .\.venv\Scripts\python.exe -m scripts.organize_wandb_runs dry-run --entity nhnhi2436-faculty-of-it-university-of-science-vnuhcm --project tango_reproduction --from-inventory reports/wandb_organization/<audit>/remote_inventory.json --read-execution-metadata --execution-cache reports/wandb_organization/producer_metadata_cache --output reports/wandb_organization/<new-audit>
 ```
 
-`--from-inventory` không liên hệ W&B trừ khi thêm `--read-execution-metadata`.
-`--execution-cache` không kèm flag đó chỉ đọc evidence cache local đã có.
-Snapshot tái dùng phải được đọc là bằng chứng tại thời điểm snapshot gốc, không
-phải kiểm tra trạng thái mới. Bundle có backup, inventory JSON/CSV, mapping,
-unresolved/skipped/collision reports, local_evidence, approval manifest và index.
-`final_run_index.csv` trong dry-run là index **current/proposed**, chưa áp dụng.
-Các file reports được `.gitignore` hiện có loại trừ; không tự commit/push.
+`--from-inventory` doesn't contact W&B unless you add
+`--read-execution-metadata`. `--execution-cache` doesn't include flags that only
+read the existing local evidence cache. Recycled snapshots must be read as
+evidence at the time of the original snapshot, not test new status. Budle has io,
+invectory JSON/CSV, mapping, unresolved/skipped/clision reports, local_evidence,
+apprequents manis fest and index. `final_run_index.csv` in dry-run is index **
+problem/proposed**, not available. The `.gitignore` file reports are currently
+excluded; do not commit/push themselves.
 
-## Apply, verify và rollback sau khi được phê duyệt
+## Apply, verify and roll back after approval
 
-**Chưa chạy các bước này trong đợt dry-run.** Người dùng phải duyệt chính xác
-mapping và approval manifest SHA256; không thêm tags vào cùng approval đổi tên.
-CLI yêu cầu entity/project chính xác, SHA256, `--allow-mutations` và
-`--sessions-stopped`. Flag cuối là xác nhận của operator rằng mọi notebook và
-experiment writers đã dừng; inventory `finished` không chứng minh session khác
-đang offline cũng đã dừng.
+**Not running these steps in the dry-run.** Users must correctly browse mapping
+and approval manifest SHA256; do not add tags to the same renamed approval. CLI
+requests the exact entity/project, SHA256, `--allow-mutations` and
+`--sessions-stopped`. The final flag is the operator's confirmation that all
+notebooks and experiment writers have stopped; the inventory `finished` does not
+prove another session is offline has also stopped.
 
 ```powershell
-# Chỉ sau approval: chạy pilot 3 runs.
+# After approval, run the 3-run pilot.
 .\.venv\Scripts\python.exe -m scripts.organize_wandb_runs apply --entity nhnhi2436-faculty-of-it-university-of-science-vnuhcm --project tango_reproduction --audit <approved-audit> --approved-manifest-sha256 <approved-digest> --output <operation-directory> --allow-mutations --sessions-stopped
-# Tiếp tục cùng journal sau pilot đã verified.
+# Continue with the same journal after verifying the pilot.
 .\.venv\Scripts\python.exe -m scripts.organize_wandb_runs apply --entity nhnhi2436-faculty-of-it-university-of-science-vnuhcm --project tango_reproduction --audit <approved-audit> --approved-manifest-sha256 <approved-digest> --output <operation-directory> --allow-mutations --sessions-stopped --continue-after-pilot
 # Read-only verification.
 .\.venv\Scripts\python.exe -m scripts.organize_wandb_runs verify --entity nhnhi2436-faculty-of-it-university-of-science-vnuhcm --project tango_reproduction --audit <approved-audit> --approved-manifest-sha256 <approved-digest> --output <operation-directory>
-# Rollback chỉ những run có prepared entries từ apply của đúng operation.
+# Roll back only runs with prepared entries from this operation's apply step.
 .\.venv\Scripts\python.exe -m scripts.organize_wandb_runs rollback --entity nhnhi2436-faculty-of-it-university-of-science-vnuhcm --project tango_reproduction --audit <approved-audit> --approved-manifest-sha256 <approved-digest> --output <operation-directory> --allow-mutations --sessions-stopped
 ```
 
-Rollback cũng pilot trước rồi dùng `--continue-after-pilot` nếu cần. Giữ nguyên
-audit và operation directory. Muốn resume sau lỗi, chạy lại cùng lệnh/journal;
-không xóa prepared entries. Target name không có journal chứng minh nguồn gốc
-sẽ bị skip. API write không được retry mù; đọc lại để xử lý trường hợp mất response.
-Reads có bounded exponential backoff. Authentication/permission errors dừng.
+Rollback also piloted first and used `--continue-after-pilot` if necessary. Maintain
+the audit and operations directory. To resume after the error, run back to the same
+command/journal; do not delete prepared entries. Target name without logs proving
+origin will be skipped. API write is not retry blind; re-read to handle failure of
+response. The reads have bounded exponential backoff. Authentication/permission
+errors are stopped.
 
-Public `Run.update()` của SDK 0.31.3 còn truyền config/group/tags/notes/description
-và gọi summary.update(), dù utility chỉ gán `run.name`. Utility giữ nguyên các
-giá trị này, kiểm hashes và reread trước/sau; nếu có sai lệch sẽ dừng ngay.
-Không dùng GraphQL mutation riêng, monkeypatch SDK hay undocumented workaround.
-Remote pilot đã thử một run và dừng vì description mismatch. Chưa có pilot ba
-runs thành công; không coi đường apply là đã được kiểm chứng trên server.
+Public `Run.update()` of the SDK 0.31.3 also transmits
+config/group/tags/notes/description and calls summary.update(), although the
+utility assigns only `run.name`. The utility retains these values, checks the
+hashes and rereads before/after; if there is a deviation it stops immediately. No
+specific GraphQL mutation, monkeypatch SDK or undocumented workaround. Remote pilot
+tried a run and stopped due to description mismatch. No pilot three runs have been
+successful; regardless of whether the application line has been verified on the
+server.
 
-Run set/IDs/URLs/config/summary/provenance/display metadata được đối chiếu toàn
-project. Mỗi run có write còn được hash unsampled default history, artifact
-references và file checksums trước/sau. Không download mọi artifact payload hoặc
-system-event histories; không tuyên bố bảo toàn byte-level cho các phần chưa so.
-Public API không có atomic compare-and-swap: external writers vẫn có thể gây race.
-Journal fsync lưu prepared/result và lỗi; reports mới nằm trong timestamp folder,
-không ghi đè audit trước. Nếu có lỗi giữa chừng, phần còn lại ghi not_processed.
-Apply còn so khớp file hashes của scientific/setup source để phát hiện cả các
-thay đổi chưa commit sau audit.
+Run set/IDs/URLs/config/summary/provenance/display metadata that is project-wide.
+Each run has a write and is hashed unsampled default history, artifact references,
+and file checksums before/after. Do not download any payload artifact or
+system-event histories; do not claim byte-level protection for unmatched sections.
+Public APIs have no atomic compare-and-swap: external writers can still cause
+race. Journal fsync saves prepared/result and errors; new reports are in the
+timestamp folder, without overwriting previous audits. If there's a middle error,
+the rest is not_processed. Apply matching the hashes of the scientific/setup
+source file to detect uncommitted changes after the audit.
 
-## Workspace cho giảng viên
+## Workspace for lecturers
 
-Giữ group hiện hành. Tạo views trên giao diện W&B bằng filter group và tên sau
-approval: DEBUG/smoke; EXP01; EXP02 reported; EXP02 grid; EXP03; EXP04;
-EXP05A core/extended; EXP05B core/extended; EXP06. Nếu không có run đủ bằng chứng
-cho một view, để trống và ghi rõ chưa xác minh, không bổ sung dữ liệu giả.
-Tách smoke khỏi full/core/extended. Tách failed/invalid theo execution_status hoặc
-status trong table, không chỉ theo W&B state finished. Official scope không tự
-động đồng nghĩa thành công hoặc exact paper reproduction.
+Keep the group up. Create views on the W&B interface with filter group and name
+after approval: DEBUG/smoke; EXP01; EXP02 reported; EXP02 grid; EXP03; EXP04;
+EXP05A core/extended; EXP05B core/extended; EXP06. If there isn't enough evidence
+for a view, leave blank and clear unverified, don't add fake data. Remove the
+smoke from full/core/extended. Delete failed/invalid according to execution_status
+or status in the table, not just according to W&B state finished. Official scope
+does not automatically imply success or exact paper reproduction.
 
-EXP01–04 có thể dùng config.dataset/algorithm/variant/parameters.k và scalar
-ARI/NMI/ACC/runtime_seconds làm bảng/comparison/sensitivity plots. EXP05 phải
-đọc per-configuration tables: summary scalar thường chỉ là row cuối, không phải
-study mean. EXP06 dùng configurations table và selections/protocol A/B, không
-gán một batch cho một dataset. Không tự tính hoặc upload metrics mới để lấp gap.
+EXP01–04 can use config.dataset/algorithm/variant/parameters.k and scalar
+ARI/NMI/ACC/runtime_seconds as tables/comparison/sensitivity plots. EXP05 must
+read per-configuration tables: the scalar summary is usually just the last row,
+not the study mean. EXP06 uses configurations table and selections/protocol A/B,
+not assigning a batch to a dataset. Don't automate or upload new metrics to fill
+the gap.
 
-Không tự sửa workspace qua API trong task này. Dùng giao diện để chọn columns,
-filters, grouping và lưu views. Tags đề xuất trong CSV cần approval riêng; không
-chuyển chúng thành scientific config. Các group/job type không bị sửa, kể cả
-khi SDK có khả năng truyền chúng qua update.
+Do not automatically edit the workspace through the API in this task. Use the
+interface to select columns, filters, grouping and save views. Suggested tags in
+CSV require special approval; do not convert them into scientific config. The
+group/job types are not fixed, even if the SDK is capable of transmitting them
+through an update.
 
-Tài liệu API đối chiếu:
+Related API documents:
 [Public API guide](https://docs.wandb.ai/models/track/public-api-guide),
 [Run identifiers](https://github.com/wandb/docs/blob/main/models/runs/run-identifiers.mdx).
-Implementation cụ thể cũng đã kiểm tra trực tiếp từ SDK 0.31.3 local.
+The specific implementation has also been checked directly from the SDK 0.31.3 local.
 
-## Bổ sung 17/12/2026: khôi phục scope EXP03 và fallback tường minh
+## Added 17/12/2026: restore scope EXP03 and fallback clear wall
 
-`--producer-evidence` nhận các ZIP/JSON gốc đã tải từ Drive. Utility đọc vào RAM,
-không giải nén ra filesystem, không import code producer, không mở tracking
-binaries để sửa hay sync. SHA256 của từng input được lưu để đối chiếu nguyên trạng.
-Không truy cập trực tiếp Google Drive hoặc xác minh danh tính Google account.
+`--producer-evidence` receives the original ZIP/JSON downloads from Drive. The
+utility reads into RAM, does not decompress filesystems, does not import code
+producers, does not open tracking binaries for editing or syncing. SHA256 of each
+input is stored to match the state. No direct access to Google Drive or
+verification of your Google account.
 
-Scope recovery yêu cầu chuỗi:
+Scope recovery requires the sequence:
 
-1. W&B run ID khớp tracking receipt gốc; receipt bind full config_id và URL.
-2. Config ID nằm trong active manifest; checkpoint và tracking.json có hash khớp
-   artifact_hashes. Toàn bộ artifact references của manifest được checksum qua ZIP.
-3. Tính lại computation_id/config_id theo serialization producer đã ghi, sử dụng
-   scope **được khai báo trong manifest/checkpoint**, không dự đoán từ tên hex.
-4. Remote config, summary metrics và execution_status khớp checkpoint.
-5. Producer-metadata bytes trong archive có SHA256 khớp file đã đọc độc lập từ
-   W&B; chỉ `--mode resume` không đủ để suy ra scope.
-6. Các session receipts fresh/resume cùng association có explicit scope, pinned
-   source revision và frozen-config hashes nhất quán. Source bytes được đọc từ
-   Git objects, không chạy source và không sử dụng current defaults để gán scope.
+1. W&B run ID matches tracking original receipt; receipt bind full config_id and URL.
+2. Config ID is in active manifest; checkpoints and tracking.json have the
+   associated hash artifact_hashes. All artifact references to the manifest are
+   checksumed via ZIP.
+3. Retrieve computation_id/config_id as serialization producer has recorded,
+   using the scope **declared in manifest/checkpoint**, unpredictable from hex
+   name.
+4. Remote config, summary metrics and execution_status link to checkpoint.
+5. Producer-metadata bytes in the archive have SHA256 matched files read
+   independently from W&B; only `--mode resume` is not enough to infer scope.
+6. The session receipts fresh/resume with association have explicit scope, pinned
+   source revision and consistent frozen-config hashes. Source bytes are read
+   from Git objects, do not run source and do not use current defaults to assign
+   scope.
 
-Một kết quả có cùng dataset/k/seed nhưng khác immutable run ID không được join.
-Smoke bundle là negative control; kích thước grid và tên directory không quyết
-định scope. Nhiều nguồn producer mâu thuẫn khiến scientific scope còn unresolved.
+A result with the same dataset/k/seed but different immutable run ID is not
+joined. Smoke bundle is negative control; grid size and directory name do not
+determine scope. Many conflicting sources have left the scientific scope
+unresolved.
 
-Ví dụ tạo bundle mới từ inventory vừa đọc, dùng cache producer metadata đã có:
+For example, creating a new bundle from an inventory you've just read, using the cache producer metadata that already exists:
 
 ```powershell
 .\.venv\Scripts\python.exe -m scripts.organize_wandb_runs dry-run --entity nhnhi2436-faculty-of-it-university-of-science-vnuhcm --project tango_reproduction --from-inventory <fresh-inventory>/remote_inventory.json --execution-cache reports/wandb_organization/producer_metadata_cache --previous-audit reports/wandb_organization/20261216_review_final --producer-evidence <original-json-or-zip> <other-original-files> --allow-exp03-scope-unknown --output reports/wandb_organization/<new-version>
 ```
 
-`--allow-exp03-scope-unknown` là opt-in cho display name, không tạo scientific
-scope mới. Khi scope vẫn chưa thể xác minh, tên dùng
-`EXP03_scope-unknown_<dataset>_<method>_<verified-parameters>_seed<seed>`; khi không
-đủ metadata chi tiết, dùng `EXP03_scope-unknown_resume_<full-run-id>` nếu workflow
-resume đã được xác minh. Không giả seed/parameters. Collision thêm `_id<full-ID>`.
-Không thêm scope-unknown vào config, tags hoặc grouping; không đổi execution_status.
+`--allow-exp03-scope-unknown` is an opt-in for display name, not creating new
+scientific scope. When scope is not yet verifiable, use
+`EXP03_scope-unknown_<dataset>_<method>_<verified-parameters>_seed<seed>`; when
+there are insufficient detailed metadata, use
+`EXP03_scope-unknown_resume_<full-run-id>` if the workflow resume has been verified.
+No counterfeit seeds/parameters. More Cicollis `_id<full-ID>`. Not adding
+scope-unknown to config, tags or groupings; unchanged execution_status.
 
-Các cột tách riêng:
+Separate columns:
 
-- `scope`: chỉ giá trị khoa học đã xác minh; để trống khi chưa biết.
-- `display_name_resolution`: `verified_scope`, `scope_unknown_fallback` hoặc unresolved.
-- `scope_provenance_status`: verified producer chain/metadata, unresolved hoặc conflicting evidence.
-- `scope_dependent_selection`: fallback luôn `excluded_scope_unknown`; scope đã xác
-  minh vẫn chịu các scientific selection rules có sẵn, không tự nhận official success.
+- `scope`: only scientifically verified values; left blank when unknown.
+- `display_name_resolution`: `verified_scope`, `scope_unknown_fallback` or unresolved.
+- `scope_provenance_status`: verified producer chain/metadata, unresolved or conflicting evidence.
+- `scope_dependent_selection`: fallback always `excluded_scope_unknown`; verified
+  scope is still subject to the available scientific selection rules, not claiming
+  official success.
 
-`unresolved_runs.csv` bao gồm cả fallback có thể đổi tên nhưng scientific scope
-còn unresolved. `cannot_rename_runs.csv` chỉ chứa các trường hợp chưa thể đổi tên
-an toàn. Dry-run không được trình bày cosmetic resolution như scientific resolution.
+`unresolved_runs.csv` includes fallback can be renamed but the scientific scope is
+still unresolved. `cannot_rename_runs.csv` only contains cases where it is not safe
+to rename. Dry-run does not present cosmetic resolution as scientific resolution.
 
-Bundle mới có per-run evidence mapping, EXP03 scope report, input hashes, fallback
-report, separate issues và comparison với mapping trước. Các file provenance
-được seal cùng mapping/backup trong approval_manifest; loader kiểm tất cả hashes.
-1.205 tên đề xuất trước được so sánh, mọi khác biệt phải xuất hiện trong comparison.
-Các bundle cũ không được ghi đè. `LATEST_APPROVAL_CANDIDATE.json` chỉ định bundle
-mới đang chờ approval; maintenance write gate từ chối candidate đã bị supersede.
-Đây không phải approval tự động. Vẫn phải được người dùng duyệt mapping mới trước
-pilot ba runs; không đổi group/job type/tags.
+The new bundle has per-run evidence mapping, EXP03 scope report, input hashes,
+fallback report, separate issues and comparison to previous mapping. Provenance
+files are seal and maping/aptitude in approval_manifest; speakers check all heshes.
+1.205 The previous proposed name is compared, all differences must appear in the
+comparison. The old bundles are not overwritten. `LATEST_APPROVAL_CANDIDATE.json`
+indicates the new bundle is awaiting approval; maintenance write gate refuses
+candidate has been superseded. This is not automatic approval. The new mapping must
+still be checked by the user before pilot three runs; group/job type/tags are not
+changed.
 
-Session `evidence_kind=session_setup_only` chỉ xác nhận setup. Các receipts được
-cung cấp ghi pip_check_exit=1; không sửa môi trường trong task này. Không có đầy
-đủ executed notebook hay signed producer-time chronology, vì vậy không tuyên bố
-đã kiểm chứng toàn bộ hosted Run All hoặc mọi khía cạnh scientific provenance.
-EXP02 Grid tracking gap và bảy failed scientific configuration records được báo
-cáo riêng; không sửa trạng thái hay upload/rerun để lấp gaps.
+Session `evidence_kind=session_setup_only` only confirms setup. Receipts are
+provided with the entry pip_check_exit=1; no environment correction in this
+task. There is no fully executed notebook or signed producer-time chronology, so
+no claims have verified the entire hosted Run All or any aspect of scientific
+provenance. EXP02 Grid tracking gaps and seven failed scientific configuration
+records are reported separately; no state correction or upload/rerun to fill the
+gaps.
 
-## Điều tra name/description sau pilot dừng
+## Search for name/description after pilot stop
 
-SDK đang cài được xác minh là 0.31.3. `Run.name` đọc/ghi raw `displayName`;
-`run.display_name` truy cập cùng attribute qua snake-to-camel. `description` và
-`notes` đi qua `Attrs.__getattr__` tới raw fields riêng, không được name setter
-tính lại. Config/summary deserialization không viết lại description. Public
-`Run.update()` gửi description/display_name/config/notes/tags/group/jobType rồi
-gọi summary.update(); đây không phải field-mask/name-only operation.
+SDK is installing a confirmation 0.31.3. `Run.name` read / save `displayName`;
+`run.display_name` Access the same attribute through snake-to-camel.
+`description` and `notes` go through `Attrs.__getattr__` Go to your own
+Willfields, don't count them. Config/summary deserialization does not rewrite
+description. Public `Run.update()` sends
+description/display_name/config/notes/tags/group/jobType and calls
+summary.update(); this is not a field-mask/name-only operation.
 
-Offline probes dùng đúng SDK và RecordingService không có network I/O: sau
-`run.name = new`, description vẫn old/independent/null/empty như ban đầu. Fake
-request giữ đúng giá trị đó; update response bị bỏ qua, không normalize lại
-object. SDK cài local và upstream tag v0.31.3 có AST các methods liên quan khớp;
-raw byte hashes khác nhau được báo cáo riêng, không giả định byte-identical.
+Offline probes use the correct SDK and RecordingService without network I/O:
+after `run.name = new`, description remains old/independent/null/empty as
+originally. Fake request retains that value; update response is ignored, not
+normalizing the object. The SDK installs the local and upstream tag v0.31.3 with
+AST associated methods; different raw byte hashes are reported separately, not
+assuming byte-identical.
 
-Inventory mới có 1.220 descriptions bằng current names, gồm 1.219 bằng original
-names và một pilot bằng tên mới. Không thấy null/empty/independent descriptions
-trong project; notes đều null. Equality chỉ là quan sát, không chứng minh alias
-hay user-authorship. Backend schema introspection không mô tả các trường này
-là aliases, không đánh dấu description deprecated. Schema không chứng minh
-storage independence; semantics backend/core transport vẫn chưa đủ xác minh.
+The new inventory has 1.220 descriptions with current names, including 1.219
+with original names and a pilot with new names. No null/empty/independent
+descriptions in the project; notes are null. Equality is just observation, not
+proof of alias or user-authorship. Backend schema introspection does not
+describe these fields as aliases, does not mark deprecated description. Schema
+does not prove storage independence; semantics backend/core transport is still
+insufficiently verified.
 
-Do đó **chưa chấp nhận Option B** cho phép description tự theo tên. Không có
-global ignore rule. `same_protected`, `change_name` và các maintenance gates giữ
-nguyên source logic. Helper `assess_presentation_transition` chỉ tạo diagnostics:
-pin exact run ID, before/after snapshot hashes, name/description values, phân
-biệt missing/null/empty, và phát hiện notes/concurrent changes. Ngay cả exact
-proposal match cũng không tạo approval hoặc cho phép mutation/rollback.
+Therefore **option B** is not accepted allowing self-description by name. There's
+no global ignore rule. `same_protected`, `change_name` and maintenance gates
+remain the same source logic. Helper `assess_presentation_transition` only makes
+diagnostics: pin exact run ID, before/after snapshot hashes, name/description
+values, distinguish missing/null/empty, and detect notes/concurrent changes. Even
+the exact proposal match doesn't give approval or allow mutation/rollback.
 
-Tài liệu chính thức phân biệt project run name và workspace-only Display name:
+The official document distinguishing project run name and workspace-only Display name:
 [run identifiers](https://github.com/wandb/docs/blob/main/models/runs/run-identifiers.mdx).
-Chỉ UI được tài liệu đó hướng dẫn cho workspace overrides. Public
-wandb-workspaces RunSettings được inspect có color/disabled, chưa tìm thấy
-documented bulk name override trong interface đã đọc. Package không được cài
-thêm; feature hiện tại của tenant và việc grader thấy đúng shared view chưa
-được kiểm chứng. Không sửa workspace state trong investigation.
+Only the UI gets that document to guide workspace overrides. Public wandb-workspaces
+RunSettings are inspected as color/disabled, not yet found documented bulk name override in
+the read interface. Package not installed; current tenant features and the grader's correct
+shared view have not been verified. No workspace state in the investigation.
 
-Khuyến nghị hiện tại: dừng bulk project rename; dùng external run index hoặc
-xem xét workspace-only override sau approval riêng và kiểm UI/viewer access.
-Không đề nghị global rename pilot mới khi description semantics còn unresolved.
+Current recommendations: stop bulk project renaming; use the external run index
+or review workspace-only override after private approval and check UI/viewer
+access. No new global renaming pilot proposed when description semantics is
+still unresolved.
 
-Recovery draft cho riêng `000nbee1` phải đối chiếu current halted snapshot và
-journal, giữ original backup, và nêu rõ exact transitions cho cả name và
-description về `bc77e773d71f80f9`. Không được áp dụng như exception generic hoặc
-coi pilot là untouched. Public name update có thể không khôi phục description
-như mong muốn; recovery route chưa được coi là verified/operational. Không chạy
-rollback khi chưa có explicit approval và review phần kiểm tra riêng.
+Recovery draft for `000nbee1` must match current halted snapshot and journal,
+keep original backup, and specify exact transitions for both name and
+description of `bc77e773d71f80f9`. Not to be used as a generic exception or
+considered pilot untouched. Public name update may not restore the description
+as desired; recovery route is not considered verified/operational. Do not roll
+back without explicit approval and review of the separate test.
 
-Bundle investigation mới nằm ở
+The new Bundle investigation is at
 `reports/wandb_organization/20261217_name_description_investigation_v1/`.
-Approved/apply bundles và journal trước được giữ nguyên. Không đăng ký candidate
-global-apply mới vì chưa có policy thay đổi description đủ bằng chứng an toàn.
+Approved/apply bundles and previous logs are retained. No new global-apply
+candidate because there is no policy change description enough to prove safety.
 
-## Option F: đề xuất riêng cho hai trường presentation
+## Option F: special proposal for two presentation schools
 
-Phần điều tra ở trên ghi quyết định tại thời điểm pilot dừng. Yêu cầu Option F
-mới cho phép **chuẩn bị** chính sách chuyển đổi có chủ đích cho `displayName`
-và `description`. Equality quan sát được không chứng minh hai trường là aliases.
-Chưa được apply, rollback hoặc sửa workspace trong bước chuẩn bị này.
+The upper part of the investigation records the moment the pilot stops. The new
+Option F request allows **to prepare** a conversion policy intended for
+`displayName` and `description`. Equality observations have not proven the two
+schools are aliases. No application, rollback or modification of the workspace
+during this preparation step.
 
-Mặc định vẫn là strict name-only: `same_protected`, `change_name` và `maintenance`
-giữ nguyên. Option F dùng loader, guard, manifest và đường thực thi riêng; phải
-có `--option-f` cùng SHA256 chính xác của manifest mới. Manifest cũ không được
-dùng cho Option F; manifest Option F không được strict loader chấp nhận.
+The default remains strictly name-only: `same_protected`, `change_name` and
+`maintenance` remain the same. Option F uses its own loader, guard, manifest and
+execution path; it must have the correct `--option-f` and SHA256 of the new
+manifest. The old manifest is not used for Option F; the manifest Option F is not
+strictly loader accepted.
 
-Điều kiện mỗi run:
+Conditions for each quake:
 
-- Original description là chuỗi không rỗng, bằng **chính xác original name** trong
-  backup trước pilot. Missing, null, empty, independent hoặc conflicting đều bị loại.
-- Run chưa sửa phải khớp toàn bộ original snapshot, description và notes; run ID
-  cùng storage ID được pin. Trạng thái W&B phải `finished`; scientific
-  `execution_status` được giữ nguyên, kể cả các configuration có kết quả failed.
-- Display name mới bằng đúng tên scientific đã duyệt. Description quan sát sau
-  update chỉ được bằng original description hoặc proposed display name.
-- Notes, group/job type/tags, config, summary và mọi trường protected còn lại phải
-  khớp chính xác. Kiểm history không sampling, artifact references và file checksums
-  trước/sau từng update. Giá trị khác làm dừng, không tự rollback hoặc blind retry.
+- Original description is a non-empty string, by **accurate original name** in
+  pre-pilot backup. Missing, null, empty, independent or conflicting are all
+  excluded.
+- Unmodified run must match the entire original snapshot, description and notes;
+  run ID with battery-powered storage ID. The state W&B is true `finished`;
+  scientific `execution_status` is maintained, including configurations with
+  failed results.
+- The new display name is the correct scientific name. Observational description
+  after update can only be by original description or proposed display name.
+- Notes, group/job type/tags, config, summary and all other protected fields must
+  match correctly. No sampling history, artifact references and file checksums
+  before/after each update. Other values stop, not rollback or blind retry.
 
-Lệnh ghi tương lai chỉ dùng supported Public API: `run.name = target; run.update()`.
-Không set description/notes và không monkey-patch SDK. SDK có thể truyền lại nhiều
-trường trong request, vì vậy readback kiểm giá trị của toàn bộ protected snapshot.
-Journal ghi `retained_original` hoặc `changed_to_proposed_name` theo thực tế; trường
-hợp thứ hai là một thay đổi được đề xuất có chủ đích, không phải unchanged.
+The future recording command uses only the supported Public API:
+`run.name = target; run.update()`. No set description/notes and no monkey-patch SDK.
+The SDK can transfer multiple fields in a request, so readback checks the value of
+the entire protected snapshot. Journal records `retained_original` or
+`changed_to_proposed_name` as a matter of fact; the second case is an intentionally
+proposed change, not unchanged.
 
-`000nbee1` giữ baseline `bc77e773d71f80f9`; current name/description đã là
-`EXP03_full_CongressEW_TANGO_k36_seed42`. Candidate ghi rõ trạng thái này và đối
-chiếu halted snapshot, original prepared journal, history/artifact/file proofs.
-Trong preparation, nó **chưa verified theo Option F**. Chỉ sau approval mới và
-fresh checks mới ghi `reconciled_verified` vào **journal mới**. Không ghi vào journal
-cũ, không mutate/rollback để lặp pilot, không tính nó vào ba pilot mới.
+`000nbee1` keeps the baseline `bc77e773d71f80f9`; current name/description is already
+`EXP03_full_CongressEW_TANGO_k36_seed42`. Candidate records this status and compares
+halted snapshot, original prepared journal, history/artifact/file proofs. In
+preparation, it's not verified by Option F. It's only after the new approval and
+fresh checks that `reconciled_verified` enters the new **journal**. Not in the old
+journal, not mutate/rollback to replicate the pilot, not counting it into three new
+pilots.
 
-Chuẩn bị bundle chỉ đọc từ inventory đầy đủ đã tải bằng Public API:
+Prepare a read-only bundle from the full inventory loaded with Public API:
 
 ```powershell
 .\.venv\Scripts\python.exe scripts/organize_wandb_runs.py plan-option-f `
@@ -360,29 +393,33 @@ Chuẩn bị bundle chỉ đọc từ inventory đầy đủ đã tải bằng P
   --pilot-reconciliation-input <READ_ONLY_PILOT_INPUT_JSON> --test-results <PASSED_TEST_RESULTS_JSON>
 ```
 
-Không dùng `--allow-mutations` khi planning. Bundle có transition mapping CSV/JSON
-đủ mọi run, typed presence/value phân biệt missing/null/empty; original backup,
-journal và evidence được tham chiếu bằng hashes. Current inventory không thay
-baseline cũ. Manifest mới seal policy, mapping, original references, reconciliation,
-eligibility/exclusions, tests, source revision/bytes, SDK version, pilot plan và
-recovery limitations. Tests dùng API giả lập, không tạo remote test runs.
+Don't use `--allow-mutations` when planning. The bundle has transition mapping
+CSV/JSON for every run, typed presence/value distinction missing/null/empty;
+original backup, journal and evidence are referenced by hashes. Current inventory
+doesn't replace the old baseline. The new manifesto includes seal policy, mapping,
+original references, reconciliation, eligibility/exclusions, tests, source
+revision/bytes, SDK version, pilot plan and recovery limitations. Tests use a
+simulated API, not remote test runs.
 
-Sau **approval riêng**, người thực thi xác nhận writers đã dừng, kiểm manifest,
-source bytes và evidence hashes; reconcile pilot cũ; rồi gọi đường apply riêng
-với `--option-f --audit <NEW_CANDIDATE> --approved-manifest-sha256 <NEW_SHA256>`
-cùng `--allow-mutations --sessions-stopped --output <NEW_OPERATION_DIRECTORY>`.
-Mặc định chỉ ba run mới được pin trong `controlled_pilot_plan.json`; chạy lại
-không tự bắt đầu run thứ tư. `--continue-after-pilot` yêu cầu đủ ba success records
-và fresh fingerprint checks, sau đó tối đa 100 writes mỗi lần; có thể giảm bằng
-`--option-f-batch-size`. `verify --option-f` chỉ đọc remote, xuất báo cáo local
-dựa trên journal của operation Option F đã được approve.
+After private approval, the executor confirms that the writers have stopped,
+checked manifests, source bytes and evidence hashes; reconcile old pilots; then
+call the private application line with
+`--option-f --audit <NEW_CANDIDATE> --approved-manifest-sha256 <NEW_SHA256>` and
+`--allow-mutations --sessions-stopped --output <NEW_OPERATION_DIRECTORY>`. By
+default, only three rounds are charged in `controlled_pilot_plan.json`; running
+back does not automatically start the fourth round. `--continue-after-pilot`
+requires three success records and fresh fingerprint checks, then maximum 100
+writes each time; can be reduced by `--option-f-batch-size`. `verify --option-f`
+remote-only read, local report output based on the journal of operation Option F
+has been approved.
 
-Forward approval không cho phép rollback. `rollback --option-f` bị từ chối;
-reverse transition cần review và approval riêng cho cả name/description. Không
-có atomic compare-and-swap, nên vẫn cần writers dừng. Fingerprints không chứng
-minh toàn bộ artifact payload bytes, system-event history hay hosted Run All.
-EXP02 Grid gap, bảy failed scientific configurations và giới hạn chứng cứ Colab
-được giữ nguyên ở audit trước; không rerun hoặc upload để giải quyết trong task này.
+Forward approval does not allow rollback. `rollback --option-f` is rejected; reverse
+transition requires separate review and approval for both name/description. There's
+no atomic compare-and-swap, so we still need writers to stop. Fingerprints do not
+prove the entire artifact payload bytes, system-event history or hosted Run All.
+EXP02 Grid gaps, seven failed scientific configurations and limitations of Colab
+evidence remained intact in the previous audit; no reruns or uploads to resolve in
+this task.
 
 ## Revised executable: bounded SDK initialization retry
 

@@ -67,11 +67,12 @@ def with_controls(cells, experiment):
     ''', "A")
     controls = [
         _markdown('''
-            ### Cell B — source checkout, storage và kiểm tra trước khi chạy
+            ### Cell B—source checkout, storage and pre-run testing
 
-            Lấy đúng source revision trước khi import helper. Mount Drive nếu đã chọn;
-            fresh yêu cầu output mới, resume giữ scope/stage gốc. Không tạo scientific
-            output tại bước này. W&B được cấu hình tự động sau khi cài dependencies.
+            Get the source revision right before importing the helper. Mount Drive if
+            selected; fresh requires new output, resume retains the original
+            scope/stage. No scientific output at this stage. W&B is automatically
+            configured after dependencies are installed.
         '''),
         _code(bootstrap + f'''
 from src.notebook_controls import configure_run, prepare_storage
@@ -81,22 +82,24 @@ globals().update(_tango_control)
 prepare_storage(_tango_control)
 ''', "B"),
         _markdown('''
-            ### Shared setup — dependencies và dữ liệu
+            ### Shared setup—dependencies and data
 
-            Colab cài dependencies thực nghiệm từ `requirements-colab.txt`, giữ
-            Jupyter/kernel có sẵn, kiểm Python >=3.11 và pinned versions.
-            EXP01–04 chuẩn bị exact data assets; EXP05 sinh dữ liệu từ frozen config;
-            EXP06 giữ Wine và full UCI Optdigits. Nếu báo imported/installed khác nhau,
-            chọn **Runtime → Restart session**, rồi **Runtime → Run all** từ Cell A.
-            Chỉ chạy lại cell setup không nạp lại các thư viện cũ trong RAM.
+            Colab installs experimental dependencies from `requirements-colab.txt`,
+            keeps Jupyter/kernel available, checks Python >=3.11 and pinned versions.
+            EXP01–04 prepared exact data assets; EXP05 generated data from frozen
+            config; EXP06 kept Wine and full UCI Optdigits. If the imported/installed
+            message is different, select **Runtime → Restart session**, and then
+            **Runtime → Run all** from Cell A. Just run back the cell setup without
+            reloading old libraries in RAM.
         '''),
         _code(runtime, "setup"),
         _markdown('''
-            ### Cell C — historical bundle hoặc fresh/resume
+            ### Cell C—historical bundle or fresh/resume
 
-            Fresh/resume bỏ qua bundle. Historical review kiểm archive SHA256, manifest
-            anchor và producer/config/data/artifact chain. Producer chỉ được đọc để kiểm
-            identity; thuật toán luôn import từ current checkout.
+            Fresh/resume skipped the bundle. Historical review check the archive SHA256,
+            manifest anchor and producer/config/data/artifact chain. The producer is
+            read only to check identity; the algorithm is always imported from current
+            checkout.
         '''),
         _code('''
             from src.notebook_controls import prepare_artifacts
@@ -104,11 +107,11 @@ prepare_storage(_tango_control)
             BUNDLE_ID = _tango_control["BUNDLE_ID"]
         ''', "C"),
         _markdown('''
-            ### Cell D — source/environment và session receipt
+            ### Cell D—source/environment and session receipt
 
-            Ghi source thực tế, dirty status local, packages, config hashes và paths.
-            Receipt chỉ chứng minh session setup; local Run All và hosted Colab execution
-            cần evidence riêng. Source trên Colab phải đúng pin và sạch.
+            Write real source, dirty local status, packages, config hashes and paths.
+            Receipt only proves session setup; local Run All and hosted Colab execution
+            require separate evidence. Source on the Colab must be battery clean.
         '''),
         _code('''
             from src.notebook_controls import record_session
@@ -120,32 +123,34 @@ prepare_storage(_tango_control)
     cells[setup_index:setup_index + 1] = controls
     cells[1:1] = [
         _markdown('''
-            ## Run controls — cấu hình trước Run All
+            ## Run controls configured before Run All
 
-            Các cell A–E đã có sẵn; không cần copy cell từ hướng dẫn. Mặc định chạy
-            **fresh smoke**. Colab: điền `SOURCE_REF` bằng SHA40 đã push chứa notebook
-            và helper hiện tại. Local: chọn kernel `.venv`, có thể để source pin trống.
-            Chỉ chọn workflow/scope/storage ở Cell A; giữ nguyên scientific settings.
+            The A–E cells are available; no copy cell from the instruction manual is
+            required. I'm supposed to be running fresh smoke. Colab: fill `SOURCE_REF`
+            with SHA40 has pushed containing the current notebook and helper. Local:
+            select kernel `.venv`, which may leave the battery source blank. Just
+            select workflow/scope/storage in Cell A; keep the scientific settings.
 
-            Đổi `RUN_LABEL` cho mỗi fresh run. Resume giữ label, output root, source,
-            scope/stage và chỉ đổi `WORKFLOW="resume"`. Debug chỉ hỗ trợ fresh smoke.
-            Để trống project/entity: fresh dùng defaults tập trung cho campaign mới,
-            resume khôi phục destination đã lưu. Legacy resume thiếu destination
-            phải điền project/entity gốc; không tự chuyển sang project mới.
-            Full/Core/Extended phải chọn rõ ràng. W&B `auto` đọc `WANDB_API_KEY`
-            từ Colab Secrets (bật Notebook access) hoặc environment. Xác thực thành
-            công thì online; thiếu key/mất mạng thì offline. Project/entity ở Cell A.
-            Historical review không xác thực hay upload. Không ghi API key vào cell.
+            Change `RUN_LABEL` for each fresh run. Resume keeps the label, output
+            root, source, scope/stage and only changes to `WORKFLOW="resume"`. Debug
+            only supports fresh smoke. To empty project/entity: fresh use the focused
+            defaults for the new campaign, resume restore the saved destination.
+            Legacy resume lacks destination must be completed by the original
+            project/entity; does not automatically move to a new project.
+            Full/Core/Extended must be clearly selected. W&B`auto` read
+            `WANDB_API_KEY` from Colab Secrets or environment. Real success is
+            online; lack of keys is offline. Project/entity in Cell A. Historical
+            review not verified or uploaded. No API key is entered into the cell.
         '''), configuration,
     ]
     cells += [
         _markdown('''
-            ## Cell E — trạng thái và W&B tracking records
+            ## Cell E—status and W&B tracking records
 
-            Hiển thị counts, chế độ tracking thực tế, receipts và `.wandb` binaries.
-            Online gửi kết quả từ runner; cell này không upload lại các run cũ.
-            Historical bundles không kèm raw W&B directories. Smoke không thay full
-            scientific evidence. Bảo toàn outputs, receipt và tracking trước khi rời runtime.
+            Displays counts, actual tracking mode, receipts and `.wandb` binaries. Online
+            sends results from the runner; this cell does not re-upload old runes. Historical
+            bundles do not include raw W&B directories. Smoke doesn't replace full scientific
+            evidence. Secure outputs, receipts and tracking before leaving runtime.
         '''),
         _code('''
             from src.notebook_controls import summarize_run

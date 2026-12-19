@@ -30,47 +30,51 @@ def build_notebook():
         cells.append(nbf.v4.new_code_cell(dedent(source).strip()))
 
     markdown(r"""
-    # 1. Introduction — khám phá TANGO từng bước
+    # 1. Introduction—Discover TANGO by step
 
-    Notebook này giúp kiểm chứng và giải thích implementation độc lập của
+    This notebook helps verify and explain the independent implementation of
     **TANGO: Clustering with Typicality-Aware Nonlocal Mode-Seeking and Graph-Cut
-    Optimization** (Ma, Long và Meng, ICML 2025). Nguồn lý thuyết là
-    `paper/TANGO.pdf`; core algorithm được import từ `src/`, không cài đặt lại
-    trong notebook. Các hình dưới đây được tạo từ dữ liệu và output thực tế.
+    Optimization** (Ma, Long and Meng, ICML 2025). The theoretical source is
+    `paper/TANGO.pdf`; the core algorithm was imported from `src/`, not
+    reinstalled in the notebook. The images below are created from actual data
+    and output.
 
-    | Giai đoạn | Dòng xử lý | Paper |
+    | Stage | Processing line | Paper |
     |---|---|---|
     | Local Structure Exploration | KNN → weighted SNN A → density → leader/rank/B | Definition 1–4, Eq. (3)–(6) |
-    | Global Structure Exploration | Typicality → cắt dependency → modes/sub-clusters | Eq. (1)–(2), Algorithm 2 |
+    | Global Structure Exploration | Typicality → cutting dependency → modes/sub-clusters | Eq. (1)–(2), Algorithm 2 |
     | Global Similarity Exploration | Contracted graph → Kruskal PBSim → spectral → labels | Definition 5, Eq. (7), Algorithm 3 |
 
-    `k` xác định lân cận dùng để xây dựng cấu trúc địa phương. `n_modes` là số
-    sub-cluster thuật toán tự tìm sau khi cắt dependency. `n_clusters` là số cụm
-    cuối được yêu cầu ở bước aggregation; không dùng để chọn trước số mode.
-    Đây là debug/smoke experiment, không phải tái hiện chính xác Figure 4.
+    `k` defines the neighborhood used to construct a local structure. `n_modes`
+    is the number of algorithm sub-clusters that find themselves after cutting
+    dependency. `n_clusters` is the final cluster number required at the
+    aggregation step; not used for pre-selecting mode numbers. This is
+    debug/aptitude experiment, not re-exacted Figure correctly 4.
     """)
     markdown(r"""
     # 2. Environment setup and imports
 
-    **Local:** chọn kernel `.venv` trong VS Code hoặc mở bằng
-    `.\.venv\Scripts\python.exe -m jupyterlab`. Không cài lại thư viện từ notebook
-    trên máy local. Có thể chạy sạch và lưu output bằng:
+    **Local:** select kernel `.venv` in VS Code or open with
+    `.\.venv\Scripts\python.exe -m jupyterlab`. Do not reinstall the library from
+    your local notebook. Can run clean and save output as:
     `.\.venv\Scripts\python.exe scripts/execute_debug_notebook.py --runs 2`.
 
-    **Google Colab (CPU):** điền `SOURCE_REF` ở Cell A thành commit SHA đầy đủ đã
-    publish chứa notebook/helper mới và dùng setup chung bên dưới. Cell này clone đúng source
-    revision khi cần và cài **`requirements-colab.txt`** với các phiên bản đã pin;
-    Python phải >=3.11. Nếu runtime đã import phiên bản khác, restart runtime
-    sau khi cài. Không cần GPU. Trên local cũng dùng môi trường khớp cùng file
-    portable requirements; `requirements.txt` là Windows freeze tham khảo.
+    **Google Colab (CPU):** Fill `SOURCE_REF` in Cell A as a full SHA commit has published
+    containing the new notebook/helper and uses the common setup below. This cell clones the
+    correct source revision when needed and installs **`requirements-colab.txt`** with the
+    battery-operated versions; Python must >=3.11. If runtime has imported another version,
+    restart the runtime after installation. It doesn't need a GPU. Local also uses the
+    environment that matches file portable requirements; `requirements.txt` is Windows freeze
+    reference.
 
-    Setup in ra phiên bản thực tế và từ chối môi trường không khớp pins. Google
-    Colab **chưa được xác minh bằng lần chạy local**; chỉ ghi hosted execution
-    khi đã chạy thật trên Colab. Debug luôn thực hiện cấu hình smoke bên dưới
-    và tạo W&B run trong output directory mới theo cấu hình ở Cell A. Auto chọn
-    online khi xác thực được, còn lại offline. Kết quả debug không phải historical review.
-    Root tự tìm theo working directory/các thư mục cha; có thể đặt biến môi trường
-    `TANGO_PROJECT_ROOT` trỏ tới repository khi lưu notebook ở vị trí khác.
+    Setup to print the actual version and reject the environment that doesn't match the
+    pins. Google Colab ** has not been verified by local running**; only records hosted
+    execution when it is actually running on Colab. Debug always performs the smoke
+    configuration below and creates a W&B run in the new output directory as configured in
+    Cell A. Auto selects online when authenticated, remaining offline. The debug results
+    are not historical review. Root automatically searches for working directory/father
+    folders; it can set the environment variable `TANGO_PROJECT_ROOT` to refer to the
+    repository when saving a notebook elsewhere.
     """)
     cells.extend(environment_cells())
     code(r"""
@@ -131,10 +135,11 @@ def build_notebook():
     markdown(r"""
     # 3. Experiment configuration
 
-    Chỉnh tham số ở một cell này rồi **Restart kernel → Run All**. Hỗ trợ
-    `blobs`, `moons`, `circles`, `uneven_density`. Số cụm yêu cầu nằm trong cấu hình
-    thực nghiệm, không được lấy từ nhãn thật để truyền ngầm vào model.
-    Seed cố định cho dataset, spectral K-means và mọi sampling trực quan hóa.
+    Set the parameters in this cell and then restart kernel → run all. Support
+    `blobs`, `moons`, `circles`, `uneven_density`. The required clusters are in the
+    experimental configuration, not taken from the actual label to be inserted into
+    the model. Seed is fixed for dataset, spectral K-means and any visualized
+    sampling.
     """)
     code(r"""
     RANDOM_STATE = 42
@@ -172,10 +177,11 @@ def build_notebook():
     markdown(r"""
     # 4. Dataset and preprocessing
 
-    Min-Max normalization thực hiện **ngoài** TANGO, phù hợp Section 5.2.
-    Nhãn `y_true` chỉ dùng để vẽ ground truth và đánh giá. Không truyền nhãn vào
-    `fit`/`fit_predict`. Dữ liệu chiều 2 thuận tiện quan sát; các khoảng cách mà
-    thuật toán dùng là khoảng cách trên dữ liệu sau preprocessing.
+    Min-Max normalization is carried out ** outside** TANGO, according to
+    Section 5.2. The `y_true` tag is only used to draw ground truth and
+    evaluation. Do not label `fit`/`fit_predict`. Unidirectional Data 2 It's
+    convenient to observe; the distance that the algorithm uses is the distance
+    on data after preprocesing.
     """)
     code(r"""
     X_raw, y_true, dataset_cluster_count = make_validation_dataset(
@@ -194,16 +200,19 @@ def build_notebook():
     markdown(r"""
     # 5. KNN and shared nearest neighbors — Definition 1
 
-    Tính model một lần và đọc lại các kết quả trung gian ở các mục tiếp theo.
-    `TANGO.fit_predict` điều phối trực tiếp các hàm trong `src/`, trong đó
-    `src.similarity.build_similarity` xây A và lưu kết quả KNN để không tính lại.
-    Warning được thu lại **và hiển thị đầy đủ**, đồng thời ghi vào artifact.
+    Select the model once and re-read the intermediate results in subsequent
+    items. `TANGO.fit_predict` directly coordinates functions in `src/`, where
+    `src.similarity.build_similarity` builds A and saves the result KNN so as not
+    to recalculate. Warning is recorded and displayed in full, while recording
+    the artifact.
 
-    $N_k(x_i)$ không chứa chính $i$ nhưng vẫn chứa các mẫu khác có cùng tọa độ.
-    Tie khoảng cách chọn index nhỏ trước, kể cả tại biên k. Shared nearest
-    neighbors là $N_k(x_i)\cap N_k(x_j)$; chỉ xét similarity khi có quan hệ KNN
-    **ít nhất một chiều**. Hai điểm chia sẻ hàng xóm có thể cùng nằm trên cấu
-    trúc manifold; chỉ dùng khoảng cách trực tiếp khó mô tả đặc điểm này.
+    $N_k(x_i)$ does not contain the original $i$ but still contains other
+    samples with the same coordinates. Tie the distance selected from the first
+    small index, including at the edge. Shared nearest neighbors are
+    $N_k(x_i)\cap N_k(x_j)$; only consider similarity when there is a
+    relationship of KNN ** at least one direction**. Two neighboring sharing
+    points can be located together on a manifold structure; using only direct
+    distance it is difficult to describe this feature.
     """)
     code(r"""
     observed_warnings = []
@@ -258,13 +267,13 @@ def build_notebook():
     markdown(r"""
     # 6. Similarity matrix — Definition 1
 
-    Với mỗi cặp đủ điều kiện OR:
-    $$A_{ij}=\sum_{p\in N_k(x_i)\cap N_k(x_j)}
+    For each eligible OR pair: $$A_{ij}=\sum_{p\in N_k(x_i)\cap N_k(x_j)}
     \exp\left[-\left(\frac{d(p,x_i)+d(p,x_j)}{2d_{\max}}\right)^2\right].$$
-    $d_{\max}$ là maximum trên **các cạnh KNN toàn dataset**. Mỗi shared neighbor
-    đóng góp một exponential term tùy khoảng cách tới hai đầu mút; tổng có thể
-    lớn hơn 1. Không chia A cho maximum và không clip A. Core lưu CSR; heatmap
-    dưới đây chỉ densify một lát cắt nhỏ được giới hạn bởi `DISPLAY_POINTS`.
+    $d_{\max}$ is the maximum on **the sides of KNN throughout the dataset**.
+    Each shared neighbor contributes an exponential term depending on the
+    distance to the two ends; the sum can be greater than 1. No A divided by
+    maximum and no A clips. Core saves CSR; the heatmap below only densifies a
+    small slice limited by `DISPLAY_POINTS`.
     """)
     code(r"""
     symmetry_difference = A - A.T
@@ -294,12 +303,13 @@ def build_notebook():
     markdown(r"""
     # 7. Density estimation — Definition 2, Equation (3)
 
-    Lấy $k$ similarity lớn nhất **trên toàn hàng A**, không lấy mặc định $k$
-    Euclidean neighbors. Các phần tử thiếu là 0. Gọi tổng đó là $s_i$ thì
-    $\rho_i=s_i/\max_j s_j$. Chia maximum giữ tỷ lệ mật độ tương đối và cho
-    $\rho\in[0,1]$, maximum bằng 1 khi graph có similarity dương. Đây không phải
-    Min-Max scaling của density. Hàng A có thể chứa reverse-KNN neighbors mà
-    không thuộc danh sách KNN ban đầu của điểm đó.
+    Take the largest $k$ similarity ** over a whole A**, not taking the default
+    $k$ Euclidean neighbors. The missing element is 0. Call that total $s_i$
+    then $\rho_i=s_i/\max_j s_j$. Divide maximum holds the relative density
+    ratio and for $\rho\in[0,1]$, maximum is equal to 1 when the graph has
+    positive similarity. This is not the Min-Max scaling of density. Rows A can
+    contain reverse-KNN neighbors that are not in the original KNN list of that
+    point.
     """)
     code(r"""
     density_table = pd.DataFrame({"Point": np.arange(len(X)), "Density": rho})
@@ -322,15 +332,16 @@ def build_notebook():
     markdown(r"""
     # 8. Leader, rank and dependency graph — Definitions 3–4, Equations (4)–(6)
 
-    Leader của $i$ là điểm có similarity lớn nhất trong các ứng viên
-    $\rho_j>\rho_i$, $A_{ij}>0$; chỉ có tối đa một leader. Không chọn theo
-    maximum density. Rank là vị trí của leader trong **mọi** neighbor có similarity
-    dương, kể cả những điểm không đủ density. Tie similarity chọn index tăng dần.
-    $$B_{i,\mathrm{leader}(i)}=\exp[-(\mathrm{rank}(i)/\max\mathrm{rank})^2].$$
-    Maximum rank dùng chung toàn dataset. Rank thay cho giá trị similarity nhằm
-    giảm thiên vị phụ thuộc vào vùng dày. Mọi cạnh tăng density nghiêm ngặt nên
-    không thể quay về điểm cũ để tạo directed cycle. Các điểm không có leader có
-    rank=weight=0. Hàm vẽ dưới chỉ vẽ mũi tên, không tính dependency.
+    The leader of $i$ is the point with the greatest similarity among candidates
+    $\rho_j>\rho_i$, $A_{ij}>0$; there is only a maximum of one leader. Not
+    selected by maximum density. Rank is the leader's position in every neighbor
+    with a positive similarity, including points of insufficient density. The
+    similarity tie selects an increasing index.
+    $$B_{i,\mathrm{leader}(i)}=\exp[-(\mathrm{rank}(i)/\max\mathrm{rank})^2].$$Maximum
+    rank for the entire dataset. Rank instead of the similarity value to reduce
+    bias depends on thickness. Each edge increases in strict density so you can't
+    go back to the old point to create a directed cycle. Points without a leader
+    have rank=weight=0. The drawing below is arrow drawing, not dependency.
     """)
     code(r"""
     has_leader = leaders >= 0
@@ -364,14 +375,15 @@ def build_notebook():
     markdown(r"""
     # 9. Typicality — Equations (1)–(2), Theorems 1–2, Algorithm 2
 
-    $$T_i=\rho_i+\sum_j B_{ji}T_j,\qquad T=B^\top T+\rho.$$
-    Mỗi điểm tích lũy density của chính nó và đóng góp đã có trọng số từ toàn bộ
-    descendants thông qua cây dependency. Duyệt density tăng dần đảm bảo $T_i$
-    đã đầy đủ trước khi truyền tới leader. Sau khi sort $O(n\log n)$, propagation
-    cần $O(n)$; không cần matrix inversion hoặc PageRank lặp. Strict-density DAG
-    làm B nilpotent, nên $I-B^\top$ khả nghịch (Theorem 1). Typicality có thể lớn
-    hơn 1 và không được chuẩn hóa trong core. Density mô tả tập trung địa phương,
-    typicality còn phản ánh cấu trúc toàn basin.
+    $$T_i=\rho_i+\sum_j B_{ji}T_j,\qquad T=B^\top T+\rho.$$ Each point
+    accumulates its own density and contributes weighted from all descendants
+    through the dependency tree. Increased over-density ensures that $T_i$ is
+    full before transferring to the leader. After sorting $O(n\log n)$,
+    propagation needs $O(n)$; no matrix inversion or repeated PageRank is
+    required. Strict-density DAG is B nilpotent, so $I-B^\top$ is invertible
+    (theorem 1). The typicality can be greater than 1 and is not standardized in
+    the core. Density describes the local concentration, typicality also reflects
+    the entire basin structure.
     """)
     code(r"""
     B = build_dependency_matrix(leaders, model.weights_)
@@ -396,18 +408,19 @@ def build_notebook():
     axes[2].scatter(rho, typicality, s=POINT_SIZE, alpha=.7)
     axes[2].set(title="Local density vs global typicality", xlabel="rho", ylabel="T")
     finish_figure(fig, "06_typicality")
-    display(Markdown("Residual nhỏ và phép kiểm tra phương trình trả về **" +
-                     str(typicality_equation_holds) + "**; đây là kết quả tính từ output thực tế."))
+    display(Markdown("Small residual. The equation check returned **" +
+                     str(typicality_equation_holds) + "** for the computed outputs."))
     """)
     markdown(r"""
     # 10. Typicality-aware mode-seeking — Section 4.3, Algorithm 2
 
-    Giữ cạnh $i\to j$ khi $T_i<T_j$. Nếu $T_i\geq T_j$, $j$ có confidence thấp
-    hơn hoặc bằng $i$ nên không còn đại diện phù hợp: cắt cạnh và tạo mode tại $i$.
-    Điểm ban đầu không có leader cũng là mode. Typicality tính trên graph gốc
-    **một lần trước khi cắt**, không cập nhật sau từng cạnh. `leaders_` giữ nguyên;
-    `parents_` lưu graph đã cắt. Đi ngược thứ tự density để gán root sau khi parent
-    đã biết root. Mỗi điểm nhận đúng một mode và một sub-label liên tục.
+    Hold $i\to j$ when $T_i<T_j$. If $T_i\geq T_j$, $j$ has a lower confidence than
+    or equal to $i$ then there should no longer be an appropriate representation:
+    cut the edge and create mode at $i$. The starting point without a leader is
+    also mode. The typicality is calculated on the original graph ** once before
+    cutting**, not updated after each edge. `leaders_` remains; `parents_` saved
+    the cut graph. Go back to the density sequence to assign roots after the parent
+    knows the root. Each receiving point has a mode and a continuous sub-label.
     """)
     code(r"""
     cut_points = np.flatnonzero(has_leader & (model.parents_ == -1))
@@ -436,21 +449,24 @@ def build_notebook():
     markdown(r"""
     # 11. Path-based similarity — Definition 5, Equation (7), Algorithm 3, Appendix A.2
 
-    Co mỗi sub-cluster thành một vertex. Với mỗi cạnh A nối hai sub-cluster khác
-    nhau, dùng $C(i,j)=A_{ij}\rho_i\rho_j$; ưu tiên kết nối qua vùng có mật độ cao.
-    Nhiều cạnh giữa cùng cặp vertex chỉ cần giữ maximum: thay cạnh yếu bằng cạnh
-    mạnh không làm giảm bottleneck của bất kỳ đường đi nào trên graph đã co.
-    $$\operatorname{PBSim}(u,v)=\max_{P:u\leadsto v}\min_{e\in P} C(e).$$
-    Đây là maximum bottleneck/widest path, không phải tổng shortest-path distance.
-    Kruskal xét cạnh giảm dần; khi hai thành phần lần đầu được nối ở weight w,
-    mọi cặp vertex ở hai phía có PBSim=w. DSU hỗ trợ tìm và hợp nhất thành phần.
-    PBSim dense có chi phí bộ nhớ $O(q^2)$, kể cả khi A sparse.
+    Combine each sub-cluster into a vertex. With each edge A connecting two
+    different sub-clusters, use $C(i,j)=A_{ij}\rho_i\rho_j$; prioritize the
+    connection over high density areas. Many edges between the same vertex pairs
+    just keep maximum: instead of weak with strong edges do not reduce the
+    bottleneck of any path on the curved graph.
+    $$\operatorname{PBSim}(u,v)=\max_{P:u\leadsto v}\min_{e\in P} C(e).$$ This is
+    maximum bottleneck/widest path, not total shortest-path distance. Kruskal
+    considers the decreasing edge; when the first two components are connected at
+    weight w, each pair of vertex on both sides has PBSim=w. DSU supports finding
+    and integrating components. PBSimdense has memory cost $O(q^2)$, even if A is
+    sparse.
 
-    **Ambiguity:** paper đặt cạnh nội cụm bằng 1 nhưng A có thể lớn hơn 1. Vì vậy
-    contraction không luôn tương đương với cách đọc literal path giữa các mode
-    trong graph gốc. Mặc định giữ nguyên $C\geq1$ và dùng contracted graph theo
-    Appendix A.2; không lọc cạnh liên cụm chỉ vì weight đúng 1. Xem
-    `docs/implementation_notes.md` và unit test phản ví dụ.
+    **Ambiguity:** paper places the inside of the cluster at 1 but A can be
+    larger than 1. So the contraction is not always equivalent to reading the
+    literal path between modes in the original graph. Default keeps $C\geq1$ and
+    uses contracted graphs according to Appendix A.2; does not filter the cluster
+    edge just because the weight is right 1. See `docs/implementation_notes.md`
+    and unit test counterexamples.
     """)
     code(r"""
     edges = model.intercluster_edges_
@@ -506,19 +522,21 @@ def build_notebook():
     markdown(r"""
     # 12. Spectral clustering — Section 4.4, Algorithm 3
 
-    Mỗi vertex là một sub-cluster, affinity $W=\mathrm{PBSim}$. Degree
-    $D_{ii}=\sum_j W_{ij}$ và normalized Laplacian
-    $L_{sym}=D^{-1/2}(D-W)D^{-1/2}$. Spectral embedding lấy các eigenvectors
-    tương ứng eigenvalues nhỏ; K-means trong spectral space tạo nhãn mode.
-    Implementation thực tế dùng `SpectralClustering(affinity="precomputed")`
-    trên PBSim, không chạy trực tiếp trên X và không tạo RBF mới.
+    Each vertex is a sub-cluster, affinity $W=\mathrm{PBSim}$. Degree
+    $D_{ii}=\sum_j W_{ij}$ and normalized Laplacian
+    $L_{sym}=D^{-1/2}(D-W)D^{-1/2}$. Spectral embedding takes the eigenvectors
+    corresponding to small eigenvalues; K-means in spectral space create mode
+    labels. Implementation actually uses
+    `SpectralClustering(affinity="precomputed")` on PBSim, does not run directly
+    on X and does not create a new RBF.
 
-    Hình eigenvectors bên dưới là **phép tính phục vụ giải thích**, không được
-    coi là embedding nội bộ chính xác của scikit-learn. Quy ước cho isolated
-    vertices ở đây do `scipy.sparse.csgraph.laplacian` quyết định. Các graph không
-    liên thông có nhiều zero eigenvalues; partition có thể nhạy với solver và seed.
-    Khi q bằng số cụm, model gán một cụm cho mỗi sub-cluster; khi yêu cầu 1 cụm
-    thì không cần spectral decomposition. Không tạo thêm mode nếu q nhỏ hơn yêu cầu.
+    The eigenvectors below are **character-serving explanations**, not considered to
+    be an accurate internal embedding of scikit-learn. The convention for isolated
+    vertices here is decided by `scipy.sparse.csgraph.laplacian`. Uninterruptible
+    graphs have many zero eigenvalues; partitions can be sensitive to solvers and
+    seeds. When q equals the cluster number, the model assigns a cluster to each
+    sub-cluster; when requesting 1 cluster there is no need for spectral
+    decomposition. Do not create additional modes if q is less than required.
     """)
     code(r"""
     degree = model.pbsim_.sum(axis=1)
@@ -544,13 +562,14 @@ def build_notebook():
     finish_figure(fig, "09_spectral_explanation")
     """)
     markdown(r"""
-    # 13. End-to-end TANGO — kiểm tra consistency
+    # 13. End-to-end TANGO—Check the consistency
 
-    Model đã được fit một lần ở mục 5. Các mục 6–12 phân tích cache của cùng model.
-    Chỉ tính lại các phép kiểm tra rẻ (typicality, roots, contracted Kruskal) để
-    đối chiếu kết quả module với class điều phối; không lặp lại KNN/SNN. Nhãn cuối
-    của một điểm là `mode_labels_[sub_labels_[i]]`. Ba biểu đồ dùng cùng tọa độ,
-    kích thước điểm và aspect ratio; nhãn cụm có thể hoán vị giữa các lần chạy.
+    The model has been fitted once at 5. The 6–12 entries analyze the cache of the
+    same model. Only recalculate cheaper tests (typicality, roots, contracted
+    Kruskal) to compare module results with co-ordinated classes; do not repeat
+    KNN/SNN. The end of a point is `mode_labels_[sub_labels_[i]]`. Three charts use
+    the same coordinates, point size and aspect ratio; cluster labels can vary
+    between runs.
     """)
     code(r"""
     independently_checked_typicality = compute_typicality(rho, leaders, model.weights_)
@@ -577,14 +596,15 @@ def build_notebook():
     markdown(r"""
     # 14. Evaluation and reproducibility
 
-    ARI và NMI bất biến khi hoán vị nhãn. ACC dùng Hungarian matching tối ưu giữa
-    predicted clusters và ground-truth classes; classification accuracy trực
-    tiếp không phù hợp. NMI dùng arithmetic normalization. Metrics được lưu ở
-    dạng số thực, chỉ nhân 100 để hiển thị phần trăm. Runtime phụ thuộc máy và
-    số thread, không phải bằng chứng tái hiện thời gian trong paper.
+    ARI and NMI are invariant when labeling. ACC uses Hungarian optimal matching
+    between predicted clusters and ground-truth classes; direct classification
+    accuracy does not match. NMI uses arithmetic normalization. Metrics are
+    stored as real numbers, only multiplied by 100 to display percentages.
+    Runtime depends on the machine and thread number, not proof of time in paper.
 
-    Fit lần thứ hai chỉ phục vụ kiểm tra cùng configuration/seed trong môi trường
-    local hiện tại; không chứng minh bitwise reproducibility xuyên hệ điều hành.
+    The second fit only serves to test the same configuration/seed in the current
+    local environment; it does not demonstrate bitwise reproducibility across
+    operating systems.
     """)
     code(r"""
     metrics = evaluate_clustering(y_true, y_pred)
@@ -620,22 +640,22 @@ def build_notebook():
     error_indices = np.flatnonzero(aligned != true_inverse)
     print("Hungarian-aligned error indices:", error_indices.tolist())
     display(Markdown(
-        f"Kết quả thực tế: **{q} sub-clusters** được gộp thành **{np.unique(y_pred).size} cụm**, "
+        f"The run merged **{q} sub-clusters** into **{np.unique(y_pred).size} clusters**. "
         f"ARI={metrics['ARI']:.4f}, NMI={metrics['NMI']:.4f}, ACC={metrics['ACC']:.4f}. "
-        f"Sau matching có **{len(error_indices)} điểm sai**. "
-        "Nếu có sai lệch, cần xem vị trí các điểm sai, dependency còn giữ và PBSim; "
-        "không thể suy ra nguyên nhân chỉ từ ba metric."
+        f"After label matching, **{len(error_indices)} points** are misclassified. "
+        "To investigate discrepancies, inspect the misclassified points, retained dependencies, and PBSim. "
+        "The three metrics alone do not identify a cause."
     ))
     """)
     markdown(r"""
     # 15. Mathematical validation summary
 
-    Mọi trạng thái dưới đây tính từ output thực tế. Kiểm tra DAG bằng graph gốc
-    độc lập với việc strict density ascent đã đủ suy ra DAG về mặt lý thuyết.
-    Mỗi mode phải có parent=-1 và mỗi sub-cluster chứa đúng một mode. Không có
-    assert metric phải đạt số liệu paper; chỉ assert mathematical invariants và
-    consistency. JSON lưu environment, config, warning, metrics và kết quả kiểm
-    chứng để có thể đối chiếu lần chạy sau.
+    All of the states below are based on actual output. Testing DAG with an
+    independent root graph with strict density ascent was sufficient to infer
+    DAG theoretically. Each mode must have parent=-1 and each sub-cluster
+    contains exactly one mode. No metric assert must reach the paper data; only
+    assert mathematical invariants and consistency. JSON saves the environment,
+    config, warning, metrics and test results so that it can match next run.
     """)
     code(r"""
     original_dependency_graph = nx.DiGraph()
@@ -693,12 +713,13 @@ def build_notebook():
     markdown(r"""
     # 16. W&B tracking
 
-    Ghi ARI/NMI/ACC, typicality residual, scientific invariants, seed, dataset,
-    hyperparameters, source identity và numerical environment của lần chạy này.
-    Utilities provenance/environment dùng chung với experiment runners. Mỗi
-    Run All cần output directory mới (`TANGO_DEBUG_OUTPUT` nếu đặt); không tái
-    sử dụng hay ghi đè tracking lịch sử. Cell A chọn auto/online/offline/disabled,
-    project và entity; auto xác thực Colab Secrets và giữ offline khi không có key.
+    Write ARI/NMI/ACC, residual typicality, scientific invariants, seed, dataset,
+    hyperparameters, source identity and numerical environment of this run.
+    Utilities provenance/environment shared with experiment runners. Each Run All
+    requires a new output directory (`TANGO_DEBUG_OUTPUT` if set); no reuse or
+    historical tracking override. Cell A selects auto/online/offline/disabled,
+    project and entity; auto-authenticates Colab Secrets and keeps offline when
+    there is no key.
     """)
     code(r"""
     import hashlib
@@ -773,27 +794,29 @@ def build_notebook():
     markdown(r"""
     # 17. Conclusion and next steps
 
-    Phần kết luận động ở cell cuối chỉ dựa trên lần chạy này. Kiểm thử local
-    không xác nhận mọi dataset, mọi phiên bản thư viện, out-of-sample prediction
-    hoặc Google Colab. Appendix C.7.2 mô tả trường hợp disparity density cực lớn
-    khiến low-density points giữ dependency sai. Hai ambiguity cần nhớ khi vấn
-    đáp: tie-breaking không do paper quy định; co graph với cạnh nội cụm 1 không
-    luôn tương đương literal Definition 5 nếu cạnh liên cụm lớn hơn 1.
+    The dynamic conclusion in the last cell is based only on this run. Local
+    testing doesn't validate every dataset, every version of the library,
+    out-of-sample prediction or Google Colab. Appendix C.7.2 describes cases
+    where extreme density disparities cause low-density points to hold false
+    dependencies. Two ambiguities should be kept in mind when answering the
+    question: tie-breaking is not done by paper prescriptions; a co graph with
+    an inner cluster edge 1 does not always correspond to literal Definition 5
+    if the intercluster edge is larger than 1.
 
-    Trước main benchmark: xem `docs/results_and_limitations.md`, kiểm tra các warning,
-    xác minh môi trường Colab và dữ liệu/hyperparameters, rồi mới bổ sung baseline,
-    ablation theo phạm vi đồ án và deliberate W&B publication. Implementation chính thức chưa được dùng
-    để đối chiếu; không suy diễn rằng kết quả đã khớp reference code.
+    Before the main benchmark: view `docs/results_and_limitations.md`, check the warnings, verify the
+    Colab environment and data/hyperparameters, then add baseline, ablation by project scope and
+    deliberate W&B publication. The official implementation has not been used for comparison; it is not
+    inferred that the result matches the reference code.
     """)
     code(r"""
     passed_count = sum(invariants.values())
     display(Markdown(
-        f"Đã kiểm chứng **{passed_count}/{len(invariants)} invariants/checks**, "
+        f"**{passed_count}/{len(invariants)} checks passed**, with "
         f"maximum typicality residual **{max_residual:.3e}**. "
-        f"Số warning được ghi nhận: **{len(observed_warnings)}**. "
-        f"Partition ARI giữa hai lần fit cùng seed: **{reproducibility_ari:.6f}**. "
-        "Các output và JSON được tạo từ core implementation hiện tại. "
-        "Đây là xác nhận cho cấu hình đang hiển thị, không phải tuyên bố benchmark tổng quát."
+        f"Warnings observed: **{len(observed_warnings)}**. "
+        f"Partition ARI between the two fits at the same seed: **{reproducibility_ari:.6f}**. "
+        "The current core implementation produced these outputs and JSON files. "
+        "These checks apply to the configuration shown."
     ))
     print("Validation artifact:", RESULTS_DIR / "notebook_validation.json")
     """)

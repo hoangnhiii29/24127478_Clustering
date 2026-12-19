@@ -1,17 +1,20 @@
-# EXP06 — Phân tích kết quả thực tế
+# EXP06 results and interpretation
 
-Phân tích dựa trên full artifacts trong `results/exp06/full/`, không dùng smoke
-làm benchmark. Đã chạy đủ 434 search configurations và 40 repeat runs:
-448 completed, 26 invalid do q<C, không failed/pending. Verifier kiểm tra 474
-checkpoint và tính lại internal metrics cho toàn bộ 448 completed partitions,
-cùng external metrics, preprocessing, sampling, plan và selections.
+This analysis uses the full artifacts in `results/exp06/full/`. The
+434 search configurations and 40 repeats yielded 448 completed runs
+and 26 invalid configurations with $q<C$. None failed or remained pending.
+The verifier checked all 474 checkpoints, recomputed internal and external
+metrics for the 448 completed partitions, and checked preprocessing,
+sampling, the plan, and the selections.
 
-## Kết quả TANGO và so sánh baseline — RQ1/RQ2
+## TANGO and baseline results — RQ1/RQ2
 
-Bảng 1. Cấu hình TANGO đã khóa; mean của năm seeds, external metrics theo %.
-SD hiển thị 0.00 ở độ chính xác hai chữ số cho cả bốn hàng; raw CSV giữ các
-sai số floating point cỡ 10⁻¹⁶. A là oracle label-informed; B là label-free
-hyperparameter selection với known cluster count. Đây không phải held-out test.
+Table 1 gives the mean over five seeds at each locked TANGO setting.
+External metrics are percentages. The four standard deviations round
+to 0.00 at two decimal places, and the raw CSV retains floating-point
+differences of order 10⁻¹⁶. Protocol A uses a label-informed oracle.
+Protocol B selects hyperparameters without pointwise labels and assumes
+a known cluster count. Both evaluate the same data used for selection.
 
 | Dataset | Protocol | k | ARI | NMI | ACC | Silhouette | Modes |
 |---|---|---:|---:|---:|---:|---:|---:|
@@ -20,124 +23,125 @@ hyperparameter selection với known cluster count. Đây không phải held-out
 | Optdigits | A | 24 | 88.87 | 91.13 | 94.43 | 0.166569 | 95 |
 | Optdigits | B | 73 | 83.22 | 88.12 | 88.90 | 0.167125 | 33 |
 
-TANGO có chất lượng cao trên hai datasets ngoài Table1, nhưng không đứng đầu
-mọi trường hợp. Trên Wine, Ward đạt ARI93.10/NMI90.86/ACC97.75, tốt hơn TANGO
-ở cả A/B. TANGO và KNN-SC có cùng ba external metrics ở từng protocol; chỉ số
-bằng nhau không tự chứng minh partitions giống nhau. K-means đạt mean
-ARI86.26±0.82 qua năm seeds: một baseline đơn giản vẫn khá cạnh tranh.
-Không có bằng chứng rằng Wine cần một thuật toán phức tạp để đạt kết quả tốt.
+On Wine, Ward exceeded TANGO under both protocols, with ARI 93.10,
+NMI 90.86, and ACC 97.75. TANGO and KNN-SC matched on all three
+external metrics within each protocol. Partition identity requires a
+direct comparison. K-means achieved a mean ARI of 86.26 ± 0.82 over
+five seeds, so simple baselines also performed well on Wine.
 
-Trên Optdigits, TANGO tốt nhất trong năm phương pháp đã chạy theo cả ba
-external metrics, cho cả A và B. Với A, KNN-SC k12 đạt ARI86.70/NMI91.11/
-ACC92.37; TANGO hơn khoảng 2.17 ARI points và 2.06 ACC points, nhưng NMI
-chỉ hơn khoảng 0.013 point. Chênh lệch NMI rất nhỏ, không nên diễn giải thành
-một ưu thế thực tế lớn. Với B, TANGO hơn KNN-SC k100 khoảng 4.96 ARI points
-trong repeated evaluation. Đây là so sánh mô tả trên hai datasets, không phải
-bằng chứng statistical superiority phổ quát.
+On Optdigits, TANGO led all five evaluated methods on all three external
+metrics under both protocols. In A, KNN-SC at `k=12` achieved ARI 86.70,
+NMI 91.11, and ACC 92.37. TANGO led by about 2.17 ARI points and 2.06
+ACC points, with a smaller NMI gap of about 0.013 point. In repeated
+evaluation under B, TANGO led KNN-SC at `k=100` by about 4.96 ARI points.
+These descriptive results apply to the two evaluated datasets.
 
-Wine DBSCAN đã chạy đủ 15 candidates nhưng không candidate nào đồng thời đạt
-coverage≥90%, ít nhất hai non-noise clusters và Silhouette hợp lệ. Vì vậy không
-có hàng selected score ở cả A/B; không gán score0 và không tự mở rộng grid sau
-khi xem kết quả. Trên Optdigits, DBSCAN B chọn hai clusters, ARI khoảng0.01%,
-dù coverage98.36%. Kết luận này chỉ áp dụng grid đã cố định, không chứng minh
-DBSCAN luôn kém trên các datasets này.
+All 15 Wine DBSCAN candidates ran. None simultaneously achieved coverage
+≥90%, at least two non-noise clusters, and valid Silhouette. Neither
+protocol therefore has a selected Wine DBSCAN score. On Optdigits,
+Protocol B selected two clusters with ARI of about 0.01% and coverage
+of 98.36%. These outcomes apply to the fixed search grid.
 
-## Đặc điểm dữ liệu và trường hợp không phù hợp — RQ3
+## Dataset characteristics and failure cases — RQ3
 
-Wine giữ đủ 13 chemical features có thang đo khác nhau; Min-Max tránh để
-feature có trị số lớn áp đảo Euclidean distance chỉ do đơn vị đo. Đây là lý do
-thiết kế, chưa phải ablation chứng minh normalization tạo mức cải thiện cụ thể.
-Optdigits giữ đủ 64 pixel features, hai cột hằng0/39 và toàn5.620 rows. Không
-dataset nào có duplicate feature vectors. EDA/PCA chỉ mô tả, không làm input
-clustering hoặc thay grid. Không thể quy toàn bộ khác biệt chất lượng/runtime
-cho n hoặc d vì phân phối, density, hình dạng và số lớp đều khác.
+Wine uses all 13 chemical features. Featurewise Min–Max scaling limits
+differences in influence on Euclidean distance due to units of measurement.
+This is a design rationale. Optdigits retains all 64 pixel features,
+including constant columns 0 and 39, and all 5,620 rows. Both datasets have
+distinct feature vectors. Exploratory analysis and PCA are descriptive.
+Quality and runtime can also depend on distributions, densities, geometry,
+and class counts, in addition to sample and feature counts.
 
-Optdigits cho thấy cụ thể sự trộn lớp8/9: tỷ lệ các cặp cross-class8–9 cùng
-cluster là23.51% ở A và65.34% ở B. Đây là tỷ lệ cặp, không phải tỷ lệ ảnh sai.
-Hungarian matching gán406/562 ảnh lớp9 đúng class-matched group ở A (72.24%),
-nhưng chỉ139/562 ở B (24.73%). Những con số này mô tả disagreement giữa
-partition và nhãn, không phải lỗi của một supervised classifier. Các ảnh
-đại diện được chọn sau clustering trong figures07, không dùng để tune k.
+On Optdigits, 23.51% of cross-class 8–9 pairs share a cluster under A,
+and 65.34% under B. Hungarian matching places 406 of 562 class-9 images
+(72.24%) in the class-matched cluster under A and 139 of 562 (24.73%)
+under B. These measures describe pairwise mixing and partition agreement
+with the labels. Figure 07 shows representative images selected after
+clustering.
 
-Purity theo independent-majority labels của sub-clusters là97.74% ở A và
-96.83% ở B, trong khi final Hungarian ACC là94.43%/88.90%. Purity là một upper
-bound cho partition chỉ được gộp tiếp; không phải ACC đo bằng Hungarian và
-không thể dùng như score baseline. Gap cho thấy mode partition và bước gộp
-đều đáng khảo sát thêm, nhưng không tách riêng được lỗi của PBSim, spectral
-aggregation hay một cơ chế density cụ thể. Không tự gán mọi failure cho C.7.2.
+Sub-cluster majority-label purity was 97.74% under A and 96.83% under B.
+Final Hungarian ACC was 94.43% and 88.90%, respectively. Purity is an
+upper bound for the accuracy attainable by merging indivisible
+sub-clusters. The gap leaves room to investigate both mode formation
+and merging. It does not isolate PBSim, spectral aggregation, or a
+particular density mechanism as the cause.
 
-## Độ nhạy k — RQ4
+## Neighborhood sensitivity — RQ4
 
-Wine có73/99 k hợp lệ;26 k còn lại chỉ tìm được một hoặc hai modes cho C3.
-Đặc biệt, tăng k không bảo đảm mode count giảm đơn điệu hoặc quality ổn định:
-các k82/90 vẫn có partition cuối nhưng ARI thấp, trong khi nhiều k lân cận
-invalid. Trong các k≥50 có score, ARI trải45.17–91.49%. Vùng35–55 nằm trong
-2 percentage points của best ARI, nhưng điều đó không kéo dài đến toàn vùng
-k lớn. Figure03 hiển thị invalids bằng gaps, không thay bằng score0.
+On Wine, 73 of 99 neighborhood sizes were feasible. The other 26
+produced only one or two modes for $C=3$. At `k=82` and `k=90`,
+TANGO produced a final partition with low ARI, while many nearby
+settings were infeasible. At scored `k≥50` settings, ARI ranged from
+45.17% to 91.49%. The range 35–55 was within two percentage points of
+the best ARI. Figure 03 shows infeasible settings as gaps.
 
-Optdigits có99/99 k hợp lệ; ở k≥50, ARI vẫn dao động74.66–87.70%. Vùng32–39
-nằm trong2 points của best observed ARI; một số k rời rạc khác cũng đạt mức
-này. Không quan sát được bảo đảm ổn định khi k tăng trên toàn dãy. Đây là
-đánh giá descriptive từ single-seed sweep, không có confidence bands hay
-multi-seed sweep giả. C.5 là xu hướng thực nghiệm của paper, không phải định lý.
+On Optdigits, all 99 settings were feasible. At `k≥50`, ARI ranged from
+74.66% to 87.70%. The range 32–39 and some isolated settings elsewhere
+came within two points of the best observed ARI. This single-seed
+sweep is descriptive. The trend in Appendix C.5 is also empirical.
 
-## Chọn hyperparameter không dùng pointwise labels — RQ5
+## Hyperparameter selection without pointwise labels — RQ5
 
-B chọn k khác A trên cả hai datasets. ARI gap A−B là3.1170 points trên Wine
-và5.6528 points trên Optdigits, giống nhau giữa selection stage và repeated
-means ở độ chính xác hiện tại. Silhouette chỉ tăng khoảng0.000682 và0.000556
-tương ứng. Tăng internal score nhỏ vẫn có thể đi cùng giảm external quality
-đáng chú ý. Với Optdigits, Silhouette là estimated score từ cùng2.000 indices;
-chưa đo uncertainty do thay sampling seed, nên không coi ranking gần nhau là
-chắc chắn bền vững. Dù B vẫn cho TANGO chất lượng khá, nó chưa thay thế được
-oracle và không chứng minh một phương pháp tự động chọn k mới.
+B selects a different `k` from A on both datasets. The A-minus-B ARI
+gap is 3.1170 points on Wine and 5.6528 on Optdigits in both selection
+and repeated evaluation at the reported precision. Silhouette increased
+by about 0.000682 and 0.000556, respectively. A small improvement in
+the internal score can accompany a noticeable loss of external agreement.
+Optdigits Silhouette uses the same 2,000 sampled indices throughout.
+Sensitivity to the sampling seed remains unmeasured, so close rankings
+require caution.
 
-B vẫn được cung cấp C cho TANGO/KNN-SC/K-means/Agglomerative. DBSCAN không
-bị ép về C. Cần giữ đúng tên known-cluster-count protocol, tránh tuyên bố
-pipeline hoàn toàn không có thông tin về cấu trúc lớp.
+B still supplies $C$ to TANGO, KNN-SC, K-means, and agglomerative
+clustering. DBSCAN chooses its own cluster count. B therefore evaluates
+internal selection at a known cluster count where the method requires it.
 
-## Modes, compression và tính toán — RQ6
+## Modes, compression, and computational cost — RQ6
 
-Wine A/B đều có q=C=3, nên final partition chính là mode-centered sub-clusters,
-không cần spectral merging. Có hai original roots và một dependency bị cắt.
-Điều này cũng giải thích vì sao thay seed không tạo variation ở Wine TANGO:
-nhánh thực thi này không dùng stochastic spectral aggregation. SD0 không phải
-bằng chứng ổn định trên mọi datasets hay mọi k.
+Wine has $q=C=3$ under both selectors, with two original roots and one
+cut dependency. The final clusters are the mode-centered sub-clusters.
+This execution branch bypasses stochastic spectral aggregation, explaining
+the observed repeatability for these Wine settings.
 
-Optdigits A có76 original roots cộng19 cuts thành95 modes; B có23 roots cộng10
-cuts thành33 modes. Vertex reduction lần lượt98.31% và99.41%. B thu gọn mạnh
-hơn nhưng external quality thấp hơn. Hai k đồng thời thay density/dependencies/
-typicality/affinity, nên không thể kết luận compression tự gây giảm chất lượng.
+On Optdigits, A has 76 original roots and 19 cuts, producing 95 modes.
+B has 23 roots and 10 cuts, producing 33 modes. Vertex counts fell by
+98.31% and 99.41%, respectively. B compresses the graph further and
+has lower external agreement. The two `k` settings also change density,
+dependencies, typicality, and affinity, so the effect of compression
+cannot be isolated.
 
-Trên các completed TANGO fits dùng được cho timing, similarity chiếm khoảng
-93.3% tổng model time ở Wine và97.5% ở Optdigits. Mean tương ứng khoảng0.267s
-(73 Wine fits) và18.157s (97 Optdigits fits dùng được). Stage hiện có gộp KNN
-với SNN; không tự tạo số đo riêng chưa instrument. Peak memory giữNA.
+On completed TANGO fits with usable timing, similarity accounts for
+about 93.3% of model time on Wine and 97.5% on Optdigits. Mean model
+times are approximately 0.267 s (73 Wine fits) and 18.157 s
+(97 Optdigits fits). Stage timing combines KNN and SNN. Peak memory
+is unmeasured and remains NA.
 
-Hai Optdigits fits k87/88 đi qua gián đoạn tool host, wall times gốc10824.57s
-và18454.50s. Chúng vẫn được giữ nguyên trong checkpoints, all_runs và raw time
-totals; chỉ loại hai ID đã ghi ở `runtime_events.json` khỏi so sánh tốc độ và
-stage averages. Quyết định annotation được ghi trước khi chọn hai protocols.
-Không biến tổng timing của97 fits thành chi phí đầy đủ của99 fits. Các jobs
-khác cũng chạy trên máy; đây không phải benchmark hardware được cô lập.
-Không suy speedup so với C.4, không kiểm chứng complexity tiệm cận bằng hai n.
+Two Optdigits fits at `k=87` and `k=88` experienced host interruptions,
+with recorded wall times of 10824.57 s and 18454.50 s. The raw times
+remain in checkpoints, `all_runs`, and totals. Only the two annotated
+IDs in `runtime_events.json` are excluded from speed comparisons and
+stage means. The annotations predate protocol selection. The comparable
+aggregate timing covers 97 of 99 fits. Other jobs shared the machine,
+so these timings cannot establish a speedup over Appendix C.4 or an
+asymptotic complexity trend.
 
-## Khả năng tái lập và giới hạn kết luận
+## Reproducibility and interpretation limits
 
-Seeds42/123/2025/2026/3407 là repeated evaluation của cấu hình đã khóa, không
-phải full multi-seed search. Stage1 observation seed42 được tái sử dụng một lần;
-không chọn seed tốt nhất. Variability qua seeds không đại diện population
-uncertainty. Ward/DBSCAN deterministic chỉ có một observation, SD=NA.
+Seeds 42, 123, 2025, 2026, and 3407 repeat the locked settings, reusing
+the stage-one seed-42 observation once. This measures algorithmic
+variation at fixed settings. Deterministic Ward and DBSCAN have one
+observation each and SD is NA.
 
-Implementation giữ raw contracted Algorithm3/A.2 và qualification về scale
-so với literal Definition5; không đổi sang normalized EXP05. Known C, oracle
-label use, unequal finite search budgets, hai datasets và việc ground-truth
-classes có thể khác natural clusters đều giới hạn suy luận. Không dùng
-Friedman/Nemenyi để tuyên bố ưu thế phổ quát. Local full results đã được kiểm
-chứng; Google Colab execution và W&B sync/public visibility vẫn chưa xác minh.
+The implementation uses raw contraction from Algorithm 3 and Appendix A.2.
+The affinity-scale caveat relative to literal Definition 5 applies. The
+known cluster count, label-informed oracle, unequal finite search budgets,
+two datasets, and possible differences between reference classes and
+natural clusters limit inference. Local full results were verified for
+this analysis. Hosted evidence and public tracking are documented in
+the [README](../README.md#colab-and-wb-verification).
 
-Nguồn số liệu: `best_case_results.csv`, `label_free_results.csv`,
+The full output contains `best_case_results.csv`, `label_free_results.csv`,
 `repeated_results.csv`, `parameter_selection_gap.csv`, `class_analysis.csv`,
 `class_mixing.csv`, `subcluster_quality.csv`, `tango_diagnostics.csv`,
-`runtime_breakdown.csv`, `computational_efficiency.csv` và manifest/checkpoints
-trong full output. Figures PNG300DPI/PDF có captions tại `figures/captions.json`.
+`runtime_breakdown.csv`, `computational_efficiency.csv`, manifest, and
+checkpoints. The 300 DPI PNG and PDF figures have captions in
+`figures/captions.json`.

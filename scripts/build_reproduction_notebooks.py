@@ -15,45 +15,45 @@ SPECS = [
     {
         "id": "EXP01", "file": "01_synthetic_datasets.ipynb", "runner": "exp01_synthetic",
         "title": "Visualization on Synthetic Datasets", "reference": "Section 5.1, Figure 4 (page 8)",
-        "objective": "Quan sát modes, dependency được giữ/cắt, sub-clusters và final clustering; đối chiếu Quick Shift và DPC.",
-        "datasets": "Bốn hàng dữ liệu tương ứng Figure 4; xem dataset manifest để phân biệt dữ liệu gốc, correspondence chưa xác minh và dữ liệu gần đúng. Không thay bằng make_moons/make_circles một cách ngầm định.",
-        "algorithms": "Quick Shift và DPC theo Section 3; TANGO typicality theo Algorithm 2; final TANGO theo Algorithm 3. Màu biểu diễn labels thật từ từng lần chạy, mũi tên đỏ là dependency bị cắt, sao đen là modes.",
-        "parameters": "PAPER_EXPLICIT: TANGO k lần lượt 20, 30, 70, 30. Target clusters lấy từ ground truth. Search space và tiêu chí số cụm hợp lý của Quick Shift/DPC phải được lưu trong configuration; chúng không được caption công bố đầy đủ.",
+        "objective": "Observe modes, held/cut dependencies, sub-clusters and final clustering; compare Quick Shift and DPC.",
+        "datasets": "Four rows of corresponding data Figure 4; see manifest dataset to distinguish between original data, unverified correspondence and approximate data. Not substituted by make_moons/make_circles implicitly.",
+        "algorithms": "Quick Shift and DPC according to Section 3; TANGO typicality according to Algorithm 2; final TANGO according to Algorithm 3. The color represents the actual labels from each run, the red arrow is the dependency cut, the black star is the modes.",
+        "parameters": "PAPER_EXPLICIT: TANGOk 20, 30, 70, 30. Target clusters are from ground truth. Quick Shift/DPC's search space and logical cluster number criteria must be saved in the configuration; they are not fully captioned.",
         "figure": "figure_04_reproduction.png", "table": "synthetic_metrics.csv",
-        "limitation": "Figure 4 không công bố đầy đủ metric; synthetic_metrics.csv là supplementary quantitative evaluation. Correspondence hình dạng, sample count và coordinates phải được kiểm chứng riêng. Smoke execution không chứng minh đã tái lập bốn hàng gốc.",
+        "limitation": "Figure 4 does not fully publish the metric; synthetic_metrics.csv is supplementary quantitative evaluation. Correspondence shapes, sample counts and coordinates must be checked separately. Smoke execution does not prove to have reconstructed the original four rows.",
         "extra": "",
     },
     {
         "id": "EXP02", "file": "02_real_world_benchmark.ipynb", "runner": "exp02_benchmark",
         "title": "Clustering on Real-World Datasets", "reference": "Section 5.2; Figure 5; Tables 1–2; Appendix C.1–C.2",
-        "objective": "Đối chiếu reported parameters trước, rồi tìm kiếm đầy đủ Appendix C.1, giữ mọi completed/failed/invalid/unavailable configuration.",
-        "datasets": "16 datasets theo Table 1: wdbc, heartEW, segmentation, semeion, semeionEW, ver2, synthetic-control, waveform, CongressEW, mfeat-zer, ionosphereEW, banknote, isolet1234, Leukemia, MNIST (AE), Umist (AE). Min-Max normalization; ảnh dùng đúng 64-dimensional AE data asset nếu có. Kiểm tra checksum và shape trước khi chạy.",
-        "algorithms": "LDP-SC, DCDP-ASC, LDP-MST, NDP-Kmeans, DEMOS, CPF, QKSPP, DPC-DBFN, USPEC, KNN-SC và TANGO. Baselines chưa có implementation hợp lệ phải hiển thị unavailable/NA. TANGO là implementation độc lập từ paper; không lấy kết quả tác giả làm kết quả nhóm.",
-        "parameters": "PAPER_EXPLICIT: k=2..100 cho TANGO/LDP-SC/DEMOS/QKSPP/DPC-DBFN/KNN-SC; noise ratio=0..0.2 bước 0.001; QKSPP beta=0..1 bước 0.1; LDP-MST proportion=0.018; CPF presets; USPEC representative counts theo C.1. Stage reported và grid tách riêng. ARI là primary selection metric do nhóm chọn; NMI/ACC lấy từ cùng configuration. Ground truth tuning là oracle-style benchmark.",
+        "objective": "Refer the previous reported parameters, then search for the full Appendix C.1, keep all completed/failed/invalid/unavailable configurations.",
+        "datasets": "16 datasets according to Table 1: wdbc, heartEW, segmentation, semeion, semeionEW, ver2, synthetic-control, waveform, CongressEW, mfeat-zer, ionosphereEW, banknote, isolet1234, Leukemia, MNIST (AE), Umist (AE). Min-Max normalization; it uses the correct 64-dimensional AE data asset if any. Check checksum and shape before running.",
+        "algorithms": "LDP-SC, DCDP-ASC, LDP-MST, NDP-Kmeans, DEMOS, CPF, QKSPP, DPC-DBFN, USPEC, KNN-SC and TANGO. Baselines not yet validly implemented must display unavailable/NA. TANGO is a paper-independent implementation; it does not take author results as group results.",
+        "parameters": "PAPER_EXPLICIT: k=2..100 for TANGO/LDP-SC/DEMOS/QKSPP/DPC-DBFN/KNN-SC; noise ratio=0..0.2 step 0.001; QKSPP beta=0..1 step 0.1; LDP-MST proportion=0.018; CPF presets; USPEC representative counts as C.1. Stage reported and grid separated. ARI is the primary selection metric selected by the group; NMI/ACC is taken from the same configuration. Ground truth tuning is an oracle-style benchmark.",
         "figure": "figure_05_reproduction.png", "table": "paper_vs_reproduction.csv",
-        "limitation": "Mâu thuẫn Figure 5/Table 2 ở banknote được giữ riêng; Table 2 là primary reference cho reported parameters. DPC-DBFN wdbc=198 và KNN-SC ver2=190 nằm ngoài mô tả k<=100. Manual core selection và CPF presets chưa được công bố đủ để tự suy đoán. NA không chuyển thành zero; relative error undefined tại paper score=0.",
+        "limitation": "The discrepancy between Figure 5 and Table 2 for banknote is documented separately. Table 2 is the primary reference for reported parameters. DPC-DBFN wdbc=198 and KNN-SCver2=190 are outside the description of k<=100. Manual core selection and CPF presets have not been published enough to speculate on themselves. NA does not convert to zero; relative error undefined at paper score=0.",
         "extra": " --stage reported",
     },
     {
         "id": "EXP03", "file": "03_parameter_sensitivity.ipynb", "runner": "exp03_sensitivity",
         "title": "Effects of the Hyperparameter k", "reference": "Appendix C.5; Figure 9 (page 18)",
-        "objective": "Đánh giá đường ARI/NMI/ACC, modes và runtime theo từng k; xác định sensitivity từ dữ liệu đã chạy, không nội suy các lần thất bại.",
-        "datasets": "Đúng thứ tự: wdbc, CongressEW, heartEW, isolet1234, mfeat-zer, MNIST (AE). Dataset representation, checksum và Min-Max preprocessing phải giống EXP02.",
-        "algorithms": "Đúng thứ tự DPC-DBFN, QKSPP, CPF, TANGO. Chỉ reuse EXP02 khi dataset, preprocessing, implementation, toàn bộ parameters, seed và provenance tương thích.",
-        "parameters": "PAPER_EXPLICIT: k=2,3,...,100; QKSPP beta=0.7; CPF beta=0.5 cố định. Không dùng best-over-beta từ EXP02 làm đường fixed-beta. Seed, solver và các parameters chưa được paper nêu phải được đánh dấu IMPLEMENTATION_DECISION.",
+        "objective": "Assess the ARI/NMI/ACC path, modes and runtime by k; determine sensitivity from the data that has been run, not intrinsically failures.",
+        "datasets": "The correct order: wdbc, CongressEW, heartEW, isolet1234, mfeat-zer, MNIST (AE). Dataset representation, checksum and Min-Max preprocessing must be the same as EXP02.",
+        "algorithms": "Right order DPC-DBFN, QKSPP, CPF, TANGO. Only reuse EXP02 when the dataset, preprocessing, implementation, entire parameters, seed and provenance are compatible.",
+        "parameters": "PAPER_EXPLICIT: k=2,3,...,100; QKSPPbeta=0.7; CPFbeta=0.5 is fixed. Do not use the best-over-beta from EXP02 as a fixed-beta line. Seed, solver and parameters not specified on paper must be marked IMPLEMENTATION_DECISION.",
         "figure": "figure_09_reproduction.png", "table": "parameter_stability_summary.csv",
-        "limitation": "Mean/std/range, adjacent differences và tỷ lệ k đạt 95% best ARI là supplementary analysis. Adjacent differences chỉ tính khi hai k liền nhau đều có kết quả; không nối qua gaps. Thiếu baseline hoặc thiếu k không hỗ trợ kết luận TANGO ổn định nhất.",
+        "limitation": "Mean/std/range, adjacent differences and k ratios reaching 95% of the best ARI are supplementary analysis. Adjacent differences are calculated only when two consecutive ks have a result; they do not connect through gaps. Lack of baseline or lack of k does not support the most stable TANGO conclusion.",
         "extra": "",
     },
     {
         "id": "EXP04", "file": "04_original_ablation.ipynb", "runner": "exp04_ablation",
         "title": "Original Ablation Study", "reference": "Appendix C.6; Figure 10 (page 18)",
-        "objective": "Đo đóng góp của mode-seeking, typicality và spectral aggregation bằng controlled ablation, giữ cả trường hợp variant tốt hơn full TANGO.",
-        "datasets": "Đúng thứ tự: heartEW, segmentation, semeion, semeionEW, waveform, ionosphereEW, isolet1234, Umist (AE). Representation và preprocessing giống EXP02.",
-        "algorithms": "TANGO-a: mỗi điểm là vertex, path-based spectral trực tiếp, không mode-seeking. TANGO-b: mode-seeking không typicality rồi aggregation; quy tắc thay thế phải ghi riêng và được đánh dấu approximate nếu chưa xác định từ paper. TANGO-c: typicality sub-cluster labels trực tiếp, không ép số cụm. TANGO: pipeline đầy đủ, cùng core EXP02/EXP03.",
-        "parameters": "IMPLEMENTATION_DECISION: controlled ablation dùng Table 2 TANGO k: heartEW=35, segmentation=98, semeion=19, semeionEW=21, waveform=50, ionosphereEW=15, isolet1234=48, Umist (AE)=6. Cùng k cho bốn variants. Paper không xác nhận đó là settings Figure 10; quy tắc TANGO-b xem ablation_configuration.json và protocol.json. Kiểm tra memory trước dense n×n affinity của TANGO-a.",
+        "objective": "Measuring the contribution of mode-seeking, typicality and spectral aggregation by controlled ablation, keeps both variants better case full TANGO.",
+        "datasets": "True order: heartEW, segmentation, semeion, semeionEW, waveform, ionosphereEW, isolet1234, Umist (AE). Representation and preprocessing are similar to EXP02.",
+        "algorithms": "TANGO-a: Each point is vertex, path-based spectral direct, no mode-seeking. TANGO-b: mode-seeking is not typical and then aggregation; alternative rules must be recorded separately and marked approximate if not specified from paper. TANGO-c: typicality sub-cluster labels directly, not clustering numbers. TANGO: full pipeline, same core EXP02/EXP03.",
+        "parameters": "IMPLEMENTATION_DECISION: controlled ablation using Table 2 TANGO k: heartEW=35, segmentation=98, semeion=19, semeionEW=21, waveform=50, ionosphereEW=15, isolet1234=48, Umist (AE)=6. Let's add k to the four variants. Paper does not confirm that it is the settings Figure 10; rule TANGO-b see ablation_configuration.json and protocol.json. Check the memory before dense n×n affinity of TANGO-a.",
         "figure": "figure_10_reproduction.png", "table": "ablation_performance_drop.csv",
-        "limitation": "Chi tiết TANGO-b và ablation k của tác giả chưa được công bố đầy đủ. Không tuyên bố exact Figure 10 reproduction khi dùng quy tắc thay thế. Relative drop undefined khi full score=0; negative drop được giữ. Số modes/predicted clusters và runtime là supplementary metrics.",
+        "limitation": "Details TANGO-b and ablation k of the author have not been fully disclosed. Do not declare exact Figure 10 reproduction when using the substitute rule. Relative drop undefined when full score=0; negative drop is kept. The number of modes/predicted clusters and runtime are supplementary metrics.",
         "extra": "",
     },
 ]
@@ -70,7 +70,7 @@ def build(spec):
         cells.append(nbf.v4.new_code_cell(dedent(text).strip()))
 
     identifier, module = spec["id"], spec["runner"]
-    markdown(f"# 1. {identifier} — {spec['title']}\n\nNotebook Jupyter để chạy lại quy trình hoặc đọc artifacts có provenance. Các phép tính dùng runner/module chung; giữ seed, protocol và kết quả cũ.")
+    markdown(f"# 1. {identifier} — {spec['title']}\n\nJupyter notebook to run back the process or read provenance artifacts. Calculations use a common runner/module; keep the seed, protocol and old results.")
     cells.extend(environment_cells())
     code('''
         import json
@@ -78,30 +78,31 @@ def build(spec):
         from IPython.display import Markdown, Image, display
         from src.experiment_artifacts import load_artifact_bundle
     ''')
-    markdown(f"## 2. Paper reference\n\n{spec['reference']}. Source of truth: `paper/TANGO.pdf`; platform override: `AGENTS.md`. Phân biệt PAPER_EXPLICIT, PAPER_INFERRED, IMPLEMENTATION_DECISION, UNRESOLVED và DEVIATION.")
+    markdown(f"## 2. Paper reference\n\n{spec['reference']}. Source of truth: `paper/TANGO.pdf`; platform override: `AGENTS.md`. The difference between PAPER_EXPLICIT, PAPER_INFERRED, IMPLEMENTATION_DECISION, UNRESOLVED and DEVIATION.")
     markdown(f"## 3. Research objective\n\n{spec['objective']}")
-    markdown("## 4. Experimental settings\n\nSeed mặc định 42 là IMPLEMENTATION_DECISION. Metrics raw: ARI, NMI arithmetic averaging và ACC với Hungarian matching. Chỉ nhân 100 khi trình bày. Environment, thread settings, source/dataset hashes và warnings lưu trong manifest/records. Runner quản lý cấu hình khoa học; notebook không đổi seed, k hoặc solver.")
+    markdown("## 4. Experimental settings\n\nDefault Seed 42 is IMPLEMENTATION_DECISION. Raw metrics: ARI, NMI arithmetic averaging and ACC with Hungarian matching. Just multiply 100 when presenting. Environment, thread settings, source/dataset hashes and warnings are stored in manifest/records. Runner manages scientific configuration; notebook does not change seed, k or solver.")
     markdown(f"## 5. Dataset description\n\n{spec['datasets']}")
     markdown(f"## 6. Algorithm description\n\n{spec['algorithms']}")
     markdown(f"## 7. Hyperparameter configuration\n\n{spec['parameters']}")
     markdown(f'''## 8. Execution or artifact-loading workflow
 
-    Mặc định chỉ đọc artifacts. Chỉnh cell dưới trước Run All để chạy một run mới.
-    `smoke` chỉ kiểm tra pipeline; `full` giữ nguyên phạm vi đã cấu hình;
-    `resume` tiếp tục đúng output directory và kiểm tra source/data hashes.
-    Thiếu artifacts hiển thị pending; notebook không tự tạo metrics.
+    By default, only read artifacts. At the bottom of the cell is Run All to run a
+    new run. `smoke` only checks pipeline; `full` keeps configured range; `resume`
+    continues correct output directory and checks source/data hashes. Lack of
+    artefacts showing pending; notebooks do not generate metrics themselves.
 
-    Review chọn scope công khai: `TANGO_RUN_DIR` chỉ định run cụ thể;
-    `TANGO_REVIEW_SCOPE=full` chọn full EXP03/EXP04;
-    `TANGO_BENCHMARK_STAGE=grid` chọn grid EXP02 (mặc định `reported`).
-    Mặc định EXP03 vẫn checkpoint, EXP04 vẫn smoke cho tới khi anchors full
-    được người dùng duyệt. Chọn full không tự cấp trust hoặc chạy scientific fits.
+    Review select public scope: `TANGO_RUN_DIR` specifies specific run;
+    `TANGO_REVIEW_SCOPE=full` selects full EXP03/EXP04;
+    `TANGO_BENCHMARK_STAGE=grid` selects grid EXP02 (definition `reported`).
+    Although EXP03 remains a checkpoint, EXP04 remains smoke until full anchors
+    are browsed by the user. Choose full no self-confidence or run scientific
+    fits.
 
-    Trước lần thực nghiệm mới, chuẩn bị data assets cố định bằng
-    `python -m scripts.prepare_datasets` từ project root (cần network).
-    Trong Colab: `subprocess.run([sys.executable, "-m", "scripts.prepare_datasets"], check=True)`.
-    Không tải mã thuật toán TANGO. W&B dùng chế độ/project/entity đã chọn tại Cell A.
-    CLI tương ứng: `python -m experiments.{module}` với các flags trong cell dưới.
+    Before the new experiment, prepare fixed data assets with `python -m scripts.prepare_datasets`
+    from project root (network requirements). In Colab:
+    `subprocess.run([sys.executable, "-m", "scripts.prepare_datasets"], check=True)`. No loading
+    of the TANGO algorithm code. W&B uses the mode/project/entity selected in Cell A.
+    Corresponding CLI: `python -m experiments.{module}` with the flags in the lower cell.
     ''')
     code(f'''
         RUN_DIRECTORY = os.environ.get("TANGO_RUN_DIR", "")
@@ -161,17 +162,17 @@ def build(spec):
             "Smoke results must not be interpreted as full reproduction. "
             "Artifact hash checks do not replace current source/dataset provenance validation."))
     ''')
-    markdown("## 9. Evaluation results\n\nĐọc trực tiếp `results.csv`, giữ mọi trạng thái. Best selection theo protocol lưu riêng. Source/dataset provenance không hợp lệ thì kết quả không được trình bày như bằng chứng đã xác minh.")
+    markdown("## 9. Evaluation results\n\nLive reading `results.csv`, keep all the status. Best selection according to private storage protocol. Source/dataset provenance is invalid if the result is not presented as verified evidence.")
     code('''
         if not bundle["provenance"].get("valid"):
             display(Markdown("**Results withheld:** current source/dataset provenance is invalid or unavailable. Validate or regenerate the run before interpretation."))
         elif bundle["results"].empty:
-            display(Markdown("**Chưa có results.csv.** Chạy runner ở phần 8; chưa có full results để đánh giá."))
+            display(Markdown("**results.csv is missing.** Run the experiment in Section 8 to produce results."))
         else:
             display(bundle["results"])
             display(bundle["results"].groupby("status", dropna=False).size().rename("count").reset_index())
     ''')
-    markdown("## 10. Visualization\n\nHình từ predictions/metrics thật. Giữ phạm vi paper; thiếu hiển thị NA, sensitivity giữ gaps, không smoothing. Tiêu đề ghi scope; smoke figure không phải full reproduction.")
+    markdown("## 10. Visualization\n\nIt's from real predictions/metrics. Keep the paper range; lack of NA display, sensitivity keeps gaps, no smoothing. Title record scope; smoke figure is not full reproduction.")
     code(f'''
         _figure_path = run_directory / "{spec['figure']}"
         if not bundle["provenance"].get("valid"):
@@ -179,7 +180,7 @@ def build(spec):
         elif _figure_path.is_file():
             display(Image(filename=str(_figure_path)))
         else:
-            display(Markdown("Chưa có hình cho run này. Hoàn tất runner để tạo figure từ raw results."))
+            display(Markdown("This run has no figure yet. Complete the runner to render the raw results."))
     ''')
     if identifier == "EXP01":
         markdown("### Supplementary selections outside the primary cluster-count criterion\n\nPrimary Figure 4 panels remain NA when no completed baseline satisfies the predeclared cluster range. Supplementary unconstrained best-ARI results remain outside that criterion; eligibility, selection rule, cluster count and original forest floor are preserved.")
@@ -196,7 +197,7 @@ def build(spec):
                 if not _supplementary_path.is_file() and not _selection_path.is_file():
                     display(Markdown("Supplementary selection artifacts are not available yet."))
         ''')
-    markdown("## 11. Paper comparison\n\nChỉ matched dataset/algorithm/protocol. Reference score giữ riêng, không lấp kết quả implementation. Percentage-point difference khác relative percentage error; score zero có relative error undefined. Không coi Figure 9/10 pixel heights là exact raw references.")
+    markdown("## 11. Paper comparison\n\nJust matched dataset/algorithm/protocol. Published reference scores remain separate from reproduced results. Percentage-point differences and relative errors are reported separately. Relative error is undefined for a zero reference score. Do not consider Figure 9/10 pixel heights to be exact raw references.")
     code(f'''
         _comparison_path = run_directory / "{spec['table']}"
         if not bundle["provenance"].get("valid"):
@@ -204,17 +205,17 @@ def build(spec):
         elif _comparison_path.is_file():
             display(pd.read_csv(_comparison_path))
         else:
-            display(Markdown("Chưa có bảng so sánh/analysis cho run này; chưa thể kết luận mức độ khớp paper."))
+            display(Markdown("The comparison table is missing. Agreement with the paper remains unevaluated for this run."))
     ''')
-    markdown("## 12. Analysis\n\nNhận xét từ execution records. Phân biệt quan sát đã đo với giả thuyết dataset version, representation, ties và spectral initialization. Không mặc định TANGO vượt baseline.")
+    markdown("## 12. Analysis\n\nComments from execution records. Observational differences were measured with the dataset version, representation, ties and spectral initialization hypotheses. No default TANGO is above the baseline.")
     code('''
         _report_path = run_directory / "analysis_report.md"
         display(Markdown(_report_path.read_text(encoding="utf-8")
             if _report_path.is_file() and bundle["provenance"].get("valid")
-            else "Chưa có analysis_report.md hợp lệ. Chưa có kết luận được xác nhận trong notebook này."))
+            else "A valid analysis_report.md is required before interpreting this run."))
     ''')
-    markdown(f"## 13. Limitations\n\n{spec['limitation']}\n\nMâu thuẫn Definition 5 và Algorithm 3 ghi trong implementation notes. Provenance phải phù hợp source hiện tại. W&B offline cần sync riêng; không ghi public URL chưa được xác minh.")
-    markdown("## 14. Conclusion\n\nChỉ kết luận cho dataset/algorithms/configurations thực sự completed. FULL_REPRODUCTION đòi hỏi đủ scope, protocol, tests, provenance hợp lệ và notebooks chạy sạch. Giữ nguyên PARTIAL_REPRODUCTION, APPROXIMATE_REPRODUCTION, SMOKE_TEST_ONLY, NOT_COMPLETED khi áp dụng. Mở `.ipynb` bằng Jupyter/Colab; local validation chưa chứng minh hosted Colab execution.")
+    markdown(f"## 13. Limitations\n\n{spec['limitation']}\n\nConflicts Definition 5 and Algorithm 3 are recorded in the implementation notes. Provenance must match the current source. Offline W&B records require a separate sync; do not record public unverified URLs.")
+    markdown("## 14. Conclusion\n\nOnly conclusions for dataset/algorithms/configurations are actually completed. FULL_REPRODUCTION requires sufficient scope, protocols, tests, valid provenance and clean running notebooks. Maintain PARTIAL_REPRODUCTION, APPROXIMATE_REPRODUCTION, SMOKE_TEST_ONLY, NOT_COMPLETED as applicable. Open `.ipynb` with Jupyter/Colab; local validation does not prove hosted Colab execution.")
     return write_notebook(with_controls(cells, identifier), ROOT / "notebooks" / spec["file"])
 
 

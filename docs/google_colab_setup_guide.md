@@ -1,218 +1,238 @@
-# Google Colab: cấu hình có sẵn, Run All và lưu kết quả
+# Google Colab setup, Run All, and output storage
 
-Cả tám notebook trong `notebooks/` đã có cell A–E. **Không cần chèn cell thủ công.**
-Mặc định chạy `fresh` + `smoke`, dùng W&B `auto` và giữ frozen scientific configs.
-Tracking mới, bảng cấu hình đủ tám notebook và hướng dẫn commit/source pin nằm ở
-[fresh tracking campaign](wandb_tracking.md). Fresh dùng project
-`tango_reproduction_final`; historical project/evidence giữ nguyên.
-Local fresh-kernel Run All, hosted historical review và hosted fresh execution là
-các loại evidence riêng. Chưa có verified hosted Colab execution hoặc public W&B URLs.
+The notebooks in `notebooks/` default to `fresh` and `smoke` with W&B set to
+`auto` and use the frozen scientific configurations. EXP00–06 use cells A–E.
+EXP07 uses cells A, B, and D. Fresh runs use the
+`tango_reproduction_final` project. Historical runs retain their original
+tracking records. [Tracking and source pinning](wandb_tracking.md)
 
-## Mở notebook và cấu hình
+The README lists public access checks and execution evidence for each saved
+Colab notebook. Local fresh-kernel execution, hosted historical review, and
+hosted execution each document their own environment and workflow.
+[Colab and W&B verification](../README.md#colab-and-wb-verification)
 
-1. Commit/push notebook, `src/`, `scripts/`, `experiments/`, `configs/`,
-   `references/` và `requirements-colab.txt` từ cùng revision.
-2. Mở `.ipynb` trên Colab bằng upload hoặc **File → Open notebook → GitHub**.
-   Lưu bản làm việc vào Drive nếu cần giữ outputs. Chọn CPU runtime.
-3. Điền `SOURCE_REF` ở **Cell A** bằng SHA40 của commit đã push **chứa controls mới**.
-   SHA cũ trước thay đổi này chưa có `src/notebook_controls.py`.
-4. Giữ `EXPERIMENT` đã đặt sẵn. Chọn workflow/scope, label và storage ở Cell A.
-5. Chọn **Runtime → Run all**. Nếu dependencies cần restart, restart rồi Run All từ A.
+## Open and configure a notebook
 
-Upload riêng notebook vẫn cần cell setup lấy modules/configs từ đúng source checkout.
-Colab yêu cầu immutable source pin, không dùng `main` hoặc SHA rút gọn.
-Local dùng kernel `.venv`, có thể để `SOURCE_REF=""`; receipt ghi actual HEAD và dirty status.
+1. Publish the notebook, `src/`, `scripts/`, `experiments/`, `configs/`,
+   `references/`, and `requirements-colab.txt` from the same revision.
+2. Upload the `.ipynb` file or use **File → Open notebook → GitHub** in Colab.
+   Select a CPU runtime. Save a working copy to Drive to retain outputs.
+3. In **Cell A**, set `SOURCE_REF` to the full 40-character SHA of the
+   published commit that contains `src/notebook_controls.py` and the notebook.
+4. Keep the preset `EXPERIMENT` where shown. Set the workflow, scope, label, and storage in Cell A.
+5. Select **Runtime → Run all**. If dependency setup calls for a restart,
+   restart the session and run all cells again from Cell A.
 
-| Field trong Cell A | Ý nghĩa |
+The setup cell retrieves modules and configurations from the pinned checkout.
+Colab requires the full commit SHA. In local Jupyter, use the `.venv` kernel.
+With `SOURCE_REF=""`, the local receipt records the actual HEAD and working tree status.
+
+| Cell A field | Purpose |
 |---|---|
-| `WORKFLOW` | `fresh`, `resume`, `historical_review` |
-| `RUN_SCOPE` | DEBUG: `smoke`; EXP01–04/06: `smoke`/`full`; EXP05A/B: `smoke`/`core`/`extended` |
-| `BENCHMARK_STAGE` | EXP02: `reported` hoặc `grid` |
-| `RUN_LABEL` | Tên cố định; fresh dùng tên mới, resume giữ tên gốc |
-| `USE_DRIVE` | `True` để mount và giữ outputs/checkpoints trên Drive |
-| `OUTPUT_ROOT` | Trống dùng default; có thể chọn root riêng |
-| `WANDB_MODE` | `auto` (mặc định), `online`, `offline` hoặc `disabled` |
-| `WANDB_PROJECT` | Trống: fresh dùng `tango_reproduction_final`, resume khôi phục project đã lưu; có thể điền project khác |
-| `WANDB_ENTITY` | Trống: fresh dùng team `nhnhi2436-faculty-of-it-university-of-science-vnuhcm`, resume khôi phục entity gốc |
-| `BUNDLE_ID`, `BUNDLE_SOURCE`, `BUNDLE_LOCATION` | Chỉ cần khi historical review |
+| `WORKFLOW` | `fresh` and `resume`. Historical bundles use `historical_review` in notebooks that support that workflow. |
+| `RUN_SCOPE` | EXP00: `smoke`. EXP01–04, EXP06, and EXP07: `smoke` or `full`. EXP05A/B: `smoke`, `core`, or `extended`. |
+| `BENCHMARK_STAGE` | EXP02: `reported` or `grid` |
+| `RUN_LABEL` | Use a new label for a fresh run and the original label when resuming |
+| `USE_DRIVE` | `True` mounts Drive for persistent outputs and checkpoints |
+| `OUTPUT_ROOT` | Leave blank for the default or enter a separate root |
+| `WANDB_MODE` | `auto` (default), `online`, `offline`, or `disabled` |
+| `WANDB_PROJECT` | Fresh runs default to `tango_reproduction_final`. Resume restores the saved project |
+| `WANDB_ENTITY` | Fresh runs default to `nhnhi2436-faculty-of-it-university-of-science-vnuhcm`. Resume restores the saved entity |
+| `BUNDLE_ID`, `BUNDLE_SOURCE`, `BUNDLE_LOCATION` | Required for historical review |
 
-EXP05A/B dùng labels khác nhau. Debug chỉ hỗ trợ fresh smoke.
-Không sửa k grids, seeds, normalization hoặc evaluation để chạy nhanh hơn.
+Use distinct labels for EXP05A and EXP05B. The debug notebook supports fresh
+smoke execution. To verify the pipeline quickly, select the smoke scope with
+the supplied neighborhood grids, seeds, normalization, and evaluation rules.
 
-## Lỗi `Checkout directory exists`
+## `Checkout directory exists` errors
 
-Sau restart, thư mục làm việc có thể trở lại `/content`, trong khi checkout vẫn ở
-`/content/TANGO_Project`. Bootstrap tìm lại `TANGO_CHECKOUT_DIR` (mặc định là đường
-dẫn này) và kiểm `HEAD` đúng `SOURCE_REF` trước khi import helper.
+After a restart, the working directory may return to `/content` while the
+checkout remains in `/content/TANGO_Project`. Bootstrap locates
+`TANGO_CHECKOUT_DIR` (which defaults to that path) and verifies that `HEAD`
+matches `SOURCE_REF` before importing helpers.
 
-Với notebook cũ đang mở trên Colab, thêm dòng dưới vào **Cell A**, sau `import os`,
-và giữ nó trong cell để đường dẫn được đặt lại mỗi lần Run All:
+In an older notebook already open in Colab, add the following line after
+`import os` in **Cell A**. Keeping it in that cell restores the path on Run All.
 
 ```python
 os.environ["TANGO_PROJECT_ROOT"] = "/content/TANGO_Project"
 ```
 
-Chọn **Restart session → Run all**. Nếu clone ở nơi khác, dùng đường dẫn thực tế.
-Nếu báo thiếu `src/model.py` hoặc `requirements-colab.txt`, kiểm tra lại nội dung
-checkout. Nếu báo `Checkout differs from SOURCE_REF`, cập nhật checkout về đúng
-commit đã push; thay `SOURCE_REF` không tự chuyển revision của checkout hiện có.
+Select **Restart session → Run all**. Use the actual path if you cloned
+elsewhere. If `src/model.py` or `requirements-colab.txt` is missing, check the
+checkout contents. For `Checkout differs from SOURCE_REF`, check out the
+published commit identified by `SOURCE_REF`. Editing the setting alone leaves
+the existing checkout at its current revision.
 
-## Lỗi `Restart runtime: imported packages differ`
+## `Restart runtime: imported packages differ` errors
 
-`pip` có thể đã cài đúng phiên bản trên đĩa trong khi kernel vẫn giữ phiên bản cũ
-trong RAM. Colab cũng có thể nạp sẵn thư viện trước cell đầu tiên. Thông báo setup
-liệt kê từng package cùng phiên bản `imported`, `installed` và `require` để xác định
-chính xác gói lệch phiên bản. Xem [giải thích của Colab](https://github.com/googlecolab/colabtools/issues/5197).
+`pip` can install the expected package version on disk while the kernel still
+holds an older version in memory. Colab can also preload libraries before the
+first cell. The setup message lists the `imported`, `installed`, and `require`
+versions for each affected package. [Colab explanation](https://github.com/googlecolab/colabtools/issues/5197)
 
-1. Sau khi cài dependencies xong, chọn **Runtime → Restart session** (một số giao diện
-   ghi **Restart runtime**), giữ nguyên VM và các file đã cài.
-2. Chọn **Runtime → Run all** để chạy lại từ Cell A với cấu hình đã chọn.
-   Chỉ chạy lại shared setup không xóa module cũ khỏi RAM.
-3. Nếu vẫn lỗi, giữ lại danh sách phiên bản trong thông báo mới để kiểm tra.
-   Không bỏ version check hoặc reload NumPy/SciPy trong kernel đang chạy.
+1. After installation, select **Runtime → Restart session** (or **Restart runtime**).
+   This retains the VM and installed files.
+2. Select **Runtime → Run all** to rerun from Cell A with the selected configuration.
+   Restarting clears the older modules from memory.
+3. If the error recurs, retain the latest version list for diagnosis. Keep the
+   version check enabled and restart the kernel to reload NumPy or SciPy.
 
-`requirements-colab.txt` chỉ pin dependencies thực nghiệm, giữ nguyên numerical
-versions và W&B; Colab quản lý Jupyter/kernel của nó. Các gói `ipykernel`, `nbformat`,
-`nbclient`, `nbconvert` vẫn được pin cho công cụ local trong `requirements.txt`.
-Nếu đã có output thực nghiệm, chọn resume với cấu hình tương thích hoặc label mới
-cho fresh; giữ lại kết quả và tracking records hiện có.
+`requirements-colab.txt` pins the experimental dependencies, including the
+numerical libraries and W&B. Colab manages Jupyter and the kernel. The local
+tools `ipykernel`, `nbformat`, `nbclient`, and `nbconvert` are pinned in
+`requirements.txt`. To preserve existing results and tracking records, resume
+with a compatible configuration or use a new label for a fresh run.
 
-## Các bước đã tích hợp
+## Notebook execution order
 
-- **A:** cấu hình ở đầu; đặt workflow/output trước shared setup.
-- **B:** tìm/clone immutable source, mount Drive nếu chọn, kiểm fresh/resume.
-- **Shared setup:** cài `requirements-colab.txt`, kiểm Python >=3.11/pinned versions,
-  native thread policy và chuẩn bị exact data assets.
-- **C:** fresh/resume bỏ qua bundle; historical review kiểm archive/manifest/producer chain.
-- **D:** tự cấu hình W&B, kiểm actual model import/source/environment và lưu session receipt.
-- **Các cell thực nghiệm gốc:** gọi shared runners; code khoa học được giữ nguyên.
-- **E:** hiển thị tracking mode, counts/receipts và `.wandb` binaries; không upload lại run cũ.
+EXP00–06 use the sequence below. EXP07 has its own setup and execution
+instructions. [EXP07 reproduction guide](exp07_reproducibility.md)
 
-Helpers nằm trong `src/notebook_controls.py`; templates trong
-`scripts/notebook_control_cells.py`. Builders tái tạo cả controls.
-Local validation tools có thể truyền `TANGO_NOTEBOOK_CONFIG` dạng JSON; sử dụng
-tương tác chỉ cần sửa các trường đầu Cell A.
+- **A** sets the workflow and output path before shared setup.
+- **B** locates or clones the pinned source, mounts Drive if selected, and checks the workflow.
+- **Shared setup** installs `requirements-colab.txt`, checks Python 3.11 or later, verifies pinned versions and thread settings, and prepares the exact data assets.
+- **C** verifies the archive, manifest, and producer chain for historical review. Fresh and resumed runs skip bundle loading.
+- **D** configures W&B, checks the actual model import, source, and environment, and saves a session receipt.
+- **Experiment cells** call the shared runners.
+- **E** displays the tracking mode, counts, receipts, and `.wandb` binaries. It leaves earlier runs intact.
 
-## Fresh execution và datasets
+See `src/notebook_controls.py` for the helpers and
+`scripts/notebook_control_cells.py` for the templates. The builders regenerate
+the controls. Local validation tools can pass `TANGO_NOTEBOOK_CONFIG` as JSON.
+For an interactive run, edit the fields at the top of Cell A.
 
-Fresh smoke không cần historical bundles. EXP01–04 chuẩn bị 20 data assets ở fixed
-upstream revision và kiểm checksums; không tải thuật toán tác giả. EXP05 sinh dữ liệu
-từ frozen configs. EXP06 dùng Wine 178×13 và full Optdigits 5.620×64 (`.tra` + `.tes`),
-không thay bằng sklearn digits 1.797 mẫu. Xem [dataset provenance](dataset_and_baseline_provenance.md).
+## Fresh execution and datasets
 
-Bước chuẩn bị dữ liệu xác minh cache bằng SHA256 registry, Git blob hash và source
-revision cố định trước khi tải. Cache/provenance hợp lệ được giữ nguyên; chỉ tải
-payload hoặc source metadata còn thiếu. Cache bị sửa đổi bị từ chối và được bảo toàn.
+Fresh smoke runs work without historical bundles. EXP01–04 prepare 20 data
+assets from a fixed upstream revision and verify their checksums. EXP05 generates
+data from frozen configurations. EXP06 uses Wine (178 × 13) and full Optdigits
+(5,620 × 64, combining `.tra` and `.tes`). The scikit-learn Digits subset contains
+1,797 samples. [Dataset provenance](dataset_and_baseline_provenance.md)
 
-Full/Core/Extended là lựa chọn rõ ràng trong Cell A. Smoke kiểm pipeline, không thay
-final scientific evidence. Xem [scope và limitations](results_and_limitations.md)
-trước khi diễn giải failures/invalid/unavailable records hoặc so sánh với paper.
+Dataset preparation checks the cache using the SHA256 registry, Git blob hashes,
+and the pinned source revision. It keeps verified data and provenance and only
+downloads missing payloads or metadata. It rejects modified cache data and
+preserves it for inspection.
+
+Select Full, Core, or Extended explicitly in Cell A. Smoke execution verifies the
+pipeline at a reduced scope. See the [scope and limitations](results_and_limitations.md)
+before interpreting failed, invalid, or unavailable records or making paper comparisons.
 
 ## Historical review
 
-Chọn `WORKFLOW="historical_review"`; cấu hình file upload/Drive path hoặc direct HTTPS
-URL thật trong Cell A. Tám bundles hiện có index/checksums, chưa có published URLs
-(`download_url=null`). Fresh execution không phụ thuộc việc publish bundles.
+Set `WORKFLOW="historical_review"` and specify the upload, Drive path, or direct
+HTTPS URL in Cell A. The eight bundles have an index and checksums. Their public
+`download_url` fields are pending. Fresh execution works independently of bundle
+publication.
 
 | Notebook | Bundle ID |
 |---|---|
 | 01 | `exp01_full` |
-| 02 | `exp02_reported` hoặc `exp02_grid` |
+| 02 | `exp02_reported` or `exp02_grid` |
 | 03 | `exp03_full` |
 | 04 | `exp04_full` |
-| 05a / 05b | `exp05_core` hoặc `exp05_extended` |
+| 05a / 05b | `exp05_core` or `exp05_extended` |
 | 06 | `exp06_full` |
-| 00 debug | Không dùng bundle |
+| 00 debug | No bundle |
 
-Cell C kiểm checksum trước extraction, manifest anchor từ
-[bundle index](../reports/release_preparation/ARTIFACT_BUNDLE_INDEX.json), rồi strict
-producer/config/data/artifact validation. Existing extraction được kiểm lại;
-không merge/overwrite hoặc sửa manifests để cấp trust. Producer source chỉ được đọc,
-không import vào execution. EXP03/04 historical review chọn full bundles qua controls;
-frozen scientific configs và historical artifacts được giữ nguyên.
+Cell C verifies the archive checksum before extraction, checks the manifest
+anchor in the [bundle index](../reports/release_preparation/ARTIFACT_BUNDLE_INDEX.json),
+and validates the producer, configuration, data, and artifacts. Existing
+extractions are checked in place. The review reads producer source for
+provenance, while execution imports the current checkout. Select the full
+bundles for EXP03 and EXP04 historical review.
 
-EXP01–04 chỉ chuẩn bị datasets được records của bundle đã chọn tham chiếu tại Cell C.
-Khi bundle, datasets và provenance đã có và hợp lệ, review không cần GitHub API.
-Nếu thiếu tài nguyên và mất mạng, lỗi chỉ rõ tài nguyên cần khôi phục; không thay
-checksums hoặc nới source/provenance validation để tiếp tục.
+For EXP01–04, Cell C prepares the datasets referenced by the selected bundle.
+With verified local assets, the review runs without GitHub API access. If a
+required resource is missing and the network is unavailable, the error identifies
+the resource to restore. Keep the published checksums and provenance checks.
 
-Cần actual rows/figures và provenance valid. Pending/withheld hoặc exit0 khi thiếu
-artifacts không chứng minh scientific review thành công. Historical review không
-chứng minh đã chạy lại full fits trên Colab.
+Successful scientific review requires the actual rows or figures and verified
+provenance. Pending or withheld results and a zero exit code with missing
+artifacts provide insufficient evidence. Historical review reads saved results.
 
-## Lưu trữ và resume
+## Storage and resume
 
-Default Colab output là `/content/tango_runs/<RUN_LABEL>`; với Drive là
-`/content/drive/MyDrive/TANGO/colab_runs/<RUN_LABEL>`. Local mặc định
-`results/colab_runs/<RUN_LABEL>`. Tracking/session receipts có thư mục riêng dưới
-cùng storage root. `/content` là tạm; lưu executed notebook và artifacts trước khi rời VM.
+The default Colab output is `/content/tango_runs/<RUN_LABEL>`. With Drive it is
+`/content/drive/MyDrive/TANGO/colab_runs/<RUN_LABEL>`. The local default is
+`results/colab_runs/<RUN_LABEL>`. Tracking and session receipts use separate
+directories under the same root. `/content` is temporary. Save the executed
+notebook and artifacts before leaving the VM.
 
-Fresh output đã tồn tại sẽ bị từ chối, không xóa hoặc ghi đè kết quả.
-Chọn `OUTPUT_ROOT` mới cho từng campaign, tách khỏi historical outputs. Result
-cache chỉ tìm trong root campaign này; Reported→Grid có thể tái sử dụng kết quả
-hợp lệ và sẽ được track rõ là cached. Dataset cache vẫn giữ cơ chế kiểm chứng cũ.
-Resume giữ source pin, scope/stage, label, output root, cache và numerical environment
-của run gốc, chỉ đổi `WORKFLOW="resume"`. EXP06 giữ `RUN_SCOPE="smoke"` hoặc `"full"`;
-không đặt EXP06 mode thành `resume`. Các runner tiếp tục kiểm source/config/data identity.
-Không chạy hai writers vào cùng output hoặc sửa fingerprint để nối Windows run trên Linux.
-Source-dependent fingerprints/config IDs mới được chấp thuận cho tracking
-refactor; công thức và strict guards không đổi. Checkpoint cũ dùng đúng revision
-cũ, checkpoint mới dùng revision mới. Project/entity của resume được phục hồi từ
-destination/receipts; legacy thiếu thông tin phải điền rõ destination gốc.
+Fresh runs reject existing output directories. Select a new `OUTPUT_ROOT` for
+each campaign, separate from historical outputs. Result caching searches that
+campaign root. Moving from the reported EXP02 stage to the grid stage can reuse
+compatible results, which are recorded as cached. Dataset caches retain their
+existing verification rules.
 
-CLI validation adapter giữ `TANGO_WORKFLOW_MODE` được chọn rõ ràng, kể cả khi có cờ
-execute; `TANGO_EXP06_MODE` vẫn là scope `smoke`/`full`. `TANGO_NOTEBOOK_CONFIG` từ
-Cell A được chuyển nguyên vẹn. Run cũ khác source fingerprint cần exact producer
-revision để resume; historical review dùng producer snapshot đã xác minh riêng.
+For resume, change `WORKFLOW="resume"` and retain the original source pin, scope,
+stage, label, output root, cache, and numerical environment. EXP06 keeps
+`RUN_SCOPE="smoke"` or `"full"`. Runners verify source, configuration, and data
+identity. Use a single writer per output directory and keep runs bound to their
+original platform fingerprints. The tracking refactor introduced new
+source-dependent fingerprints and configuration IDs with the same scientific
+formulas and validation guards. Each checkpoint requires its matching
+revision. Resume restores the project and entity from the saved destination or
+receipts. Supply the original destination for legacy runs that lack it.
 
-## W&B và bằng chứng execution
+The CLI validation adapter honors the selected `TANGO_WORKFLOW_MODE` even when
+execution is enabled. `TANGO_EXP06_MODE` remains the `smoke` or `full` scope.
+`TANGO_NOTEBOOK_CONFIG` from Cell A is passed through. Resuming an older
+fingerprint requires its exact producer revision. Historical review uses the
+separately verified producer snapshot.
 
-Thiết lập một lần trong tài khoản Colab: mở **Secrets** (biểu tượng chìa khóa),
-thêm `WANDB_API_KEY` và bật **Notebook access** cho từng notebook cần dùng.
-Giữ `WANDB_MODE="auto"` tại Cell A, chọn `WANDB_PROJECT` và `WANDB_ENTITY`
-(team slug; để trống dùng defaults fresh hoặc destination resume đã lưu), rồi **Run all**.
-Không cần thêm cell login/init/sync thủ công. Với local Jupyter, đặt API key
-qua biến môi trường thay vì ghi vào notebook.
+## W&B and execution evidence
 
-Cell D đọc key từ environment hoặc Colab Secrets sau khi đã cài dependencies.
-Một tiến trình riêng kiểm tra xác thực, giới hạn tổng thời gian 20 giây; không
-in key hay lưu key vào receipt. Xác thực thành công chọn online; thiếu key,
-không cấp quyền Secrets, key không hợp lệ hoặc mất mạng chọn offline và vẫn
-chạy thực nghiệm. `online` cũng fallback offline nếu không xác thực được.
-`offline`/`disabled` không đọc Secrets hoặc kiểm tra xác thực. Nếu online init
-thất bại sau bước kiểm tra, runner thử ghi offline; lỗi tracking không xóa checkpoints.
+In Colab, open **Secrets** (the key icon), add `WANDB_API_KEY`, and enable
+**Notebook access** for each notebook that needs it. In Cell A, keep
+`WANDB_MODE="auto"` and choose `WANDB_PROJECT` and `WANDB_ENTITY` (the team
+slug). Blank values use the fresh defaults or the saved resume destination.
+Select **Run all**. In local Jupyter, set the key through the environment.
 
-Project/entity và chế độ thực tế được truyền tự động cho EXP01–06 và debug.
-Giữ nguyên cách ghi kết quả hiện có: EXP01–04 log từng configuration sau khi có
-record; EXP05 log theo study sau khi chạy, EXP06 log theo batch khi runner kết thúc.
-Metadata có ngay lúc init; ledger bỏ qua tracking observations đã hoàn tất khi
-resume. Study snapshots mới chỉ được tạo khi nội dung kết quả thay đổi. Run offline
-bị ngắt sau init được giữ nguyên để phục hồi, không tự tạo run trùng; xem giới hạn
-và quy trình recovery trong [tracking guide](wandb_tracking.md#authentication-offline-behavior-and-recovery-limits).
-Đây không phải progress streaming trong từng phép fit. Cell E hiển thị chế độ
-đã chọn, tracking receipts, URL do SDK trả về nếu có, và actual binaries.
-URL online không tự chứng minh quyền truy cập public. Không xóa offline data;
-đặt `USE_DRIVE=True` để giữ outputs và tracking qua các phiên Colab.
+After dependency installation, Cell D reads the key from the environment or
+Colab Secrets. An isolated subprocess has a total of 20 seconds to check
+authentication. Receipts omit the key. Successful authentication enables
+online mode. A missing or invalid key, denied Secrets access, or a lost
+connection selects offline tracking while the experiment continues. Explicit
+`online` also falls back to offline if authentication fails. In `offline`
+and `disabled` modes, setup skips Secrets and authentication. If initialization
+fails after the online check, the runner tries offline tracking and retains
+checkpoints.
 
-Automation áp dụng cho các lần chạy mới; không tự upload lại lịch sử. Historical
-review không lấy Secrets hoặc liên hệ W&B. Historical bundles giữ receipts nhưng
-không mang raw W&B directories; sync historical runs cần original offline directories.
-Nếu cần đưa một run offline lên sau này, dùng `wandb sync` với đúng thư mục gốc.
+EXP01–06 and the debug notebook receive the project, entity, and effective
+mode automatically. EXP01–04 log each configuration after its result is
+available. EXP05 logs by study after execution, and EXP06 logs a batch at the
+end of the runner. Metadata is available at initialization. Resume skips
+tracking observations the ledger marks complete. A new study snapshot is
+created only when its results change. Interrupted offline runs are retained
+for recovery. [Recovery rules and limits](wandb_tracking.md#authentication-offline-behavior-and-recovery-limits)
 
-Cell D tạo `session_setup_only` receipt, chưa chứng nhận notebook đã Run All.
-Lưu bản `.ipynb` có outputs và ghi đúng loại thao tác: local fresh-kernel execution,
-hosted fresh smoke/full hoặc hosted historical review. Source-opening URL không thay
-executed notebook sharing URL.
+Tracking is recorded at the configuration, study, or batch boundaries rather
+than streamed during a fit. Cell E shows the mode, tracking receipts, URLs
+returned by the SDK, and offline binaries. Verify public access separately.
+Set `USE_DRIVE=True` to retain outputs and tracking records across Colab sessions.
 
-Kiểm local:
+Tracking automation applies to new runs. Historical review is read-only
+and skips W&B authentication. Historical bundles contain receipts.
+Synchronizing an offline run requires its original W&B directory and
+`wandb sync`.
+
+Cell D produces a `session_setup_only` receipt. Verify Run All from an
+executed `.ipynb` with outputs, record the actual workflow (local fresh-kernel
+execution, hosted fresh smoke or full execution, or hosted historical review),
+and use its sharing URL for evidence.
+
+Run the local validator.
 
 ```powershell
 .\.venv\Scripts\python.exe -m scripts.validate_notebook_controls
 ```
 
-Executed notebooks, HTML, logs và validation hashes nằm trong thư mục evidence mới
-dưới `results/notebook_controls_validation/`. `--structure-only` kiểm schema, syntax,
-thứ tự controls và tương đương logic khoa học, chỉ cho phép các thay đổi wiring W&B
-đã liệt kê rõ trong validator. Validation ép W&B offline để không upload thử nghiệm.
-Không ghi đè source notebooks
-hoặc historical outputs. Local checks không chứng nhận hosted Colab execution.
+The validator writes executed notebooks, HTML, logs, and validation hashes
+to a new evidence directory under `results/notebook_controls_validation/`.
+`--structure-only` checks schema, syntax, control order, and scientific logic.
+It allows documented W&B wiring changes and localization of display text,
+while checking interpolated calculations and the rest of the code.
+Validation uses offline tracking and writes new outputs. Local validation
+documents local execution.

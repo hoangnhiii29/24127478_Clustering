@@ -5,6 +5,7 @@ historical results and offline W&B records are never overwritten or published.
 """
 
 import argparse
+import ast
 from datetime import datetime, timezone
 import hashlib
 import json
@@ -63,6 +64,37 @@ def tracking_update(source):
     return source
 
 
+def _without_markdown_text(expression):
+    """Ignore prose labels while retaining values interpolated into them."""
+    if isinstance(expression, ast.Constant) and isinstance(expression.value, str):
+        expression.value = ""
+    elif isinstance(expression, ast.JoinedStr):
+        for part in expression.values:
+            if isinstance(part, ast.Constant):
+                _without_markdown_text(part)
+    elif isinstance(expression, ast.BinOp) and isinstance(expression.op, ast.Add):
+        _without_markdown_text(expression.left)
+        _without_markdown_text(expression.right)
+    elif isinstance(expression, ast.IfExp):
+        _without_markdown_text(expression.body)
+        _without_markdown_text(expression.orelse)
+
+
+def _scientific_structure(source):
+    """Normalize the prose passed directly to display(Markdown(...))."""
+    tree = ast.parse(source)
+    for call in ast.walk(tree):
+        if not isinstance(call, ast.Call) or not isinstance(call.func, ast.Name):
+            continue
+        if call.func.id != "display" or len(call.args) != 1:
+            continue
+        markdown = call.args[0]
+        if (isinstance(markdown, ast.Call) and isinstance(markdown.func, ast.Name)
+                and markdown.func.id == "Markdown" and len(markdown.args) == 1):
+            _without_markdown_text(markdown.args[0])
+    return ast.dump(tree)
+
+
 def validate_structure():
     """Validate schema/order, scope identity and original scientific code cells."""
     records = []
@@ -74,7 +106,9 @@ def validate_structure():
             compile(cell.source, str(path), "exec")
         labels = [tag.removeprefix("tango-control-") for cell in code
                   for tag in cell.metadata.get("tags", []) if tag.startswith("tango-control-")]
-        if labels != ["A", "B", "setup", "C", "D", "E"]:
+        official_comparison = path.name == "07_official_implementation_comparison.ipynb"
+        expected_labels = ["A", "B", "D"] if official_comparison else ["A", "B", "setup", "C", "D", "E"]
+        if labels != expected_labels:
             raise ValueError(f"Incorrect control order: {path}: {labels}")
         original = json.loads(subprocess.check_output(
             ["git", "show", "HEAD:" + path.relative_to(ROOT).as_posix()], cwd=ROOT, encoding="utf-8"))
@@ -83,13 +117,20 @@ def validate_structure():
                        and "WORKFLOW_MODE = check_environment(project_root)" not in "".join(cell["source"])]
         new_science = [cell.source for cell in code if not any(
             tag.startswith("tango-control-") for tag in cell.metadata.get("tags", []))]
-        expected_science = [tracking_update(source) for source in old_science]
-        if expected_science != new_science:
+        original_structure = list(map(_scientific_structure, old_science))
+        migrated_structure = original_structure if official_comparison else [
+            _scientific_structure(tracking_update(source)) for source in old_science
+        ]
+        actual_structure = list(map(_scientific_structure, new_science))
+        if len(original_structure) != len(actual_structure) or any(
+            actual not in (original, migrated)
+            for original, migrated, actual in zip(original_structure, migrated_structure, actual_structure)
+        ):
             raise ValueError(f"Scientific code cells changed: {path}")
         records.append({"notebook": path.name, "control_order": labels,
                         "scientific_code_cells_unchanged": old_science == new_science,
                         "scientific_logic_preserved": True,
-                        "tracking_cells_updated": sum(a != b for a, b in zip(old_science, new_science)),
+                        "tracking_cells_updated": sum(a != b for a, b in zip(original_structure, actual_structure)),
                         "science_cells": len(new_science),
                         "notebook_sha256": hashlib.sha256(path.read_bytes()).hexdigest()})
     return records
@@ -105,7 +146,7 @@ def main():
     destination.mkdir(parents=True, exist_ok=False)
     structure = validate_structure()
     (destination / "structure.json").write_text(json.dumps(structure, indent=2), encoding="utf-8")
-    print("Schema, syntax, A-E order and scientific logic (allowing W&B wiring only): all eight notebooks passed", flush=True)
+    print("Notebook schema, syntax, control order, and scientific logic passed", flush=True)
     if args.structure_only:
         return 0
     records = []

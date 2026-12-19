@@ -1,75 +1,77 @@
-# EXP05: kết quả thực nghiệm và diễn giải khoa học
+# EXP05 results and scientific interpretation
 
-## Phạm vi bằng chứng đã hoàn tất
+## Evidence scope
 
-Báo cáo này được viết sau khi toàn bộ **610/610 cấu hình Core** có trạng thái
-`completed`: EXP05A gồm 450 cấu hình, EXP05B gồm 160 cấu hình. Không có run Core
-`failed`, `pending` hoặc `insufficient_subclusters`. Kiểm tra độc lập xác nhận
-610 bộ invariants và 170 nhóm paired settings hợp lệ trong
-[artifact inventory](../reports/release_preparation/bundle_inventories/exp05_core.json).
-W&B đã tạo hai run offline; trạng thái là `offline_not_synced`, chưa có URL công khai.
+All **610 Core configurations** completed, including 450 for EXP05A and 160 for
+EXP05B. Independent validation checked those configurations and 170 paired
+setting groups. [Core artifact inventory](../reports/release_preparation/bundle_inventories/exp05_core.json)
+
+The original Core run saved two offline W&B records with status
+`offline_not_synced`. The README lists the later hosted runs and public
+tracking links. [Colab and W&B verification](../README.md#colab-and-wb-verification)
 
 - Protocol: `EXP05-v1`; configuration SHA256
   `d4ad0528adc8199d10c27d9b0ec4a7bebab6e1ba97691cd19b67e2884d976e8a`.
 - Source/package SHA256:
   `87980623f2c72f4a60777ce566f743cc49d84c79017bd4791d2246727e881572`.
 - 10 independent dataset seeds 100–109; spectral seed 42; bootstrap seed 90210;
-  shared k=20 và K=2; 200 core observations mỗi class, cộng nuisance hoặc
-  legitimate corridor points theo cấu hình.
-- Synthetic geometry được giữ nguyên, không feature-wise scaling hoặc
-  normalization theo ground truth. Nhãn và masks chỉ tham gia evaluation.
-- Smoke dùng seeds 7–8 và kích thước nhỏ hơn, chỉ là kiểm tra thực thi.
-  Hai trường hợp q<K trong smoke không được xem là failure rate của Core.
+  shared k=20 and K=2; 200 core observations per class, plus nuisance or
+  legitimate corridor points by configuration.
+- Synthetic geometry is kept intact, without feature-wise scaling or
+  normalization according to ground truth. Labels and masks are only in
+  evaluation.
+- Smoke uses seeds 7–8 and smaller sizes, for execution checks. Two
+  cases of q<K in smoke are not considered to be Core failure rates.
 
-Đây là các custom ablations, không phải TANGO-a/b/c trong Appendix C.6 và không
-phải tuyên bố đóng góp mới trên toàn lĩnh vực. Phân tích công thức và điểm mơ hồ
-của paper nằm trong [paper audit](exp05_paper_audit.md). Core là main study;
-Extended được trình bày riêng ở cuối để không trộn protocols hoặc seed cohorts.
+The custom ablations test dependency weighting and endpoint-density weighting.
+Core provides the main evidence. Extended uses distinct settings and seed
+cohorts. [Paper audit](exp05_paper_audit.md)
 
-## Phương pháp và thống kê
+## Methods and statistics
 
-EXP05A thay đúng dependency weighting, giữ chung raw SNN A, rho, leaders và
-ranks. Rank dùng Equation (6). Similarity dùng A_ij/max(A) trên initial leader
-edges; Uniform-Matched dùng mean Rank weight của cùng graph; Uniform dùng 1.
-Similarity-Scale-Matched là sensitivity check tùy thiết kế, ánh xạ tuyến tính
-SNN edge similarity vào khoảng min/max Rank weights. Nó khớp range, **không
-khớp mean hoặc toàn bộ distribution**. Typicality và mọi kết quả downstream được
-tính lại tự nhiên cho từng strategy.
+EXP05A varies dependency weights while holding raw SNN affinities, densities, leaders, and ranks fixed.
+Rank uses Eq. (6). Similarity uses A_ij/max(A) on the initial leader edges.
+Uniform-Matched assigns the mean Rank weight of the same graph, and Uniform
+assigns 1. Similarity-Scale-Matched linearly maps SNN edge weights to the
+observed Rank-weight range as a sensitivity check. Each strategy recomputes
+typicality and all downstream outputs.
 
-EXP05B dùng lại toàn bộ rank-based upstream, Typicality, modes và sub-clusters.
-Chỉ inter-sub-cluster C thay từ A_agg*rho_i*rho_j sang A_agg. Hai arms dùng cùng
-s=max(1,max(A)), A_agg=A/s tại aggregation; raw A ở upstream giữ nguyên.
-Intra-sub-cluster edges có connectivity 1. Descending Kruskal tính max-min
-PBSim, với zero diagonal và không tạo inter edges mới. Đây là normalized
-experimental formulation được ghi rõ; default raw contracted TANGO vẫn được
-bảo toàn, không âm thầm đổi baseline.
+EXP05B holds the rank-based dependency graph, typicality, modes, and sub-clusters
+fixed. NoDensity replaces inter-sub-cluster weights A_agg·ρᵢ·ρⱼ with A_agg.
+Both variants use s = max(1, max(A)) and A_agg = A/s at aggregation. The upstream
+stages use raw A. Within a sub-cluster, edge connectivity is 1. Descending
+Kruskal computes max–min PBSim with a zero diagonal and the existing cross-edge
+support. This normalization applies to the EXP05B variants. The default TANGO
+baseline uses raw contracted weights.
 
-ARI là primary metric; NMI và Hungarian ACC là secondary metrics. Nuisance
-bridge/noise points vẫn tham gia clustering, nhưng scores chỉ dùng core labels;
-legitimate corridor points có nhãn và được đánh giá đầy đủ. FalseMergeRate là
-FP/(FP+TN), FalseSplitRate là FN/(TP+FN), tính từ contingency table. Purity hay
-ACC_upper là majority-assignment ceiling của indivisible sub-clusters, không
-phải final Hungarian ACC.
+ARI is the primary metric; NMI and Hungarian ACC are secondary metrics. Nuisance
+bridge/noise points are still involved in clustering, but scores only use core
+labels; legitimate corridor points are labeled and fully rated. The
+FalseMergeRate is FP/(FP+TN), the FalseSplitRate is FN/(TP+FN), calculated from
+the contingency table. Purity or ACC_upper is the majority-assignment ceiling of
+indivisible sub-clusters, not final Hungarian ACC.
 
-Mean/SD/median và percentile bootstrap 95% CI dùng dataset seed làm experimental
-unit. Paired comparisons dùng baseline trừ alternative trên cùng realization;
-nếu có nhiều spectral seeds, chúng được ghép cặp và tổng hợp trong dataset seed.
-CI của mean score hoặc paired difference không được thay cho hypothesis test.
-Exact two-sided sign-flip permutation và Holm correction áp dụng trên tất cả
-setting×comparison×metric tests **trong từng study**: 108 tests cho A, 24 cho B.
-Không có Holm-adjusted p<.05: minimum là .84375 cho A và 1 cho B.
+We summarize means, standard deviations, medians, and 95% percentile bootstrap
+intervals with the dataset seed as the experimental unit. Each paired
+comparison subtracts the alternative from the baseline on the same dataset
+realization. Multiple spectral seeds, when present, are paired and pooled
+within the dataset seed. The CI of the mean score or paired
+difference cannot be substituted for the hypothesis test. Exact two-sided
+sign-flip permutation and Holm correction apply to all setting×comparison×metric
+tests **in each study**: 108 tests for A, 24 for B. No Holm-adjusted p<.05:
+minimum is .84375 for A and 1 for B.
 
-Với 10 independent pairs, minimum exact two-sided p là 2/2^10=.001953125.
-Holm trên 108 A tests vì thế không thể đạt .05 ngay cả với hiệu ứng hoàn toàn
-cùng chiều; đây là giới hạn power của protocol đã freeze, không phải bằng
-chứng các strategies tương đương. CI bootstrap không hiệu chỉnh simultaneous
-coverage; có CI không chứa 0 nhưng permutation/Holm vẫn không significant.
+With 10 independent pairs, the minimum exact two-sided p is 2/2^10=.001953125.
+Holm correction across the 108 EXP05A tests therefore cannot reach .05 even when all paired differences point in the same direction; this is the power limit of the frozen protocol, not
+proof of equivalent strategies. The bootstrap CI does not validate simultaneous
+coverage; there is a CI that does not contain 0 but the permutation/Holm remains
+insignificant.
 
-## EXP05A: hiệu suất theo setting
+## EXP05A: Performance by setting
 
-Mỗi ô là mean ARI trên đủ 10/10 runs; không có lựa chọn best k hoặc best seed.
-NMI, ACC, SD và CI đầy đủ ở
-[summary_results.csv](../results/submission/exp05_core/EXP05A/summary_results.csv).
+Each cell reports the mean ARI over all 10 seeds at the fixed `k`. The
+export includes NMI, ACC, standard deviations, and confidence intervals.
+[EXP05A summary results](../results/submission/exp05_core/EXP05A/summary_results.csv)
 
 | Family | Density ratio | Rank | Similarity | Uniform-Matched | Uniform | Similarity-Scale-Matched |
 |---|---:|---:|---:|---:|---:|---:|
@@ -83,65 +85,69 @@ NMI, ACC, SD và CI đầy đủ ở
 | Surrounding | 32 | .54043 | .50074 | .50465 | .50465 | .49665 |
 | Surrounding | 64 | .59591 | .63367 | .56884 | .56884 | .66979 |
 
-Ở Gaussian ratios 2–32, final ARI/NMI/ACC giống nhau trong sai số số học giữa
-tất cả strategies trên từng paired realization (NMI lệch tối đa 2.22e-16),
-mặc dù Typicality và số modes khác nhau. Vì vậy
-không có bằng chứng Rank giữ hiệu suất tốt hơn khi tăng contrast trong nhóm này.
-Tại ratio 32, Rank đạt NMI=.91824, ACC=.98650; các controls đạt cùng scores.
+In Gaussian ratios 2–32, final ARI/NMI/ACC is the same in numerical error
+between all strategies on each paired realization (NMI maximum deviation
+2.22e-16), although Typicality and number of modes differ. So there's no
+evidence that Rank maintains better performance at increasing contrast in this
+group. At the ratio 32, Rank reaches NMI=.91824, ACC=.98650; controls achieve
+the same scores.
 
-Surrounding cho thấy kết quả phụ thuộc setting: Rank tốt hơn các constant
-controls ở ratio 8 (paired ARI difference .10120, bootstrap CI [.04885,.15653]
-so với Uniform-Matched), nhưng Holm p=.84375. Ở ratio 64, Similarity và
-Similarity-Scale-Matched có mean cao hơn Rank lần lượt .03776 và .07388;
-CI của Rank trừ scale-matched là [-.17118,.00394], Holm p=1. Đây là kết quả
-âm đối với giả định Rank luôn tốt hơn, nhưng chưa xác nhận ưu thế population
-của alternative. Không strategy nào khắc phục hoàn toàn surrounding limitation.
+Surrounding shows results dependent on setting: Rank better than constant
+controls at ratio 8 (paired ARI difference .10120, bootstrap CI [.04885,.15653]
+compared to Uniform-Matched), but Holm p=.84375. At ratio 64, Similarity and
+Similarity-Scale-Matched mean higher Rank respectively .03776 and .07388; the
+rank's CI excluding scale-matched is [-.17118,.00394], Holm p=1. This is a
+negative result for the assumption that Rank is always better, but has not yet
+confirmed the population advantage of alternative. No strategy completely
+overcomes the surrounding limitation.
 
-Các giá trị pooled chỉ có ý nghĩa mô tả chín settings có trọng số ngang nhau:
+The pooled values are only meant to describe nine settings with equal weight:
 Rank ARI/NMI/ACC=.78988/.76935/.93381; Similarity=.78777/.76721/.93169;
-Uniform-Matched và Uniform=.77166/.75650/.92389;
-scale-matched=.78991/.76808/.93278. Không dùng chênh lệch pooled để suy luận
-statistical significance hoặc đánh giá chung cho mọi geometry.
+Uniform-Matched and Uniform=.77166/.75650/.92389;
+scale-matched=.78991/.76808/.93278. No pooled differences are used to infer
+statistical significance or general assumptions for any geometry.
 
-### Cơ chế dependency và Typicality
+### Mechanisms of dependency and typicality
 
-Rank giảm association mô tả giữa edge weight và estimated local density trong
-các dữ liệu đã chạy. Tại Gaussian ratio 32, mean Spearman(weight, rho_source)
-là -.12989 cho Rank và .55492 cho Similarity; với rho_leader là -.15998 và
-.37070. Tại surrounding ratio 64, tương ứng source association là -.10639
-và .70020. Đây là tương quan mô tả trong từng graph, không dùng edges làm
-independent replicates và không chứng minh đã loại bỏ mọi density bias.
+Rank reduction describes the association between edge weight and estimated local
+density in the data run. At the Gaussian ratio 32, mean Spearman(weight,
+rho_source) is -.12989 for Rank and .55492 for Similarity; with rho_leader being
+-.15998 and .37070. At the surrounding ratio 64, the source association is
+-.10639 and .70020 respectively. This is the relationship described in each
+graph, without using edges as independent replicates and without proving to have
+eliminated any density bias.
 
-Tại Gaussian ratio 32, mean weights theo hai ground-truth classes là
-.98157/.98234 cho Rank, .85501/.80244 cho Similarity. Mean raw Typicality theo
-class là 4.15791/3.67571 cho Rank, 2.98338/2.47410 cho Similarity.
-Similarity tạo trung bình 26.6 modes, Rank 15.8 và Uniform 10.9 initial roots.
-Raw Typicality được dùng nguyên vẹn trong Algorithm 2; normalization để vẽ
-không được đưa ngược vào clustering.
+At the Gaussian ratio 32, mean weights for two ground-truth classes are
+.98157/.98234 for Rank, .85501/.80244 for Similarity. Mean raw Typicality by
+class is 4.15791/3.67571 for Rank, 2.98338/2.47410 for Similarity. Similarity
+generates average 26.6 modes, Rank 15.8 and Uniform 10.9 initial roots. Raw
+Typicality is used intact in the Algorithm 2; normalization for drawing is not
+put back into clustering.
 
-Mức attenuation khác nhau là confound có thật: mean Rank weight khoảng .982
-đến .988 trong các settings; Similarity khoảng .779 đến .829. Range matching
-không khớp mean, nên chưa thể tách hoàn toàn weight scale khỏi thứ tự/rank
-information. Uniform-Matched kiểm soát mean nhưng không kiểm soát distribution
-hay path products. Constant control có cùng mean vẫn có thể giữ nguyên nhiều
-trees hơn Rank.
+Different attenuation levels are true confound: mean Rank weight ranges from
+.982 to .988 in settings; Similarity ranges from .779 to .829. Range matching
+does not match mean, so the weight scale cannot be completely separated from
+order/rank information. Uniform-Matched controls mean but does not control
+distribution or path products. Constant control with the same mean can still
+hold more trees than Rank.
 
-Uniform phá **0 edges trên cả 90/90 Core runs** và modes đúng bằng initial
-roots, phù hợp hệ quả T_leader>T_source của B=1. Uniform-Matched cũng không
-phá cạnh ở 87/90 runs, nhưng đây là quan sát của các datasets này, không phải
-định lý cho mọi constant c<1. Không run nào được sửa threshold, k hoặc K để cứu
-feasibility. Power-law tail claim của Appendix B không được gán cho Uniform.
+Uniform breaks **0 edges on both 90/90 Core runs** and modes correctly by
+initial roots, matching the T_leader>T_source result of B=1. Uniform-Matched
+also doesn't break into 87/90 runs, but this is an observation of these
+datasets, not a theorem for every constant c<1. No threshold, k or K was
+adjusted to save feasibility. The Power-law tail claim of Appendix B is not
+assigned to Uniform.
 
-Surrounding ratio 64 thực sự có cross-class dependencies: trung bình 26 initial
-edges/run. Rank giữ lại 97.74%, Similarity 93.87%, scale-matched 94.56%.
-ACC_upper trước aggregation lần lượt .91250, .93350 và .93200. Điều này chỉ ra
-cả upstream mixing lẫn downstream aggregation còn hạn chế; density weighting
-không thể chia lại mixed sub-cluster đã tạo. Đây là dataset inspired by
-Appendix C.7.2, không phải exact Figure 12 reproduction.
+Surrounding ratio 64 actually has cross-class dependencies: average 26 initial
+edges/run. Rank holds 97.74%, Similarity 93.87%, scale-matched 94.56%. ACC_upper
+before aggregation .91250, .93350 and .93200 respectively. This indicates that
+both upstream mixing and downstream aggregation are limited; density weighting
+cannot divide the created mixed sub-cluster. This is a dataset inspired by
+Appendix C.7.2, not exact Figure 12 reproduction.
 
-## EXP05B: bridge và legitimate connectivity
+## EXP05B: bridge and legitimate connectivity
 
-Hai variants đều có đủ 80/80 valid runs. Bảng sau dùng mean trên 10 seeds/setting.
+Both variants have enough 80/80 valid runs. The following table uses mean over 10seeds/setting.
 
 | Family | Corridor/bridge ratio | Density ARI | NoDensity ARI | Density NMI/ACC | NoDensity NMI/ACC |
 |---|---:|---:|---:|---:|---:|
@@ -154,24 +160,25 @@ Hai variants đều có đủ 80/80 valid runs. Bảng sau dùng mean trên 10 s
 | Legitimate | .05 | .77508 | .77603 | .80346 / .92524 | .80415 / .92571 |
 | Legitimate | .10 | 1 | 1 | 1 / 1 | 1 / 1 |
 
-Bridge 10% có paired ARI difference Density-NoDensity=.03317, CI
-[-.04871,.12724], Holm p=1. Bridge 20% cho chiều ngược lại: difference=-.23404,
-CI [-.46848,-.00721], exact permutation p=.125 và Holm p=1. CI không chứa 0 ở
-setting sau **không đủ để tuyên bố statistical significance** theo analysis
-plan. Pooled mô tả: Density ARI/NMI/ACC=.92163/.92538/.97397;
-NoDensity=.94685/.94756/.98375.
+At bridge 10%, the paired Density-minus-NoDensity ARI difference was .03317
+(95% CI [-.04871,.12724], Holm-adjusted p=1). At bridge 20%, the
+difference was -.23404 (95% CI [-.46848,-.00721], exact permutation p=.125,
+Holm-adjusted p=1). These are descriptive estimates under the inference
+plan. The pooled ARI/NMI/ACC values were .92163/.92538/.97397 for Density
+and .94685/.94756/.98375 for NoDensity.
 
-Ở bridge 10%, mean FalseMergeRate giảm từ .03200 xuống .01400 và
-FalseSplitRate từ .02726 xuống .01210 khi dùng Density. Ở bridge 20%, Density
-tăng FalseMergeRate lên .25300 so với .07950, và FalseSplitRate lên .12292 so
-với .06241. Legitimate 5% có FalseSplitRate=.07535 ở cả hai variants, không có
-bằng chứng density weighting tăng false splitting trong Core legitimate group.
+At bridge 10%, Density reduced mean FalseMergeRate from .03200 to .01400
+and FalseSplitRate from .02726 to .01210. At bridge 20%, it increased
+FalseMergeRate from .07950 to .25300 and FalseSplitRate from .06241 to
+.12292. At the legitimate corridor ratio of 5%, FalseSplitRate was
+.07535 in both variants. These Core corridor results give no evidence of
+increased false splitting under density weighting.
 
-### Cơ chế trực tiếp và những điều không suy ra được
+### Direct mechanisms and things that can't be broken down
 
-Đúng theo công thức, density multiplier làm giảm inter-edge weights khi
-rho_i*rho_j<1. Mean endpoint product trên inter edges là .55398 ở bridge 20%
-và .63497 ở legitimate 5%. PBSim trên pure sub-clusters cũng thay đổi:
+True to the formula, the density multiplier reduces inter-edge weights when
+rho_i*rho_j<1. Mean endpoint product on inter edges is .55398 at bridge 20% and
+.63497 at legitimate 5%. PBSim on pure sub-clusters also changes:
 
 | Setting | Cross PBSim Density / NoDensity | Within PBSim Density / NoDensity |
 |---|---:|---:|
@@ -181,120 +188,123 @@ và .63497 ở legitimate 5%. PBSim trên pure sub-clusters cũng thay đổi:
 | Legitimate 5% | 0 / 0 | .23075 / .42908 |
 | Legitimate 10% | 0 / 0 | .26380 / .55468 |
 
-Pure sub-cluster coverage là 99.375% ở bridge 5%/10% và 91.047% ở bridge 20%;
-nuisance-only sub-clusters không được gán nhãn thật giả. Majority-label
-sensitivity và point coverage được lưu trong diagnostics. Các mean PBSim
-này là unweighted sub-cluster-pair summaries, không phải independent samples
-cho hypothesis test.
+Pure sub-cluster coverage is 99.375% at bridge 5%/10% and 91.047% at bridge 20%;
+nuisance-only sub-clusters are not labeled false. Majority-label sensitivity and
+point coverage are stored in diagnostics. These mean PBSims are unweighted
+sub-cluster-pair summaries, not independent samples for the hypothesis test.
 
-Lower cross PBSim không bảo đảm partition tốt hơn: Density giảm cả within
-connectivity. Bridge 20% minh họa trực tiếp giới hạn này. Với legitimate
-corridors, within connectivity yếu đi nhưng Core không cho thấy tăng splitting.
-Tất cả B sub-clusters có ACC_upper=1 trên evaluation mask, nên errors B trong
-các runs này nằm ở aggregation/graph structure, không do mixed labeled
-sub-clusters. Điều này không có nghĩa upstream luôn hoàn hảo ở dataset khác.
+Lower cross PBSim does not guarantee better partition: Density decreases even
+within connectivity. Bridge 20% directly illustrates this limit. With legitimate
+corridors, within connectivity weakens but the core shows no increase in
+splitting. All B sub-clusters have ACC_upper=1 on the evaluation mask, so errors
+B in these runs are in aggregation/graph structure, not mixed labeled
+sub-clusters. This doesn't mean upstream is always perfect in other datasets.
 
-Không được gọi mọi bridge trong experiment là low-density theo TANGO estimator.
-Mean bridge rho/core rho lần lượt là .63369/.79426 ở 1%, .67836/.79891 ở 2.5%,
-.70952/.79802 ở 5%, nhưng **.81446/.79159 ở 10% và .85832/.75589 ở 20%**.
-Vì vậy failure ở 20% không phải bằng chứng riêng rằng endpoint weighting không
-xử lý được một low-density bridge như giả định ban đầu. Đây là density-estimator
-mismatch và geometry-dependent aggregation effect cần được báo cáo.
+Not every bridge in the experiment is called low-density by TANGOestimator. Mean
+bridge rho/core rho is .63369/.79426 at 1%, .67836/.79891 at 2.5%, .70952/.79802
+at 5%, but **.81446/.79159 at 10% and .85832/.75589 at 20%**. So failure at 20%
+is not the only proof that endpoint weighting doesn't handle a low-density
+bridge as originally assumed. This is a density-estimator mismatch and
+geometry-dependent aggregation effect that needs to be reported.
 
-Core-core cross-edge affinity ratio bằng 0 trong các B settings vì đánh giá
-chỉ xét hai endpoints có nhãn; các đường nối qua unlabeled bridge vẫn có thể
-tạo cross PBSim dương. Không đánh đồng ratio này với không có cross-path
-connectivity. Representative maximum spanning forests lưu endpoint densities
-và bridge membership, dùng deterministic tie-breaking; không giả định path tối
-ưu duy nhất. Density tác động trực tiếp lên **hai endpoints của inter edge**,
-không nhân density của mọi intermediate point trên một path. Points đã nằm
-chung sub-cluster có internal connectivity 1.
+The core-core cross-edge affinity ratio is 0 in B settings as the evaluation
+only considers two labeled endpoints; links through unlabeled bridges can still
+create a positive cross PBSim. Don't compare this ratio to no cross-path
+connectivity. Representative maximum spanning forests save endpoint densities
+and bridge membership, using deterministic tie-breaking; not assuming a single
+optimal path. Density directly affects the two endpoints of the inter edge, not
+multiplying the density of any intermediate point on a path. Points have been
+placed together in a sub-cluster with internal connectivity 1.
 
-## Kết luận theo từng research question
+## Conclusions from each research question
 
-| RQ | Kết luận dựa trên Core |
+| Research question | Core findings |
 |---|---|
-| RQ1: giảm density bias? | Association weight-rho thấp hơn về trị tuyệt đối cho Rank trong các settings đã chạy; chưa chứng minh giảm toàn bộ bias hoặc cải thiện clustering nhờ riêng rank information. |
-| RQ2: ổn định hơn khi contrast tăng? | Không được hỗ trợ bởi Gaussian final scores: mọi strategy trùng nhau ở ratios 2–32; surrounding không có thứ tự ưu thế nhất quán. |
-| RQ3: tốt hơn mean-matched constant? | Có descriptive advantage ở surrounding, rõ nhất ratio 8; chưa có Holm-significant evidence và Gaussian phần lớn bằng nhau. |
-| RQ4: attenuation ảnh hưởng thế nào? | Thay đổi raw Typicality, margins và số cuts/modes; B=1 không có cut đúng định lý. Khác biệt upstream thường bị aggregation hấp thụ thành cùng final scores. |
-| RQ5: khắc phục limitation? | Không strategy nào khắc phục hoàn toàn surrounding case; Similarity/range-matched có mean tốt hơn Rank ở ratio 64 nhưng uncertainty còn lớn. |
-| RQ6: phân biệt affinity tốt hơn? | Density giảm cross PBSim, đồng thời giảm within PBSim. Chưa có bằng chứng tách biệt tốt hơn trong mọi setting. |
-| RQ7: giảm false merging do bridge? | Có lợi mô tả ở 10%, có hại ở 20%, neutral ở 0–5%; các bridge 10–20% không thấp rho hơn core trung bình. |
-| RQ8: background noise robustness? | Core không chứa background noise. Extended bên dưới cho thấy hướng hiệu ứng thay đổi theo k, không có corrected significant advantage; không suy ra robustness từ bridge-only runs. |
-| RQ9: làm yếu legitimate low-density connections? | Within PBSim giảm trực tiếp, nhưng chưa thấy tăng false splitting giữa hai variants trong Core legitimate settings. |
-| RQ10: bottleneck và final W? | C và PBSim thay đổi với cùng upstream; thay đổi bottleneck có thể giúp, trung tính hoặc làm xấu partition. Không có bảo đảm monotonic improvement. |
+| RQ1: Does Rank reduce density association? | Rank weights had a weaker absolute association with source density in the tested settings. Effects on overall density bias and clustering quality remain unresolved. |
+| RQ2: Does Rank stabilize performance as density contrast increases? | All strategies had equal final scores on the Gaussian datasets at ratios 2–32. Their relative performance varied on the surrounding dataset. |
+| RQ3: Does Rank outperform the mean-matched constant? | Rank had a descriptive advantage on the surrounding dataset, clearest at ratio 8. No difference survived Holm correction. The Gaussian scores were largely equal. |
+| RQ4: How does attenuation affect typicality and mode detection? | Attenuation changed raw typicality, margins, and the number of cuts and modes. Unit dependency weights produced zero typicality-based cuts. Aggregation often yielded equal final scores despite these differences. |
+| RQ5: Does weighting resolve the surrounding-cluster limitation? | The limitation persisted across all strategies. Similarity and the range-matched control had higher mean scores than Rank at ratio 64, with substantial uncertainty. |
+| RQ6: Do density weights improve affinity separation? | Density weighting reduced both cross-cluster and within-cluster PBSim. The experiments did not establish better separation across the tested settings. |
+| RQ7: Do density weights reduce false mergers caused by bridge points? | The descriptive effect was favorable at 10%, adverse at 20%, and neutral at 0–5%. At 10–20%, mean bridge density was at least the mean core density. |
+| RQ8: Do density weights improve robustness to background noise? | Core had no background noise. In Extended, the direction of the effect varied with `k`. No advantage survived correction. |
+| RQ9: Do density weights weaken valid low-density connections? | Within-cluster PBSim decreased. The Core settings with legitimate connections showed no increase in false splitting between the two variants. |
+| RQ10: How do the path bottleneck and final affinity change? | Both C and PBSim changed with the same upstream weighting. The effect on the final partition varied by setting. |
 
-## Trạng thái các hypotheses
+## State of the hypotheses
 
-Các nhãn sau nói về phạm vi dữ liệu này, không phải chứng minh hoặc bác bỏ
-khẳng định phổ quát.
+The following labels speak of this data scope, not proving or disproving the
+universal assertion.
 
-| Hypothesis | Trạng thái | Căn cứ và giới hạn |
+| Hypothesis | State of play | Bases and limitations |
 |---|---|---|
-| H1: Rank giảm dependence của weight vào local density | Hypothesis partially supported | Descriptive correlations và class-wise weights hỗ trợ cơ chế; chưa tách hoàn toàn scale/distribution effects. |
-| H2: Rank có performance ổn định tốt hơn khi imbalance tăng | Hypothesis not supported | Gaussian scores bằng controls ở ratios 2–32; surrounding thay đổi thứ tự. |
-| H3: Similarity gây khác biệt Typicality giữa vùng dày/thưa | Hypothesis partially supported | Weight và raw Typicality theo class khác nhau; association không đủ chứng minh causal density bias trong final scores. |
-| H4: Rank tốt hơn Uniform-Matched sau kiểm soát mean | Insufficient evidence | Một số descriptive gains và bootstrap CI tích cực, nhưng không test nào qua Holm. |
-| H5: Rank không giải quyết mọi extreme discrepancy | Hypothesis partially supported | Surrounding còn lỗi và cross dependencies giữ lại; geometry inspired, có overlap, không exact paper dataset. |
-| H6: Density làm giảm weights ở low-density endpoints | Hypothesis supported | Công thức và actual edge diagnostics xác nhận attenuation; đây là direct mechanism, không bảo đảm final quality. |
-| H7: NoDensity dễ false merging hơn khi có bridge | Hypothesis not supported | Direction thay đổi; Density tệ hơn ở 20%, uncertainty cao, bridge density giả định không đúng ở các mức lớn. |
-| H8: Density có thể làm yếu legitimate connectivity | Hypothesis partially supported | Within PBSim yếu đi; tăng false splitting chưa được hỗ trợ bởi Core. |
-| H9: hiệu quả phụ thuộc upstream sub-cluster quality | Insufficient evidence | ACC_upper ceiling được kiểm tra, nhưng toàn bộ B Core có labeled purity=1; không có controlled manipulation của quality để suy luận interaction. |
-| H10: Density không cải thiện mọi trường hợp | Hypothesis supported | Nhiều ties và negative sample result ở bridge 20%; không suy ra ưu thế chung của NoDensity. |
+| H1: Rank reduces the dependence of weight on local density | Hypothesis partially supported | Descriptive correlations and class-wise weights support the mechanism; not completely separate scale/distribution effects. |
+| H2: Rank has better stable performance when the imbalance increases | Hypothesis not supported | Gaussian scores with controls at ratios 2–32; surrounding order changes. |
+| H3: Similarity weighting changes typicality between dense and sparse classes | Hypothesis partially supported | Weight and raw typicality by class differ; the association does not sufficiently demonstrate causal density bias in final scores. |
+| H4: Rank better than Uniform-Matched after mean control | Insufficient evidence | Some descriptive gains and positive CI bootstrap, but no tests through Holm. |
+| H5: Rank doesn't solve every extreme discrepancy | Hypothesis partially supported | Surrounding still faults and cross dependencies hold; geometry inspired, there are overlaps, no exact paper dataset. |
+| H6: Density weighting attenuates weights at low-density endpoints | Hypothesis supported | The formula and actual edge diagnostics confirm attenuation; this is a direct mechanism, not guaranteeing final quality. |
+| H7: NoDensity produces more false merges when nuisance bridges are present | Hypothesis not supported | Direction changes; Density is worse at 20%, uncertainty is high, bridge density assumptions are incorrect at large levels. |
+| H8: Density can weaken legitimate connectivity | Hypothesis partially supported | Within PBSim weakened; increased false splitting is not supported by Core. |
+| H9: efficiency depends on upstream sub-cluster quality | Insufficient evidence | ACC_upper ceiling is tested, but the entire B Core has labeled purity=1; there is no controlled manipulation of quality to infer interaction. |
+| H10: Density does not improve everything | Hypothesis supported | Multiple ties and negative sample results at bridge 20%; do not infer the overall advantage of NoDensity. |
 
-## Hạn chế và nội dung nên đưa vào báo cáo chính
+## Restrictions and content should be included in the main report
 
-Synthetic data không đại diện mọi real-world distribution. Gaussian theoretical
-peak ratio là sigma_low^2/sigma_high^2, còn estimated rho contrast nhỏ hơn nhiều:
-tại ratio 32, mean class-density ratio theo TANGO chỉ khoảng 1.06808. SNN rho
-không phải calibrated probability density; không được thay peak-density ratio
-bằng giá trị này hoặc ngược lại. Gaussian separation/(sum sigmas) được giữ ở
-2.5, nhưng absolute separation và class-specific overlap vẫn thay đổi. Annulus
-outer radius thay đổi cùng ratio; Gaussian tails overlap annulus. Khó khăn
-surrounding không chỉ do một density mechanism.
+Synthetic data does not represent every real-world distribution. The Gaussian
+theoretical peak ratio is sigma_low^2/sigma_high^2, while the estimated rho
+contrast is much smaller: at the ratio 32, the mean class-density ratio follows
+TANGO only about 1.06808. SNN rho is not a calibrated probability density; the
+peak-density ratio cannot be changed by this value or vice versa. Gaussian
+separation/(sum sigmas) is kept at 2.5, but absolute separation and
+class-specific overlap remain variable. The annulus outer radius changes in the
+same ratio; Gaussian tails overlap the annulus. Surrounding difficulties are not
+just due to a density mechanism.
 
-Core chỉ có k=20, K biết trước, một spectral seed và 10 dataset realizations
-mỗi setting. Range matching không khớp mean/distribution và Uniform-Matched
-không khớp path products. Mixed/nuisance-only sub-clusters ảnh hưởng coverage.
-Trong Core mọi run feasible; điều này không phủ nhận mathematical q<K trên
-inputs khác, đã xuất hiện trong smoke và được xử lý có status riêng. CI ở n=10
-và Holm với nhiều tests có power hạn chế. Không có real-world validation trong
-các số liệu Core trình bày ở đây.
+Core only has k=20, K knows in advance, a spectral seed and 10 dataset
+realizations per setting. Range matching does not match mean/distribution and
+Uniform-Matched does not match path products. Mixed/nuisance-only sub-clusters
+affect coverage. In the Core every feasible run; this does not negate
+mathematical q<K on other inputs, has appeared in smoke and is processed with
+its own status. CI at n=10 and Holm with multiple tests with limited power.
+There is no real-world validation in the Core data presented here.
 
-Ba findings phù hợp nhất cho IEEE report: (1) Rank giảm association weight-rho
-nhưng không tạo ưu thế final score trên Gaussian controlled settings; (2)
-Uniform xác nhận vai trò attenuation trong mode formation, trong khi downstream
-aggregation có thể xóa khác biệt final scores; (3) density weighting giảm cả
-cross và legitimate within connectivity, có negative result ở bridge 20%, và
-bridge density theo estimator phải được kiểm chứng thay vì giả định.
+Three findings best suited for the IEEE report: (1) Rank decreases association
+weight-rho but does not give a final score advantage over Gaussian controlled
+settings; (2) Uniform confirms the role of attenuation in mode formation, while
+downstream aggregation can eliminate differences in final scores; (3) density
+weighting decreases both cross and legitimate within connectivity, has negative
+result at bridge 20%, and bridge density according to estimator must be verified
+rather than assumed.
 
-Figures nên ưu tiên:
+Figures should be prioritized:
 [A2 performance](../results/submission/exp05_core/EXP05A/figures/A2_performance.pdf),
 [A3 weights](../results/submission/exp05_core/EXP05A/figures/A3_weights.pdf),
 [A9 limitation](../results/submission/exp05_core/EXP05A/figures/A9_limitation.pdf),
 [B2 performance](../results/submission/exp05_core/EXP05B/figures/B2_performance.pdf),
-[B5 affinity](../results/submission/exp05_core/EXP05B/figures/B5_affinities.pdf)
-và [B8 pair errors](../results/submission/exp05_core/EXP05B/figures/B8_errors.pdf).
-Tất cả được tạo từ artifacts thực nghiệm, không sao chép figures từ paper.
+[B5 affinity](../results/submission/exp05_core/EXP05B/figures/B5_affinities.pdf) and
+[B8 pair errors](../results/submission/exp05_core/EXP05B/figures/B8_errors.pdf).
+They're all made from experimental artifacts, not copies of paper figures.
 
-## Extended: multi-k, non-convex geometry và background noise
+## Extended: multi-k, non-convex geometry and background noise
 
-Extended được hoàn tất sau Core với protocol riêng `EXP05-extended-v1`, seeds
-110–119, shared k∈{10,20,30,50} và source/package hash giống Core. Configuration
-SHA256 là `9c6d7f48d31323ccb7c999c739f2709b5506d0fa627c88075a14fdb7f8fd5fb0`.
-Toàn bộ **1,000 cấu hình đã đạt terminal status**: EXP05A 598 completed và hai
-`insufficient_subclusters` trên 600 scheduled; EXP05B 400/400 completed. Không
-có implementation failure. Hai infeasible runs là surrounding ratio 64,
-k=50, seed 112 của Uniform và Uniform-Matched: q=1<K=2. Final ARI/NMI/ACC
-được để missing, không giả lập bằng 0 hoặc thay k/K. Thành công 9/10 ở hai
-variant-setting đó; các mean score tương ứng chỉ điều kiện trên chín valid runs.
+Extended is completed after Core with its own protocol `EXP05-extended-v1`,
+seeds 110–119, shared k∈{10,20,30,50} and source/package hashes similar to
+Core. Configuration SHA256 is
+`9c6d7f48d31323ccb7c999c739f2709b5506d0fa627c88075a14fdb7f8fd5fb0`. The entire
+**1,000 configuration has reached terminal status**: EXP05A 598 completed and
+two `insufficient_subclusters` on 600 scheduled; EXP05B 400/400 completed. There
+was no implementation failure. Two infeasible runs are surrounding ratio 64,
+k=50, seed 112 of Uniform and Uniform-Matched: q=1<K=2. Final ARI/NMI/ACC is
+left missing, not duplicated by 0 or replaced with k/K. Success 9/10 in those
+two variant-setting; the corresponding mean score is only conditional on nine
+valid runs.
 
-Các k values dùng cùng realizations trong cohort Extended, nên không được xem
-40 k×seed observations như 40 independent datasets. Core và Extended dùng
-seeds khác nhau: không so mean k=20 của hai cohort như một controlled change.
-Moons ratio 4 là nominal sampling ratio (200 và 50 samples trên hai arcs),
-không phải Gaussian peak-density ratio 4. SNN/density/leader rules giữ nguyên.
+The k values use the same realizations in the Extended cohort, so 40 k-by-seed
+observations share ten independent datasets. Core and Extended use different
+seed cohorts, so their k=20 means do not isolate a controlled change.
+Moons ratio 4 is the nominal sampling ratio (200 and 50 samples over two arcs),
+not Gaussian peak-density ratio 4. SNN/density/leader rules remain the same.
 
 | Extended family | k | Rank ARI | Similarity ARI | Scale-Matched ARI | Uniform/Uniform-Matched ARI |
 |---|---:|---:|---:|---:|---:|
@@ -311,17 +321,18 @@ không phải Gaussian peak-density ratio 4. SNN/density/leader rules giữ nguy
 | Surrounding ratio 64 | 30 | .69793 | .70523 | .70523 | .63693 |
 | Surrounding ratio 64 | 50 | .55551 | .64761 | .64173 | .06258 (9/10 valid) |
 
-Moons k=30 cho Rank-Similarity mean difference=-.28320, bootstrap CI
-[-.56724,-.09235], permutation p=.25 và Holm p=1. Tại k=50, difference=-.21596,
-CI [-.46580,-.01582], permutation p=.125 và Holm p=1. Không dùng CI để tuyên
-bố significance trái analysis plan. Holm trên 144 A tests có minimum .5625;
-không test nào qua .05. Extended củng cố kết luận mô tả rằng final behavior
-phụ thuộc geometry/k và Rank không luôn thắng, nhưng không xác nhận universal
-superiority của Similarity.
+Moons k=30 for Rank-Similarity mean difference=-.28320, bootstrap CI
+[-.56724,-.09235], permutation p=.25 and Holm p=1. At k=50, difference=-.21596,
+CI [-.46580,-.01582], permutation p=.125 and Holm p=1. Not using CI to declare
+significance against the analysis plan. Holm correction across 144 EXP05A tests have a minimum .5625;
+no test passes through .05. Extended reinforcement describes the conclusion that
+final behavior depends on geometry/k and Rank does not always win, but does not
+confirm universal superiority of Similarity.
 
-EXP05B Extended giữ bridge ratio=.10 và thêm background-noise/core ratios
-.05,.10,.20,.30, cùng labeled legitimate ratio=.10. Nuisance vẫn tham gia
-clustering và chỉ core/legitimate points được tính external metrics.
+EXP05B Extended hold bridge ratio=.10 and add background-noise/core ratios
+.05,.10,.20,.30, with labeled legitimate ratio=.10. Nuisance is still involved
+in clustering and only core/legitimate points are calculated by external
+metrics.
 
 | Noise ratio | k=10 Density / NoDensity ARI | k=20 | k=30 | k=50 |
 |---|---:|---:|---:|---:|
@@ -330,22 +341,23 @@ clustering và chỉ core/legitimate points được tính external metrics.
 | .20 | .58655 / .65419 | .70576 / .88188 | .97363 / .82902 | 1 / .99900 |
 | .30 | .57279 / .68880 | .55710 / .84563 | .79700 / .80403 | 1 / .95742 |
 
-Legitimate ratio .10 đạt ARI/NMI/ACC=1 ở cả hai variants cho mọi k trong cohort
-này. Noise effect direction thay đổi: k=20 có mean NoDensity cao hơn ở cả bốn
-noise levels; k=30 có mean Density cao hơn ở ba mức đầu; k=50 phần lớn gần
-trần scores. Chẳng hạn noise .05/k=30 có paired difference=.25587, CI
-[.07758,.47005], permutation p=.125 và Holm p=1. Tất cả 60 B tests có Holm p=1.
-Không đủ bằng chứng ưu thế noise robustness sau correction; không chọn best k
-để đại diện một variant. Trong 400 B records có 18 records chứa mixed labeled
-sub-clusters, với minimum ACC_upper=.995; quality chưa được manipulated độc
-lập nên H9 vẫn là **Insufficient evidence** cho một causal interaction claim.
+Legitimate ratio .10 reaches ARI/NMI/ACC=1 in both variants for every k in this
+cohort. Noise effect direction changes: k=20 has a higher mean NoDensity at all
+four noise levels; k=30 has a higher mean Density at the lowest three levels; k=50
+mostly near ceiling scores. For example, noise .05/k=30 has paired
+difference=.25587, CI [.07758,.47005], permutation p=.125 and Holm p=1. All 60B
+tests have Holm p=1. Not enough evidence to favor noise robustness after
+correction; do not select best k to represent a variant. In 400B records there
+are 18 records containing mixed labeled sub-clusters, with a minimum
+ACC_upper=.995; the quality has not been independently manipulated so H9 remains
+**Insufficient evidence** for a causal interaction claim.
 
-RQ8 hiện có dữ liệu Extended nhưng kết luận là không có dominance nhất quán
-theo k và chưa có corrected statistical evidence. Các trạng thái hypotheses
-dựa trên Core ở trên không được nâng cấp chỉ vì đã mở rộng phạm vi. Các bảng
-NMI/ACC, SD, CI, failure counts và mechanism diagnostics đầy đủ nằm trong
-[Extended A summary](../results/submission/exp05_extended/EXP05A/summary_results.csv)
-và [Extended B summary](../results/submission/exp05_extended/EXP05B/summary_results.csv).
-Real-world validation, các geometry khác như spirals, và quantile-matched
-sensitivity không được chạy; không trình bày như đã hoàn tất. Hai W&B Extended
-runs cũng offline và chưa sync.
+RQ8 Extended data is available but the conclusion is that there is no consistent
+dominance by k and no corrected statistical evidence yet. The above Core-based hypothesis
+states are not upgraded simply because they have expanded the scope. The NMI/ACC, SD, CI,
+failure counts and full diagnostic mechanism tables are in
+[Extended A summary](../results/submission/exp05_extended/EXP05A/summary_results.csv) and
+[Extended B summary](../results/submission/exp05_extended/EXP05B/summary_results.csv).
+Real-world validation, other geometries such as spirals, and quantile-matched sensitivity
+are not run; not presented as completed. Two W&B Extended runs are also offline and not
+synchronized.

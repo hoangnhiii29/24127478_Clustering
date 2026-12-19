@@ -25,77 +25,82 @@ def code(source):
 def build():
     """Write all 27 sections with explicit workflow controls and fresh smoke."""
     cells = [markdown(r"""
-        # EXP06 — New Dataset Evaluation: Wine và Optical Digits
+        # EXP06 — New Dataset Evaluation: Wine and Opstat Digits
 
-        ## 1. Giới thiệu thực nghiệm
+        ## 1. Introduction to the experiment
 
-        Đánh giá implementation TANGO độc lập trên Wine và **full UCI Optdigits**,
-        hai dataset không xuất hiện trong Table 1 của paper. Đây là external
-        dataset evaluation do nhóm thiết kế, không phải tái lập Figure 5/Table 2.
-        Notebook dùng Jupyter và Google Colab; thuật toán nằm trong `src/`.
-        Mặc định fresh `smoke` kiểm tra pipeline với output mới; smoke không là final
-        benchmark. Chọn `WORKFLOW="historical_review"` trong Cell A để đọc full
-        historical artifacts sau strict source/config/data/output validation.
+        Review implementation TANGO independently on Wine and **full UCI Optdigits**,
+        two datasets that do not appear in Table 1 of the paper. This is an external
+        dataset evaluation by the design team, not a reconfiguration of Figure
+        5/Table 2. Notebooks use Jupyter and Google Colab; the algorithm is in
+        `src/`. Default fresh `smoke` checks pipeline with new output; smoke is not
+        the final benchmark. Select `WORKFLOW="historical_review"` in Cell A to read
+        full historical artifacts after strict source/config/data/output validation.
         """), markdown("""
-        ## 2. Mục tiêu nghiên cứu
+        ## 2. Objectives of the study
 
-        RQ1: chất lượng trên dataset mới; RQ2: so sánh baseline cùng dữ liệu;
-        RQ3: ảnh hưởng của đặc điểm Wine/Optdigits; RQ4: độ nhạy theo k;
-        RQ5: chọn k bằng Silhouette khi biết trước số cụm; RQ6: modes, mức thu gọn
-        đồ thị và thời gian. Các khác biệt giữa hai dataset không xác định nguyên
-        nhân riêng lẻ từ số mẫu hoặc số chiều. Mọi kết luận dựa trên runs thực tế.
+        RQ1: quality on the new dataset; RQ2: comparison of baseline with data;
+        RQ3: influence of Wine/Optdigits characteristics; RQ4: sensitivity to k;
+        RQ5: select k by Silhouette when knowing cluster numbers in advance; RQ6:
+        modes, graphical abstraction level and time. The differences between the
+        two datasets do not determine individual causes from model numbers or
+        dimensional numbers. All the conclusions are based on actual runs.
         """), markdown(r"""
-        ## 3. Đối chiếu paper gốc
+        ## 3. Comparison of original paper
 
-        Đọc `paper/TANGO.pdf`: Sections 4.1–4.5, Definitions 1–5,
-        Equations (1)–(7), Algorithms 2–3; Section 5.2, Table 1, Figure 5/Table 2;
-        Appendices C.1/C.2/C.4/C.5/C.7.2; Section 6. Mapping chi tiết ở
-        `docs/exp06_paper_audit.md`. Giữ default contracted Algorithm 3/A.2:
-        raw SNN A có thể vượt 1 nên không khẳng định luôn tương đương literal
-        point-level Definition 5 với intra weight bằng 1. Không đổi core để ép score.
+        Read `paper/TANGO.pdf`: Sections 4.1–4.5, Definitions 1–5, Equations (1)–7,
+        Algorithms 2–3; Section 5.2, Table 1, Figure 5/Table 2; Appendices
+        C.1/C.2/C.4/C.5/@C.7.2; Section 6. Detailed mapping at
+        `docs/exp06_paper_audit.md`. Keeping the default contracted Algorithm 3/A.2:
+        raw SNN A can exceed 1 so it does not always confirm the literal point-level
+        definition 5 with intra weight equal to 1. Don't change the core to force the
+        score.
         """), markdown("""
-        ## 4. Thiết kế thực nghiệm
+        ## 4. Experimental design
 
         Wine: 178 × 13, C=3. Optdigits: 3.823 train + 1.797 test = 5.620 × 64,
-        C=10; ghép hai phần để clustering toàn dataset, không phải supervised
-        train/test. Không dùng `load_digits()` thay full Optdigits. Giữ duplicates,
-        constant features và toàn bộ observations. Featurewise Min-Max [0,1]
-        giống Section 5.2; PCA chỉ trực quan, không đưa vào clustering.
+        C=10; combine the two parts to cluster the entire dataset, not supervised
+        train/test. Do not use `load_digits()` instead of full Optdigits. Keep
+        duplicates, constant features and entire observations. Featurewise Min-Max
+        [0,1] is similar to Section 5.2; PCA is only intuitive, not clustering.
 
-        Minimum benchmark: TANGO, KNN-SC, K-means, DBSCAN, Agglomerative.
-        Search một seed cố định; khóa lựa chọn B trước A rồi repeated evaluation
-        trên seeds đã định trước. Grid không thay theo EDA có nhãn hoặc kết quả.
+        Minimum benchmark: TANGO, KNN-SC, K-means, DBSCAN, Agglomerative. Search
+        a fixed seed; lock option B before A and then repeated evaluation on the
+        predetermined seeds. The grid does not replace the EDA with labels or
+        results.
         """), markdown("""
-        ## 5. Thiết lập môi trường
+        ## 5. Set up the environment
 
-        Local: chọn kernel `.venv` của repository. Colab: chọn **CPU runtime**.
-        Nếu đã upload/clone toàn repository, đặt `TANGO_PROJECT_ROOT` hoặc chuyển
-        working directory đến root. Nếu mở/upload notebook, điền `REPO_URL`
-        và `SOURCE_REF` ở Cell A bằng URL thật và commit chứa source/controls đã push.
-        Trên Colab vẫn phải pin SHA dù checkout đã có; local có thể để trống.
-        Cell chỉ clone vào thư mục mới;
-        existing checkout phải đúng source pin, không tự chuyển branch.
+        Local: select the `.venv` kernel of the repository. Colab: Select the CPU
+        runtime. If you have uploaded/clone the entire repository, set
+        `TANGO_PROJECT_ROOT` or move the working directory to root. If you open/upload
+        a notebook, fill `REPO_URL` and `SOURCE_REF` in Cell A with the real URL and
+        commit containing the source/controls that have been pushed. On Colab still
+        have SHA batteries even though the checkout is already there; local can leave
+        empty. Cell only clones to the new folder; existing checkout must be source
+        battery, not branch itself.
 
-        Dependency Colab dùng `requirements-colab.txt`; local không tự cài lại.
-        Colab giữ Jupyter/kernel có sẵn; chỉ cài dependencies thực nghiệm đã pin.
-        Nếu báo imported/installed khác nhau, chọn Runtime → Restart session rồi
-        Runtime → Run all từ Cell A; chỉ chạy lại cell setup không nạp lại thư viện.
-        Không ghi token hoặc API key vào cells/outputs.
+        Dependency Colab uses `requirements-colab.txt`; local does not reinstall
+        itself. Colab keeps the Jupyter/kernel available; only installs
+        battery-powered experimental dependencies. If the imported/installed message
+        is different, select Runtime → Restart session and then Runtime → Run all
+        from Cell A; only run cell setup without reloading library. Do not enter
+        tokens or API keys into cells/outputs.
         """), environment_cells()[1], markdown("""
-        ## 6. Cấu hình
+        ## 6. Formatting
 
-        Chọn workflow, scope và storage tại Cell A trước Run All. Mặc định fresh smoke;
-        `WORKFLOW="historical_review"` chọn `EXECUTION_MODE="load_results"` và
-        full historical bundle. Các giá trị phía dưới được lấy từ controls đó.
-        Fresh smoke/full: chọn `WORKFLOW="fresh"`, `RUN_SCOPE="smoke"` hoặc `"full"`
-        và label mới. Compatible resume: đặt policy `resume`, mode gốc và explicit
-        output; chỉ chấp nhận cùng source/config/data/environment. `load_results` trỏ đến đúng
-        thư mục artifacts cần xem; không khởi chạy sweep. `DATASETS=("optdigits",)`
-        chỉ chạy/tiếp tục Optdigits. `ONLY_CONFIG` là configuration ID có trong
-        checkpoint; dùng với `RETRY_FAILED=True` để retry một failed run.
-        `MAX_RUNS=None` không giới hạn; đặt số nhỏ để kiểm tra progress/resume.
-        W&B dùng auto tại Cell A, cùng project của đồ án; đổi project/entity theo
-        cấu hình thật của nhóm. Seeds/grids nằm trong frozen experiment config.
+        Select workflow, scope and storage in Cell A before Run All. Default fresh smoke;
+        `WORKFLOW="historical_review"` select `EXECUTION_MODE="load_results"` and full
+        historical bundle. The values below are taken from those controls. Fresh smoke/full:
+        select `WORKFLOW="fresh"`, `RUN_SCOPE="smoke"` or `"full"` and new label. Compatible
+        resume: set policy `resume`, original mode and explicit output; only accept the same
+        source/config/data/environment. `load_results` points to the correct artifacts folder
+        to view; does not start sweep. `DATASETS=("optdigits",)` just run/continue Optdigits.
+        `ONLY_CONFIG` is configuration ID in checkpoint; used with `RETRY_FAILED=True` to
+        retry a failed run. `MAX_RUNS=None` unlimited; set small numbers to check
+        progress/resume. W&B use auto in Cell A, the same project of the project; change the
+        project/entity to the actual group configuration. Seeds/grids are in the frozen
+        experiment configuration.
         """), code("""
         EXECUTION_MODE = os.environ.get("TANGO_EXP06_MODE", "load_results" if WORKFLOW_MODE == "historical_review" else os.environ.get("TANGO_EXECUTION_SCOPE", "smoke"))
         if "TANGO_WORKFLOW_MODE" not in os.environ and EXECUTION_MODE != "load_results":
@@ -124,14 +129,15 @@ def build():
                "resume": RESUME, "retry_failed": RETRY_FAILED, "wandb": WANDB_MODE})
         print("Frozen config:", frozen_config)
         """), markdown("""
-        ## 7. Google Colab và lưu trữ
+        ## 7. Google Collaboration and Storage
 
-        Khi `USE_GOOGLE_DRIVE=True`, cell mount Drive trong Colab và kiểm tra
-        ghi/đọc nhỏ ở output/cache đã chọn. Dùng cùng đường dẫn khi runtime reset.
-        Không mount Drive thì `/content/` chỉ là lưu trữ tạm; tải artifacts về hoặc
-        cấu hình Drive trước full mode. Local tiếp tục chạy với output trong repo.
-        Chọn `WANDB_MODE="online"` sau khi đã xác thực bằng `wandb.login()` hoặc
-        biến môi trường/Colab Secrets. Cell không in hay ghi API key.
+        When `USE_GOOGLE_DRIVE=True`, cell mount Drive in Colab and check the small
+        write/read in selected output/cache. Use the same path when the runtime is
+        reset. Without mount Drive, `/content/` is only temporary storage; upload
+        artifacts to or configure Drive before full mode. Local continues to run
+        with the output in repo. Select `WANDB_MODE="online"` after being
+        authenticated with `wandb.login()` or environment/Colab Secrets modifier.
+        Cell doesn't print or record API keys.
         """), code("""
         import tempfile
         import shutil
@@ -155,13 +161,14 @@ def build():
             import wandb
             wandb.login()
         """), markdown("""
-        ## 8. Tải dữ liệu
+        ## 8. Download the data
 
-        Loader chung dùng Wine recognition, không phải Wine Quality; full UCI
-        Optdigits ghép `.tra` trước `.tes`, giữ sample ID truy vết từng phần.
-        Cache cục bộ/Drive hoặc manual path được hỗ trợ; lỗi download báo rõ và
-        không thay bằng subset/dữ liệu giả. `load_results` đọc artifacts đã xác
-        minh nên bỏ qua việc tải lại dữ liệu ở các cells EDA bên dưới.
+        The general loader uses Wine recognition, not Wine Quality; full UCI
+        Optdigits combines `.tra` with `.tes`, keeping the sample ID tracking
+        each section. Local/Drive or manual path caches are supported; the
+        download error is clearly reported and not replaced by subset/false
+        data. `load_results`Reads verified artifacts should ignore data
+        reloading in the EDA cells below.
         """), code("""
         import json
         import numpy as np
@@ -180,12 +187,13 @@ def build():
         else:
             print("load_results: datasets and figures are reviewed from verified artifacts.")
         """), markdown("""
-        ## 9. Kiểm tra dataset
+        ## 9. Check the dataset
 
-        Kiểm tra số mẫu/features/lớp, phân bố lớp, missing/NaN/Inf, duplicates,
-        constant features, dtype, ranges và fingerprint. Giữ nguyên duplicates
-        vì xóa có thể đổi mật độ; constant features và distance ties được ghi
-        nhận. Ground-truth y và metadata định danh không nằm trong feature X.
+        Check sample numbers/features/class, class distribution,
+        missing/NaN/Inf, duplicates, constant features, dtype, ranges and
+        fingerprint. Keeping duplicates for deletion can change density;
+        constant features and distance ties are recorded. Ground-truth y and
+        identifying metadata are not included in feature X.
         """), code("""
         if loaded_data:
             _overview = []
@@ -196,12 +204,13 @@ def build():
                 _overview.append(_row)
             display(pd.DataFrame(_overview))
         """), markdown("""
-        ## 10. Phân tích khám phá
+        ## 10. Analysis of discoveries
 
-        Hình có nhãn chỉ mô tả dữ liệu, không quyết định grid hay lựa chọn B.
-        Wine: phân bố lớp, feature ranges, tương quan; Optdigits: phân bố lớp,
-        pixel values và ảnh đại diện 0–9. PCA trên dữ liệu scaled chỉ trực quan.
-        Overlap, kiểu chữ và mật độ khác nhau là giả thuyết cần đối chiếu kết quả.
+        The labeled image only describes the data, not deciding on grid or option
+        B. Wine: class distribution, feature ranges, correlation; Optdigits: class
+        distribution, pixel values and image representation 0–9. PCA on scaled
+        data is only intuitive. Overlap, different typefaces and densities are
+        theories that need to compare results.
         """), code("""
         for _name, _data in loaded_data.items():
             _labels, _counts = np.unique(_data.y, return_counts=True)
@@ -228,12 +237,13 @@ def build():
             _figure.tight_layout()
             plt.show()
         """), markdown("""
-        ## 11. Tiền xử lý
+        ## 11. Treatment
 
-        Fit MinMaxScaler trên toàn feature matrix của mỗi dataset đúng thiết kế
-        transductive clustering; mọi thuật toán nhận cùng X scaled. Giữ 13 Wine
-        features và 64 Optdigits features; không AE, feature selection hay resampling.
-        Không dùng labels trong preprocessing. PCA 2D bên dưới không thay input.
+        Fit MinMaxScaler across the feature matrix of each dataset follows a
+        transductive clustering design; all algorithms receive the same X scaled. Keep
+        13 Wine features and 64 Optdigits features; no AE, feature selection or
+        resampling. No labels used in preprocessing. The 2D PCA below does not change
+        the input.
         """), code("""
         from sklearn.decomposition import PCA
 
@@ -248,38 +258,40 @@ def build():
             plt.show()
         del loaded_data
         """), markdown("""
-        ## 12. TANGO và baseline
+        ## 12. TANGO and baseline
 
-        TANGO tái sử dụng `src/model.py`: Euclidean KNN → weighted SNN → density →
+        TANGO reuse `src/model.py`: Euclidean KNN → weighted SNN → density →
         strict higher-density leaders → rank weights → typicality → dependency
         cutting → mode-centered sub-clusters → density-weighted PBSim → spectral
-        Normalized Cut → point labels. Không fallback khi q<C. q=C dùng thẳng
-        sub-clusters. Graph disconnected giữ nguyên và lưu warnings.
+        Normalized Cut → point labels. No fallback when q<C. q=C uses straight
+        sub-clusters. The disconnected graph retains and saves warnings.
 
-        KNN-SC dùng adapter scikit-learn hiện có; K-means, DBSCAN và Agglomerative
-        là standard library baselines, không tự nhận là implementation độc lập.
-        Các specialized paper baselines chưa khả dụng không bị thay bằng surrogate.
-        C=3/10 là thông tin benchmark cung cấp, không chứng minh tự tìm số cụm.
+        KNN-SC uses the existing scikit-learn adapter; K-means, DBSCAN and
+        Agglomerative are standard library baselines, not self-proclaimed as
+        independent implementations. Specialized paper baselines not yet available
+        are not substituted for surrogate. C=3/10 is the benchmark information
+        provided, not proof of self-search clusters.
         """), markdown("""
-        ## 13. Độ đo đánh giá
+        ## 13. Measurement of the evaluation
 
-        External: ARI giữ giá trị âm, NMI `average_method="arithmetic"`, ACC
-        Hungarian một-một. DBSCAN: ARI/NMI giữ noise như một group; ACC không
-        match noise và chia số đúng cho toàn bộ n. Internal: Euclidean Silhouette
-        trên X scaled, không trên embedding. Policy sampling cố định không dùng
-        y và lưu indices; nếu sampling, gọi rõ estimated Silhouette. DBSCAN chỉ
-        đủ điều kiện chọn khi coverage≥90% và có ít nhất hai non-noise clusters.
-        Cùng eligibility cho hai protocols; giữ noise ratio/coverage thực tế.
+        External: ARI holds the sound value, NMI `average_method="arithmetic"`,
+        ACC Hungarian one-on-one. DBSCAN: ARI/NMI keeps noise as a group; ACC
+        does not match noise and divides the number correctly for all n.
+        Internal: Euclidean Silhouette on X scaled, not on embedding. Fixed
+        policy sampling does not use y and saves indices; if sampling, it is
+        called estimated silhouette. DBSCAN is only eligible when coverage≥90%
+        and has at least two non-noise clusters. Equal eligibility for two
+        protocols; keeping the noise ratio/coverage real.
         """), markdown("""
-        ## 14. Hyperparameter search và checkpoint
+        ## 14. Hyperparameter search and checkpointing
 
-        Full TANGO chạy k=2,…,100 trên cả hai dataset (198 dataset–k trước repeats).
-        Candidate grids, seeds, preprocessing và source fingerprint được lưu;
-        smoke chỉ chạy grid nhỏ. Runner ghi trạng thái và predictions sau mỗi
-        configuration, không dừng khi score tốt. Resume kiểm tra provenance và
-        hash; stale artifacts báo lỗi. Cell này điều phối cả search, selection,
-        repeated evaluation và artifact generation bằng source dùng chung.
-        `load_results` kiểm tra nghiêm ngặt artifacts, không chạy lại sweep.
+        Full TANGO evaluates k=2,…,100 on both datasets (198 dataset–k combinations
+        before repeats). The runner records the grids, seeds, preprocessing, and
+        source fingerprint. Smoke uses a smaller grid. Each configuration saves
+        its status and predictions. Resume verifies provenance and hashes and
+        rejects stale artifacts. This cell calls the shared runner for search,
+        selection, repeated evaluation, and artifact generation. The load_results
+        mode verifies saved artifacts without rerunning the sweep.
         """), code("""
         from experiments.exp06_new_datasets import run_experiment
 
@@ -301,14 +313,14 @@ def build():
 
         display(summary)
         """), markdown("""
-        ## 15. Protocol B — Chọn tham số không dùng nhãn từng điểm
+        ## 15. Protocol B—Select the parameters without each point label
 
-        **Label-free Hyperparameter Selection with Known Cluster Count.**
-        Chọn Silhouette cao nhất, tie bằng thứ tự configuration cố định. Hàm
-        selection B không nhận y_true, ARI/NMI/ACC; khóa configuration/predictions
-        và lưu selection B trước oracle A. Known C vẫn được cung cấp cho thuật
-        toán cần C. Group search chưa đủ candidates hoặc còn failed chưa được
-        khóa lựa chọn; không dùng partial winner làm final result.
+        **Label-free Hyperparameter Selection with Known Cluster Count.** Choose
+        the highest Silhouette, tie by fixed configuration order. Selection B does
+        not receive y_true, ARI/NMI/ACC; lock configuration/predictions and save
+        selection B before oracle A. Known C is still provided for the algorithm
+        that needs C. Group search insufficient candidates or failed not selected;
+        no partial winner as final result.
         """), code("""
         def show_table(filename, dataset=None, limit=30):
             if not provenance_valid:
@@ -333,49 +345,54 @@ def build():
         """), markdown("""
         ## 16. Protocol A — Best-case / oracle
 
-        Chọn ARI lớn nhất; tie lần lượt NMI, ACC, thứ tự configuration cố định.
-        Ba metrics báo từ cùng candidate. Đây là benchmark label-informed trên
-        cùng dataset, không phải held-out test hay global optimum. ARI selection
-        là quyết định EXP06, không gán cho paper một tie rule không được nêu.
+        Select the largest ARI; tie back to NMI, ACC, fixed configuration order.
+        Three metrics reported from the same candidate. This is a label-informed
+        benchmark on the same dataset, not a held-out test or global optimum.
+        ARI selection is the decision EXP06, not assigning to paper a tie rule
+        that isn't stated.
         """), code("""
         show_table("best_case_results.csv")
         show_table("parameter_selection_gap.csv")
         """), markdown("""
         ## 17. Repeated evaluation
 
-        Stage 1 dùng search seed cố định; Stage 2 chạy các selected configurations
-        đã khóa trên seed list đã định trước. Không chọn seed tốt nhất hay chọn
-        lại k từ Stage 2. Mean/std mô tả variability thuật toán trên cùng dataset,
-        không phải uncertainty của toàn bộ quần thể. Deterministic algorithms
-        không cần nhân bản runs để tạo std giả; gap Stage 2 có thể âm.
+        Stage 1 uses a fixed search seed; Stage 2 runs selected configurations
+        that are locked on the pre-defined seed list. Do not select the best seed
+        or re-select k from Stage 2. Mean/std describes the algorithmic
+        variability over the same dataset, not the uncertainty of the entire
+        population. Deterministic algorithms do not need to copy runs to create
+        false std; gap Stage 2 can be negative.
         """), code("""
         show_table("repeated_results.csv")
         show_table("search_completion.csv", limit=50)
         """), markdown("""
-        ## 18. Kết quả Wine
+        ## 18. Wine results
 
-        Đọc từng protocol cùng selected parameters, số candidate và completion.
-        Wine nhỏ và các features có thang đo khác nhau; normalization giữ mọi
-        feature. Không quy score thấp/cao cho một thuộc tính đơn lẻ khi chưa có
-        kiểm chứng. Smoke/partial không dùng làm kết luận benchmark cuối.
+        Read each protocol along with selected parameters, candidate numbers and
+        completion. Small wines and features have different scales;
+        normalization keeps every feature. Do not score low/high for a single
+        attribute without testing. Smoke/partial is not used as a final
+        benchmark conclusion.
         """), code("""
         show_table("label_free_results.csv", dataset="wine")
         show_table("best_case_results.csv", dataset="wine")
         """), markdown("""
-        ## 19. Kết quả Optical Digits
+        ## 19. Optical Digits results
 
-        Chỉ các records full 5.620 observations × 64 features thuộc benchmark
-        chính. Đối chiếu chữ số nhầm, variation kiểu viết và embedding như bằng
-        chứng mô tả; không khẳng định causal mechanism từ plot 2D.
+        Only records full 5.620 observations × 64 features belong to the main
+        benchmark. False numerical objections, variations in writing and
+        embedding as descriptive proofs; not confirming causal mechanisms from
+        the 2D plot.
         """), code("""
         show_table("label_free_results.csv", dataset="optdigits")
         show_table("best_case_results.csv", dataset="optdigits")
         """), markdown("""
-        ## 20. Độ nhạy hyperparameter
+        ## 20. Sensitivity of the hyperparameter
 
-        Đối chiếu ARI/NMI/ACC/Silhouette theo k, đánh dấu selected A/B và invalid
-        configurations; không nối qua failures như đã có score. C.5 quan sát
-        xu hướng ổn định trên benchmark gốc, không bảo đảm trên Wine/Optdigits.
+        Reference ARI/NMI/ACC/Silhouette to k, marking selected A/B and invalid
+        configurations; do not connect through failures as already scored. C.5
+        observed a steady trend on the original benchmark, uncertain on
+        Wine/Optdigits.
         """), code("""
         def show_figures(tokens, limit=8):
             import io
@@ -402,47 +419,52 @@ def build():
 
         show_figures(("03_",))
         """), markdown(r"""
-        ## 21. Diagnostics bên trong TANGO
+        ## 21. Diagnostics Inside TANGO
 
-        Xem original/removed/retained dependencies, modes, sub-cluster sizes,
-        density/typicality/PBSim, connected components và zero-degree vertices.
-        Breaking ratio = removed/original (NA khi original=0); compression=q/n;
-        vertex reduction=1−q/n. q<C là invalid thực sự, không có metrics giả.
-        Quan hệ giữa k, q, compression và score là association, không tự chứng
-        minh quan hệ nhân quả. Sparse surrounding structure ở C.7.2 là limitation
-        tham chiếu; không mặc định Wine/Optdigits tái tạo đúng hình đó.
+        See original/removed/retained dependencies, modes, sub-cluster sizes,
+        density/typicality/PBSim, connected components and zero-degree vertices.
+        Breaking ratio = removed/original (NA when original=0); compression=q/n;
+        vertex reduction=1−q/n. q<C is true invalid, with no false metrics. The
+        relationship between k, q, compression and score is an association, not a
+        causal relationship. Sparse surrounding structure at C.7.2 is the
+        reference limitation; by default Wine/Optdigits reproduces that exact
+        shape.
         """), code("""
         show_table("tango_diagnostics.csv")
         show_table("failed_configurations.csv")
         show_figures(("05_", "06_"))
         """), markdown("""
-        ## 22. Trực quan clustering
+        ## 22. Clustering theory
 
-        Figures selected A/B dùng cùng embedding giữa thuật toán cho từng
-        dataset. Predictions không bị sửa bằng Hungarian; matching chỉ phục vụ
-        ACC hoặc màu hiển thị được chú thích. PCA/t-SNE không phải features đầu
-        vào. Confusion matrix và lỗi mẫu bổ sung cho các metrics tổng hợp.
+        Figures selected A/B uses the same embedding between algorithms for each
+        dataset. Predictions are not corrected in Hungarian; matching only
+        serves ACC or the displayed color is noted. PCA/t-SNE is not an input
+        feature. Matrix confusion and sample error are added to the aggregate
+        metrics.
         """), code("""
         show_figures(("01_", "02_", "04_", "07_"), limit=20)
         """), markdown("""
-        ## 23. Thời gian và tài nguyên
+        ## 23. Runtime and resources
 
-        Phân biệt fit runtime, từng TANGO stage, metric runtime, tuning cost và
-        repeated evaluation. Các timings từ perf_counter phụ thuộc CPU, threads,
-        library versions, implementation và Colab session. Dense PBSim cần O(q²)
-        memory; full 5.620² float64 đã khoảng 241 MiB mỗi matrix. Không gọi
-        timings local là Colab, không suy speedup trực tiếp từ C.4 phần cứng khác.
+        Fit time, per-stage TANGO time, metric time, tuning cost, and repeated
+        evaluation measure different operations. Timings from perf_counter
+        depend on the CPU, thread count, library versions, implementation, and
+        Colab session. Dense PBSim needs O(q²) memory. A 5,620² float64 matrix
+        requires about 241 MiB. Interpret timings in their recorded environment.
+        Section C.4 uses different hardware, so this comparison does not
+        establish a speedup over its results.
         """), code("""
         show_table("runtime_breakdown.csv")
         show_figures(("08_",))
         """), markdown("""
-        ## 24. Thảo luận
+        ## 24. Discussion
 
-        Đối chiếu hai protocols và baselines với số successful/invalid/failed/
-        pending. Silhouette có thể ưu tiên compact clusters khác natural classes;
-        chọn B tốt/xấu hơn A phải dựa trên artifacts. Đọc summary sinh tự động
-        để phân biệt observed results với hypothesis; các sections chưa đủ runs
-        phải ghi partial. Không thay methodology sau khi xem kết quả.
+        Compare the two protocols and baselines with
+        successful/invalid/failed/pending numbers. Silhouette may prefer compact
+        clusters other than natural classes; choose B better/worse than A based
+        on artifacts. Read the autobiographical summary to distinguish observed
+        results from hypotheses; sections that do not have enough runs must be
+        written partially. Not changing the methodology after seeing the results.
         """), code("""
         _summary_path = OUTPUT_DIR / "summary.md"
         if provenance_valid and _summary_path.is_file():
@@ -450,38 +472,42 @@ def build():
         else:
             print("summary.md pending; inspect runner summary above.")
         """), markdown("""
-        ## 25. Giới hạn
+        ## 25. Restrictions
 
-        Chỉ hai dataset; known C; oracle dùng nhãn; B vẫn biết C; finite k grid;
-        baseline search spaces/tuning budgets khác nhau; features Optdigits có sẵn,
-        không đánh giá representation learning; classes không nhất thiết là natural
-        clusters; sampled silhouette nếu dùng; stage-2 variability trên cùng dữ
-        liệu. Không dùng Friedman/Nemenyi với hai dataset để tuyên bố superiority.
-        Giữ negative results, failures và qualification về contracted PBSim.
+        Only two datasets; known C; oracle using labels; B still knowing C; finite
+        k grid; different baseline search spaces/tuning budgets; features Optdigits
+        available, not evaluating representation learning; classes not necessarily
+        natural clusters; sampled silhouette if applicable; stage-2 variability
+        over the same data. Do not use Friedman/Nemenyi with two datasets to claim
+        superiority. Keep negative results, failures and qualification on
+        contracted PBSim.
         """), markdown("""
-        ## 26. Kết luận và trạng thái bằng chứng
+        ## 26. Conclusions and state of evidence
 
-        Trả lời RQ1–RQ6 từ summary/tables thực tế. Phân biệt implementation,
-        smoke passed, full completed, artifacts generated, local notebook verified,
-        hosted Colab verified, W&B synced và final results validated. Notebook
-        chạy local không xác minh hosted Colab; W&B offline không có nghĩa đã
-        sync. Không kết luận TANGO luôn tốt hơn mọi baseline hoặc tổng quát vô hạn.
+        Reply RQ1–RQ6 from actual summary/tables. Distinguish implementation, smoke
+        passed, full completed, artifacts generated, local notebook verified,
+        hosted Colab verified, W&B synced and final results validated. Notebooks
+        running local do not verify hosted Colab; W&B offline does not mean synced.
+        Do not conclude that TANGO is always better than any baseline or infinite
+        general.
         """), markdown("""
-        ## 27. Reproducibility và tài liệu tham khảo
+        ## 27. Reproducibility and references
 
-        Giữ output/cache và đúng source fingerprint khi resume. Sau reset Colab:
-        clone cùng commit, cài portable dependencies, mount cùng Drive, đặt lại
-        configuration cell với `TANGO_WORKFLOW_MODE="resume"`, mode gốc và explicit
-        `TANGO_EXP06_OUTPUT_DIR`, Run All. Không nối cross-platform checkpoint bằng
-        sửa fingerprint. Chọn `historical_review` / `load_results` để đọc output đã
-        xác minh sau hoàn tất. Xem `docs/exp06_reproducibility.md` cho commands cụ thể,
-        retry configuration, W&B sync và cách kiểm tra source/artifact hashes.
+        Keep the output/cache and source fingerprint correct when resume. After
+        resetting Colab: clone the same commit, install portable dependencies, mount
+        the same Drive, reset the configuration cell with
+        `TANGO_WORKFLOW_MODE="resume"`, original mode and explicit
+        `TANGO_EXP06_OUTPUT_DIR`, Run All. Do not connect cross-platform checkpoints by
+        fingerprinting. Select `historical_review` / `load_results` to read verified
+        output after completion. See `docs/exp06_reproducibility.md` for specific
+        commands, retry configuration, W&B sync and how to check source/artifact
+        hashes.
 
-        - Ma, Long và Meng, TANGO, ICML/PMLR 267 (2025), `paper/TANGO.pdf`.
+        - Ma, Long and Meng, TANGO, ICML/PMLR 267 (2025), `paper/TANGO.pdf`.
         - UCI Wine: https://archive.ics.uci.edu/dataset/109/wine
         - UCI Optdigits: https://archive.ics.uci.edu/dataset/80/optical+recognition+of+handwritten+digits
         - scikit-learn Wine: https://scikit-learn.org/stable/modules/generated/sklearn.datasets.load_wine.html
-        - Dự án: `clustering-paper.md`, `docs/exp06_paper_audit.md`.
+        - Project: `clustering-paper.md`, `docs/exp06_paper_audit.md`.
         """)]
     return write_notebook(with_controls(cells, "EXP06"), ROOT / "notebooks" / "06_new_dataset_evaluation.ipynb")
 
