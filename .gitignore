@@ -80,7 +80,11 @@ Desktop.ini
 *.part
 *.partial
 
-# Report/book build intermediates; keep Report.pdf, .tex, .bib and paper PDFs.
+# Local report sources and figure/table builders. The submission uses /Report.pdf.
+/report_latex/
+/scripts/report_assets/
+
+# Report/book build intermediates.
 *.aux
 *.blg
 *.fdb_latexmk
@@ -144,6 +148,7 @@ Desktop.ini
 /docs/python_crash_diagnostic.md
 /docs/reproduction_plan.md
 /docs/stage_a_diagnostics.md
+/docs/tong_hop_exp01_exp07.md
 /docs/validation_report.md
 /scripts/audit_portability_assets.py
 /scripts/build_exp05_delivery.py
