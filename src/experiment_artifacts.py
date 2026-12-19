@@ -36,10 +36,12 @@ COLORS = {"ARI": "#2078b4", "NMI": "#e47c24", "ACC": "#238948"}
 
 
 def _canonical_dataset(value):
+    """Return the display name for dataset `value`, normalizing the two AE aliases."""
     return {"MNIST(AE)": "MNIST (AE)", "Umist(AE)": "Umist (AE)"}.get(str(value), str(value))
 
 
 def _parameters(value):
+    """Read parameters from a mapping or JSON `value`, with an empty mapping for missing or unreadable input."""
     if isinstance(value, dict):
         return value
     try:
@@ -49,6 +51,11 @@ def _parameters(value):
 
 
 def _frame(records):
+    """Convert checkpoint ``records`` into a DataFrame for result exports.
+
+    Normalize dataset names and numeric columns, add missing schema fields,
+    and expose the neighborhood size k as a separate column.
+    """
     frame = pd.DataFrame(records).copy()
     columns = ["dataset", "algorithm", "variant", "parameters", "status", *METRICS,
                "runtime_seconds", "n_modes", "n_subclusters", "n_broken_dependencies",
@@ -67,6 +74,10 @@ def _frame(records):
 
 
 def _write_csv(frame, output, name):
+    """Write ``frame`` to the CSV ``name`` under ``output`` and return its path.
+
+    Encode nested dictionaries and lists as JSON and missing values as NA.
+    """
     saved = frame.copy()
     for column in saved:
         if saved[column].dtype == object:
@@ -79,6 +90,10 @@ def _write_csv(frame, output, name):
 
 
 def _save_figure(figure, output, basename, scope):
+    """Save and close ``figure`` with ``scope`` in its title.
+
+    Write files named ``basename`` under ``output`` and return their PNG and PDF paths.
+    """
     figure.suptitle(f"{basename.replace('_', ' ')} — {scope}", fontsize=11)
     figure.tight_layout(rect=(0, 0, 1, .98))
     paths = []
@@ -106,6 +121,7 @@ def _selected(frame, distinguish_variants=False):
 
 
 def _resolve_path(value, output):
+    """Return the existing artifact path for `value` under `output`, or None for an invalid or absent file."""
     if value is None or not isinstance(value, (str, Path)):
         return None
     try:
@@ -118,6 +134,7 @@ def _resolve_path(value, output):
 
 
 def _scope_label(output, records):
+    """Return a plot label from the manifest in `output`, or infer the scope from `records` if absent."""
     manifest_path = output / "manifest.json"
     if manifest_path.exists():
         manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
@@ -129,6 +146,12 @@ def _scope_label(output, records):
 
 
 def _synthetic(frame, output, scope, allow_fallback=False):
+    """Build the EXP01 synthetic partition comparison from recorded ``frame`` rows.
+
+    Write figures and tables under ``output``, label them with ``scope``, and
+    return their paths. ``allow_fallback`` permits supplementary panels to
+    show baseline runs outside the primary cluster-count criterion.
+    """
     paths = [] if allow_fallback else [_write_csv(frame, output, "synthetic_metrics.csv"),
              _write_csv(frame[["dataset", "algorithm", "variant", "parameters", "status"]],
                         output, "synthetic_parameters.csv")]
@@ -254,6 +277,12 @@ def _synthetic(frame, output, scope, allow_fallback=False):
 
 
 def _matrix_figure(frame, output, basename, scope, value_columns=METRICS, absolute=False):
+    """Plot a benchmark heatmap for each metric in ``value_columns``.
+
+    Use dataset and algorithm rows in ``frame``. If ``absolute`` is false, scale
+    the values by 100. Save with ``basename`` and ``scope`` under ``output`` and
+    return the PNG and PDF paths.
+    """
     figure, axes = plt.subplots(1, 3, figsize=(23, 10), squeeze=False)
     for metric_index, metric in enumerate(value_columns):
         axis = axes[0, metric_index]
@@ -283,6 +312,12 @@ def _matrix_figure(frame, output, basename, scope, value_columns=METRICS, absolu
 
 
 def _paper_comparison(selected, output):
+    """Join ``selected`` run records to the reference values from paper Table 2.
+
+    Return percentage scores, signed and absolute differences in percentage
+    points, and relative errors where the reference is nonzero. The caller
+    supplies ``output`` as its artifact directory; this helper only returns a table.
+    """
     root = Path(__file__).resolve().parents[1]
     reference_path = root / "references" / "paper_table_2.csv"
     if not reference_path.exists():
@@ -313,6 +348,11 @@ def _paper_comparison(selected, output):
 def _benchmark(frame, output, scope):
     # Stage A is an independent diagnostic; Stage B determines the search result.
     # Never let row iteration choose between duplicate A/B entries in a figure.
+    """Export EXP02 benchmark tables, comparison figures, and timing summaries.
+
+    Use the grid stage in ``frame`` when present. Write under ``output``, use
+    ``scope`` in figure titles, and return the generated file paths.
+    """
     if "stage" in frame and frame["stage"].isin(["grid", "B", "stage_b"]).any():
         selected = _selected(frame[frame["stage"].isin(["grid", "B", "stage_b"])])
     else:
@@ -385,6 +425,11 @@ def _benchmark(frame, output, scope):
 
 
 def _sensitivity(frame, output, scope):
+    """Export EXP03 score, stability, mode-count, and runtime summaries versus k.
+
+    Use observations in ``frame``, label figures with ``scope``, and return the
+    paths of artifacts written under ``output``.
+    """
     paths = [_write_csv(frame, output, "parameter_sensitivity_results.csv")]
     figure, axes = plt.subplots(6, 4, figsize=(17, 19), squeeze=False, sharex=True)
     summaries = []
@@ -435,6 +480,11 @@ def _sensitivity(frame, output, scope):
 
 
 def _ablation(frame, output, scope):
+    """Export EXP04 variant comparisons, timing, and affinity-vertex counts.
+
+    Use the observed runs in ``frame`` and label figures with ``scope``. Return
+    the paths of the tables and figures written under ``output``.
+    """
     frame = frame.copy()
     frame["variant"] = frame["variant"].fillna(frame["algorithm"])
     frame.loc[~frame["variant"].isin(VARIANTS), "variant"] = frame["algorithm"]
@@ -495,6 +545,11 @@ def _ablation(frame, output, scope):
 
 
 def _analysis(experiment, frame, output, scope):
+    """Summarize recorded ``frame`` outcomes for ``experiment`` at the given ``scope``.
+
+    Write the observations and their limits to Markdown under ``output`` and
+    return the report path.
+    """
     counts = frame["status"].value_counts().to_dict()
     completed = frame[frame["status"] == "completed"]
     text = [f"# {experiment} — analysis of recorded executions", "", f"Scope: **{scope}**.", "",

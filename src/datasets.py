@@ -47,6 +47,12 @@ def canonical_name(name):
 
 @lru_cache(maxsize=24)
 def _load(name, root):
+    """Load and cache the verified author asset ``name`` below ``root``.
+
+    Return read-only features, read-only labels, and provenance metadata as
+    ``(X, y, metadata)``. Preserve synthetic coordinates and Min-Max scale
+    benchmark features after validating the file hash, shape, and labels.
+    """
     folder = Path(root)
     synthetic = name in SYNTHETIC_DATASETS
     relative = f"Synthetic/DS{name.rsplit('_', 1)[-1]}.txt" if synthetic else f"Real-world/{name.replace(' (AE)', '(AE)')}.txt"

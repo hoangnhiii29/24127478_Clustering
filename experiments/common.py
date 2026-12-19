@@ -35,11 +35,21 @@ VARIANTS = ["TANGO-a", "TANGO-b", "TANGO-c", "TANGO"]
 
 
 def _configuration(dataset, algorithm="TANGO", parameters=None, variant=None, **extra):
+    """Return a plan row for ``dataset``, ``algorithm``, and ``parameters``.
+
+    Use the algorithm name when ``variant`` is unspecified and include
+    protocol-specific fields supplied in ``extra``.
+    """
     return {"dataset": dataset, "algorithm": algorithm,
             "variant": variant or algorithm, "parameters": parameters or {}, **extra}
 
 
 def _reported_parameters(dataset, algorithm):
+    """Look up paper Table 2 parameters for ``dataset`` and ``algorithm``.
+
+    Return a parameter mapping with integer k for KNN-SC when parseable,
+    or a reported_parameters entry with the source text or None.
+    """
     path = ROOT / "references" / "paper_table_2.csv"
     if path.is_file():
         with path.open(encoding="utf-8-sig", newline="") as stream:
@@ -195,6 +205,12 @@ def _save_predictions(output, record, X, y, labels, diagnostics):
 
 
 def _reuse_predictions(output, record, cached, cached_output):
+    """Copy verified outputs for ``cached`` from ``cached_output`` to ``output``.
+
+    Update the destination ``record`` in place with the copied metrics,
+    paths, checksums, and producer metadata, then mark it completed.
+    Return None.
+    """
     for key in ("ARI","NMI","ACC","runtime_seconds","stage_timings","n_modes",
                 "n_subclusters","n_broken_dependencies","n_predicted_clusters",
                 "n_connected_components","warnings","actual_similarity_threshold"):
@@ -215,7 +231,12 @@ def _reuse_predictions(output, record, cached, cached_output):
 
 
 def run(experiment, argv=None):
-    """Execute a protocol with isolated output paths, atomic status and resume."""
+    """Execute or resume the EXP01-04 protocol identified by ``experiment``.
+
+    Parse command-line options from ``argv`` or the current process. Write
+    checkpoints, results, and enabled tracking metadata to the selected
+    output directory. Return the CLI exit code for the completed invocation.
+    """
     parser = argparse.ArgumentParser(description=f"{experiment} paper reproduction")
     parser.add_argument("--mode", choices=["smoke","full","resume"], default="smoke")
     parser.add_argument("--output", type=Path)

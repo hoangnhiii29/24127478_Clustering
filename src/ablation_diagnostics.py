@@ -35,10 +35,16 @@ def distribution(values):
 
 
 def _ratio(numerator, denominator):
+    """Return `numerator / denominator` as a float, or None for a zero denominator."""
     return float(numerator / denominator) if denominator else None
 
 
 def _spearman(left, right):
+    """Return Spearman's rank correlation for the paired vectors ``left`` and ``right``.
+
+    Return None if either vector is constant, fewer than two pairs are supplied,
+    or the computed coefficient is nonfinite.
+    """
     if len(left) < 2 or np.ptp(left) == 0 or np.ptp(right) == 0:
         return None
     value = float(spearmanr(left, right).statistic)
@@ -106,6 +112,7 @@ def subcluster_quality(y, sub_labels, evaluation_mask):
 
 
 def _field(result, name, default=None):
+    """Read `name` from the result mapping or object `result`, falling back to `default`."""
     return result.get(name, default) if isinstance(result, dict) else getattr(result, name, default)
 
 
@@ -143,6 +150,12 @@ def point_edge_table(data, result):
 
 
 def _pbsim_quality(pbsim, quality):
+    """Summarize the sub-cluster affinity matrix ``pbsim`` by ground-truth agreement.
+
+    ``quality`` maps pure and majority-labeled sub-clusters to classes. Return
+    the disconnected-pair count and within-class and cross-class distributions
+    for both policies, or an unavailable marker when the matrix is absent.
+    """
     if pbsim is None:
         return {"available": False}
     matrix = np.asarray(pbsim)
@@ -287,6 +300,11 @@ def analyze_result(data, result):
 
 
 def _setting(record):
+    """Return the setting ID for ``record``, deriving it when absent.
+
+    The fallback groups matched runs by experiment, dataset family and
+    parameters, neighborhood size, and target cluster count.
+    """
     if record.get("setting_id") is not None:
         return str(record["setting_id"])
     parameters = record.get("dataset_parameters", record.get("dataset_config", {}))
@@ -296,6 +314,7 @@ def _setting(record):
 
 
 def _metric(record, name):
+    """Read metric `name` from `record` or its nested metrics, returning None if absent."""
     return record.get(name, record.get("metrics", {}).get(name))
 
 
@@ -337,6 +356,11 @@ def summarize_records(records, bootstrap_seed=90210, n_bootstrap=2000):
 
 
 def _bootstrap_ci(values, rng, n_bootstrap):
+    """Return the 95% percentile interval for the mean of paired ``values``.
+
+    Draw ``n_bootstrap`` resamples with replacement using ``rng``. Return
+    ``(None, None)`` when there are fewer than two values.
+    """
     if len(values) < 2:
         return None, None
     sampled = rng.choice(values, size=(n_bootstrap, len(values)), replace=True).mean(axis=1)
@@ -345,6 +369,12 @@ def _bootstrap_ci(values, rng, n_bootstrap):
 
 
 def _sign_flip_p(values, rng, n_permutations):
+    """Return a two-sided sign-flip p-value for the mean of the paired ``values``.
+
+    Enumerate all sign assignments for up to 15 values. For larger samples,
+    draw ``n_permutations`` assignments with ``rng`` and apply the plus-one
+    correction. Return None when there are fewer than two values.
+    """
     if len(values) < 2:
         return None
     observed = abs(float(np.mean(values)))

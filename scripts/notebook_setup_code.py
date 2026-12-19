@@ -4,6 +4,11 @@ import nbformat as nbf
 
 
 def environment_cells():
+    """Return the shared Markdown and code cells for local or Colab setup.
+
+    The code cell verifies the project checkout, prepares dependencies, and
+    loads the environment checks when the notebook runs.
+    """
     return [nbf.v4.new_markdown_cell(dedent('''
         ## Environment — một source revision cho local và Google Colab
 

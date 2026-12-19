@@ -34,10 +34,16 @@ BASE_COLUMNS = ["config_id", "dataset", "algorithm", "parameters", "stage", "see
 
 
 def _read(path, default=None):
+    """Return parsed JSON from `path`, or `default` when the file is missing."""
     return json.loads(path.read_text(encoding="utf-8")) if path.is_file() else default
 
 
 def _flatten(record):
+    """Return a table row for the EXP06 checkpoint ``record``.
+
+    Promote internal scores, external scores, and diagnostics to columns and
+    extract k from the stored parameters.
+    """
     row = {k: v for k, v in record.items()
            if k not in {"internal", "metrics", "diagnostics", "output_hashes", "stage_timings"}}
     for group in ("internal", "metrics", "diagnostics"):
@@ -48,6 +54,11 @@ def _flatten(record):
 
 
 def _write_frame(output, filename, rows, columns=None):
+    """Write ``rows`` to the CSV ``filename`` under ``output`` and return its path.
+
+    ``rows`` may be a DataFrame or row records. Use ``columns`` when empty
+    without a schema, serialize nested values as JSON, and write missing values as NA.
+    """
     frame = rows.copy() if isinstance(rows, pd.DataFrame) else pd.DataFrame(rows)
     if frame.empty and not len(frame.columns):
         frame = pd.DataFrame(columns=columns or BASE_COLUMNS)
@@ -89,6 +100,11 @@ def _table(frame, columns=None, percent=False):
 
 
 def _save(figure, output, name, caption, figures):
+    """Save ``figure`` as PNG and PDF under ``output/figures`` and return None.
+
+    Use ``name`` as the file stem and append the paths and ``caption`` to the
+    ``figures`` inventory before returning.
+    """
     figure.tight_layout()
     for suffix in ("png", "pdf"):
         figure.savefig(output / "figures" / f"{name}.{suffix}", dpi=300, bbox_inches="tight")
@@ -98,6 +114,11 @@ def _save(figure, output, name, caption, figures):
 
 
 def _prediction(output, record):
+    """Load the checked prediction artifact for ``record`` below ``output``.
+
+    Return a mapping of saved arrays, or None if no prediction was recorded.
+    Raise ValueError if a recorded prediction is missing or its hash differs.
+    """
     for relative, checksum in record.get("output_hashes", {}).items():
         if str(relative).endswith(".npz") and "predictions" in str(relative):
             path = artifact_path(output, relative)
@@ -109,6 +130,11 @@ def _prediction(output, record):
 
 
 def _selected(selections, records, protocol):
+    """Return the completed selection rows for one ``protocol`` as a DataFrame.
+
+    Join ``selections`` to checkpoint ``records`` by configuration ID and keep
+    each selection's key and protocol in the returned rows.
+    """
     index = {record["config_id"]: record for record in records}
     selected = []
     for key, identifier in selections.get(protocol, {}).items():
@@ -123,6 +149,11 @@ def _selected(selections, records, protocol):
 
 
 def _search_completion(plan, records):
+    """Count search outcomes by dataset and algorithm and return a DataFrame.
+
+    Use IDs from the frozen ``plan`` and states from ``records``. Planned
+    configurations with no record are pending.
+    """
     planned = defaultdict(list)
     actual = {record["config_id"]: record for record in records}
     for item in plan:
@@ -140,6 +171,12 @@ def _search_completion(plan, records):
 
 
 def _repeated(records, selections, manifest):
+    """Summarize full-run seed repeats around each selected configuration.
+
+    Use ``selections`` for Protocols A and B, ``records`` for observed scores,
+    and the ``manifest`` for the planned repeat seeds and mode. Return a
+    DataFrame of completion counts and score summaries by selection.
+    """
     if manifest.get("mode") != "full":
         return pd.DataFrame(columns=["dataset", "algorithm", "protocol", "planned_seed_count",
                                      "completed_seed_count", "pending_seed_count", "completion_status"])
@@ -211,6 +248,11 @@ def _repeated_table(frame, protocol=None):
 
 
 def _embedding(output, dataset, arrays):
+    """Compute a visualization-only PCA embedding from ``arrays["X_scaled"]``.
+
+    Save the embedding and explained-variance ratios for ``dataset`` under
+    ``output/embeddings`` and return the two-column embedding.
+    """
     path = output / "embeddings" / f"{dataset}_pca.npz"
     X = arrays["X_scaled"]
     # Deterministic full SVD; the visualization never changes clustering input.
@@ -221,6 +263,11 @@ def _embedding(output, dataset, arrays):
 
 
 def _eda(output, dataset, arrays, embedding, figures):
+    """Write exploratory figures for ``dataset`` and return None.
+
+    Use raw features and labels from ``arrays`` and the shared PCA ``embedding``.
+    Save to ``output`` and append the figure metadata to ``figures``.
+    """
     X, y = arrays["X"], arrays["y"]
     classes, counts = np.unique(y, return_counts=True)
     if dataset == "wine":
@@ -255,6 +302,11 @@ def _eda(output, dataset, arrays, embedding, figures):
 
 
 def _performance(output, dataset, selected, figures):
+    """Write external score plots for one ``dataset`` and return None.
+
+    ``selected`` maps protocols to selected configurations with all three
+    scores. Save the plots under ``output`` and register them in ``figures``.
+    """
     for protocol, frame in selected.items():
         if frame.empty:
             continue
@@ -274,6 +326,12 @@ def _performance(output, dataset, selected, figures):
 
 
 def _curves(output, dataset, frame, selections, figures):
+    """Plot TANGO sensitivity and compression against k for ``dataset``.
+
+    Use search rows from ``frame`` and mark candidates identified by
+    ``selections``. Save generated figures under ``output``, append their
+    metadata to ``figures``, and return None.
+    """
     if frame.empty or not {"algorithm", "dataset", "stage"}.issubset(frame):
         return
     tango = frame.loc[(frame["dataset"] == dataset) & (frame["algorithm"] == "TANGO") &
@@ -316,6 +374,12 @@ def _curves(output, dataset, frame, selections, figures):
 
 
 def _matched_labels(y, labels):
+    """Align predicted ``labels`` to the classes in ``y`` for visualization.
+
+    Return integer color labels using Hungarian matching on non-noise samples.
+    Keep noise at -1 and give unmatched clusters distinct labels above the
+    ground-truth class range.
+    """
     mask = labels != -1
     result = np.full(labels.shape, -1, dtype=int)
     if mask.any():
@@ -460,6 +524,12 @@ def _write_class_analysis(output, selected_records):
 
 
 def _partitions(output, dataset, arrays, embedding, selected_records, figures):
+    """Write PCA views of saved partitions for ``dataset`` and return None.
+
+    ``arrays`` supplies the ground truth, ``embedding`` the shared positions,
+    and ``selected_records`` the protocol-to-checkpoint mapping. Read predictions
+    from ``output`` and register generated figures in ``figures``.
+    """
     y = arrays["y"]
     for protocol, records in selected_records.items():
         records = [record for record in records if record["dataset"] == dataset]
@@ -532,6 +602,11 @@ def _partitions(output, dataset, arrays, embedding, selected_records, figures):
 
 
 def _runtime(output, records, figures):
+    """Plot eligible search timings and measured TANGO stage breakdowns.
+
+    Group completed ``records`` by dataset and recorded environment. Store
+    plots under ``output``, update the ``figures`` inventory, and return None.
+    """
     actual = [r for r in records if r.get("stage") == "search" and r.get("status") == "completed"
               and r.get("runtime_comparable", True)]
     groups = defaultdict(list)
@@ -750,6 +825,12 @@ def generate_artifacts(output):
 
 
 def _summary(output, manifest, records, selected, repeated, completion, figures, counts, class_observations):
+    """Write the EXP06 summary Markdown to ``output`` and return None.
+
+    Use the ``manifest`` and ``records`` for run context, ``selected`` and
+    ``repeated`` for results, and ``completion`` and ``counts`` for execution
+    coverage. Include ``class_observations`` and reference the saved ``figures``.
+    """
     mode = manifest.get("mode", "unknown")
     complete = bool(_read(output / "selections.json", {}).get("complete_search", False))
     full_complete = (mode == "full" and complete and counts.get("repeat_pending", 0) == 0

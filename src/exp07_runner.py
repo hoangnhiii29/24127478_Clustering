@@ -102,10 +102,15 @@ def validate_config(config):
 
 
 def _read(path):
+    """Read and return the JSON metadata stored at `path`."""
     return json.loads(Path(path).read_text(encoding="utf-8"))
 
 
 def _write_record(output, record):
+    """Update the checksum of ``record`` and save it under ``output/checkpoints``.
+
+    The file name comes from the configuration ID. This write returns None.
+    """
     record["record_checksum"] = stable_digest(
         {k: v for k, v in record.items() if k != "record_checksum"})
     save_json(output / "checkpoints" / (record["config_id"] + ".json"), record)
@@ -134,6 +139,10 @@ def checkpoint_valid(record, output, expected):
 
 
 def _save_arrays(path, labels):
+    """Atomically write the numeric ``labels`` array to ``path`` and return None.
+
+    Use a temporary NumPy file and disable pickle serialization.
+    """
     path.parent.mkdir(parents=True, exist_ok=True)
     temporary = path.with_suffix(".npy.tmp")
     with temporary.open("wb") as stream:
@@ -175,7 +184,14 @@ def _our_worker(request_path):
 
 
 def run_ours(X, k, n_clusters, seed, output, threads=1, timeout=600, max_memory_gb=2):
-    """Bound an independent fit by a timeout, excluding worker startup from timing."""
+    """Run an independent TANGO fit in a worker and return its results.
+
+    ``X`` is the feature matrix, ``k`` the neighborhood size, ``n_clusters``
+    the target count, and ``seed`` the random seed. Use ``output`` for
+    temporary files. ``threads``, ``timeout`` in seconds, and ``max_memory_gb``
+    bound the worker. The result contains labels, fit metadata and timing
+    that excludes worker startup, and worker diagnostics.
+    """
     from .official_tango_adapter import THREAD_VARIABLES, _terminate_process_tree
     with tempfile.TemporaryDirectory(prefix="our_io_", dir=output) as temporary:
         folder = Path(temporary)

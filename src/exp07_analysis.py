@@ -78,10 +78,16 @@ def clustering_agreement(official_labels, our_labels, *, official_fingerprint,
 
 
 def _slug(value):
+    """Return a file-name component by replacing unsupported characters in ``value``."""
     return re.sub(r"[^a-zA-Z0-9_-]+", "_", str(value)).strip("_")
 
 
 def _prediction(record, output):
+    """Read prediction labels and optional sample IDs for ``record`` under ``output``.
+
+    Return ``(labels, sample_ids)``. Legacy .npy artifacts and .npz artifacts
+    without sample IDs return None as the second item.
+    """
     relative = record.get("prediction_path", record.get("labels_path"))
     if not relative:
         raise ValueError("Completed record has no prediction_path")
@@ -97,10 +103,16 @@ def _prediction(record, output):
 
 
 def _frame(rows, columns):
+    """Convert `rows` to a DataFrame, using `columns` as the schema when empty."""
     return pd.DataFrame(rows) if rows else pd.DataFrame(columns=columns)
 
 
 def _status(items):
+    """Summarize execution states for the configuration records in ``items``.
+
+    Return completed, partial, the sorted list of outstanding states as a
+    semicolon-delimited string, or not_selected for an empty cohort.
+    """
     if not items:
         return "not_selected"
     states = {r.get("status", "pending") for r in items}
@@ -112,6 +124,11 @@ def _status(items):
 
 
 def _metric_summary(items, metric):
+    """Return the mean, sample standard deviation, and finite count for ``metric``.
+
+    Use only completed configuration records in ``items``. Undefined statistics
+    are NaN so missing observations remain visible.
+    """
     values = [float(row[metric]) for row in items if row.get("status") == "completed"
               and row.get(metric) is not None and math.isfinite(float(row[metric]))]
     return {"mean": float(np.mean(values)) if values else np.nan,
@@ -120,6 +137,11 @@ def _metric_summary(items, metric):
 
 
 def _runtime_summary(items):
+    """Return the median, quartiles, and count of positive finite run times.
+
+    Use completed configuration records in ``items``. Empty cohorts have NaN
+    quartiles and median.
+    """
     values = [float(row["runtime_seconds"]) for row in items if row.get("status") == "completed"
               and row.get("runtime_seconds") is not None and float(row["runtime_seconds"]) > 0
               and math.isfinite(float(row["runtime_seconds"]))]
@@ -130,6 +152,12 @@ def _runtime_summary(items):
 
 
 def _runtime_eligibility(official, ours):
+    """Check whether the timing cohorts ``official`` and ``ours`` are comparable.
+
+    Require verified eligibility, matching seeds and clustering configurations,
+    and the same recorded input, environment, timing boundary, and thread
+    configuration. Return ``(eligible, reason)``.
+    """
     if not official or not ours:
         return False, "one or both implementations lack completed timing observations"
     if not all(row.get("runtime_eligible") is True for row in official + ours):

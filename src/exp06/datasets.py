@@ -68,6 +68,13 @@ def _fingerprint(X, y):
 
 
 def _finish(name, X, y, ids, source_hashes, source_details, feature_names):
+    """Validate the full ``name`` dataset and construct its DatasetData record.
+
+    ``X`` and ``y`` are the original features and labels, ``ids`` identify rows,
+    and ``feature_names`` label columns. Include ``source_hashes`` and
+    ``source_details`` in the returned metadata. Arrays are read-only and
+    retain the original feature values and row order.
+    """
     X, y = np.asarray(X, dtype=np.float64), np.asarray(y, dtype=np.int64)
     expected_shape = (178, 13) if name == "wine" else (5620, 64)
     if X.shape != expected_shape or y.shape != (expected_shape[0],):
@@ -127,6 +134,10 @@ def _parse_optdigits(raw_by_split):
 
 
 def _read_archive(content):
+    """Read Optdigits ZIP bytes from ``content`` and return the tra/tes file bytes.
+
+    Require exactly one member for each split, without extracting to disk.
+    """
     try:
         with zipfile.ZipFile(io.BytesIO(content)) as archive:
             raw = {}

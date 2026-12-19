@@ -26,6 +26,7 @@ def tracking_digest(value):
 
 
 def _token(value):
+    """Normalize `value` to a nonempty run-name component and return it."""
     token = re.sub(r"[^A-Za-z0-9.-]+", "-", str(value)).strip("-.")
     if not token:
         raise ValueError("Empty tracking name component")
@@ -41,6 +42,7 @@ class TrackingMetadata:
     job_type: str
 
     def init_kwargs(self):
+        """Return this run's name, group, job type, and list of tags for W&B initialization."""
         return {**asdict(self), "tags": list(self.tags)}
 
 
@@ -130,6 +132,7 @@ def tracking_metadata(experiment, scope, *, record=None, stage=None, identity=No
 
 
 def historical_review():
+    """Return whether the environment has selected the read-only historical review workflow."""
     return os.environ.get("TANGO_WORKFLOW_MODE") == "historical_review"
 
 
@@ -164,6 +167,11 @@ class TrackingLedger:
     is retained for recovery, never automatically duplicated or overwritten.
     """
     def __init__(self, output):
+        """Load the tracking ledger for the run directory ``output``.
+
+        If absent, initialize an empty ledger in memory. Reject an unrecognized
+        schema. The constructor returns None.
+        """
         self.path = Path(output) / "tracking_ledger.json"
         self.data = (json.loads(self.path.read_text(encoding="utf-8")) if self.path.is_file()
                      else {"schema": TRACKING_SCHEMA, "units": {}, "events": []})
@@ -171,6 +179,11 @@ class TrackingLedger:
             raise ValueError("Unknown tracking ledger schema")
 
     def _save(self, key, state, **details):
+        """Store ``state`` and additional ``details`` for observation ``key``.
+
+        Append a timestamped event and atomically replace the ledger file.
+        This method returns None and rejects writes in historical review.
+        """
         if historical_review():
             raise ValueError("Historical review cannot write tracking records")
         self.data["units"].setdefault(key, {}).update(state=state, **details)
@@ -182,6 +195,13 @@ class TrackingLedger:
         os.replace(temporary, self.path)
 
     def options(self, key, project, entity, metadata):
+        """Resolve W&B initialization options for observation ``key``.
+
+        Validate ``project`` and ``entity`` against the saved destination. Return
+        None for a completed observation, initialization options for the saved
+        online run, or new options from ``metadata``. A known unfinished offline
+        run requires manual recovery.
+        """
         if historical_review():
             raise ValueError("Historical review cannot initialize W&B")
         tracking_destination(project, entity, self.data["units"].values())
@@ -199,17 +219,25 @@ class TrackingLedger:
         return metadata.init_kwargs()
 
     def destination(self, project, entity):
+        """Return the effective `(project, entity)` pair using any destination already recorded."""
         return tracking_destination(project, entity, self.data["units"].values())
 
     def initialized(self, key, run, mode):
+        """Record the W&B ``run`` that was created for observation ``key``.
+
+        Use ``mode`` as the fallback when resolving the SDK's actual mode. Save
+        the run ID and directory, plus the URL for an online run. Return None.
+        """
         actual = run_mode(run, mode)
         self._save(key, "initialized", id=run.id, mode=actual, directory=str(run.dir),
                    url=run.url if actual == "online" else None)
 
     def complete(self, key, receipt):
+        """Mark observation `key` completed, save its tracking `receipt`, and return None."""
         self._save(key, "completed", receipt=receipt)
 
     def receipt(self, key):
+        """Return the saved receipt for observation `key`, or None if incomplete or absent."""
         entry = self.data["units"].get(key, {})
         return entry.get("receipt") if entry.get("state") == "completed" else None
 

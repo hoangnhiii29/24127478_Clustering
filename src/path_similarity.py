@@ -37,6 +37,10 @@ class DisjointSetUnion:
     """
 
     def __init__(self, n):
+        """Initialize ``n`` singleton vertices and their parent, size, and member tables.
+
+        ``n`` must be a positive integer. This constructor returns None.
+        """
         n = validate_integer(n, "n")
         self.parent = np.arange(n, dtype=np.intp)
         self.size = np.ones(n, dtype=np.intp)

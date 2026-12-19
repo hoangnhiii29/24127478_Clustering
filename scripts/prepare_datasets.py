@@ -176,6 +176,11 @@ def ensure_datasets(root=ROOT, *, datasets=None):
 
 
 def main():
+    """Prepare the author-provided datasets requested on the command line.
+
+    If the process arguments omit a dataset list, prepare all registered assets.
+    The entry point returns None.
+    """
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--datasets", nargs="+", help="Prepare only these registered dataset names")
     args = parser.parse_args()

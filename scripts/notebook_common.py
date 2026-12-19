@@ -19,6 +19,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def environment_cells():
+    """Return the shared setup cells used by the notebook builders."""
     from scripts.notebook_setup_code import environment_cells as shared_setup
     return shared_setup()
 

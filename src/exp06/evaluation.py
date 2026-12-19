@@ -82,11 +82,13 @@ def external_metrics(y_true, labels):
 
 
 def _finite(row, key):
+    """Return whether the field `key` in `row` contains a finite numeric value."""
     value = row.get(key)
     return isinstance(value, (int, float, np.number)) and math.isfinite(value)
 
 
 def _order(row):
+    """Return the documented order and configuration ID from `row` as a tie-break key."""
     return (row.get("order", row.get("configuration_order", 0)), str(row.get("config_id", "")))
 
 

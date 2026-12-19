@@ -75,6 +75,10 @@ def point_edges(arrays):
 
 
 def _save(fig, directory, name, caption):
+    """Write and close ``fig`` under ``directory`` as PNG and PDF.
+
+    ``name`` sets the file stem and ``caption`` sets the title. Return None.
+    """
     fig.suptitle(caption,fontsize=11)
     fig.tight_layout()
     fig.savefig(directory / f"{name}.png",dpi=220,bbox_inches="tight")
@@ -83,6 +87,11 @@ def _save(fig, directory, name, caption):
 
 
 def _scatter(ax, arrays, field="y", title=""):
+    """Plot two-dimensional features from ``arrays`` on ``ax`` and return None.
+
+    Color the points by ``field`` and label the panel with ``title``. When the
+    label array is missing, show a message directing readers to the run status.
+    """
     labels = arrays.get(field)
     if labels is None:
         ax.text(.5,.5,"No final labels: see run status",ha="center",transform=ax.transAxes)
@@ -94,6 +103,12 @@ def _scatter(ax, arrays, field="y", title=""):
 
 
 def _curves(records, family, parameter, directory, name):
+    """Write the ablation sensitivity plot for ``parameter`` within ``family``.
+
+    Use completed ``records`` to summarize scores over dataset realizations
+    for each variant, k, and compatible setting. Save under ``directory`` with
+    file stem ``name`` and return None.
+    """
     selected = [r for r in records if r["family"] == family]
     fig,axes = plt.subplots(1,3,figsize=(13,3.8))
     for ax,metric in zip(axes,("ARI","NMI","ACC")):
@@ -279,7 +294,12 @@ def generate_figures(output,study,records):
 
 
 def generate_artifacts(output,records,manifest):
-    """Write all requested summaries and separate feasibility from valid scores."""
+    """Write EXP05 result tables, plots, and reports below ``output``.
+
+    Aggregate configuration ``records`` by study. Use the ``manifest`` for
+    protocol metadata and the bootstrap seed. Report feasibility separately
+    from metrics for successful runs. Return None.
+    """
     output = Path(output)
     for study in sorted({r["experiment"] for r in records}):
         rows = [r for r in records if r["experiment"] == study]
@@ -336,7 +356,12 @@ evidence-based RQ conclusions and limitations after final execution.
 
 
 def load_bundle(output,study="EXP05A", *, historical_source=None):
-    """Load verified artifacts for notebooks, returning explicit integrity errors."""
+    """Load and validate the selected EXP05 ``study`` under ``output``.
+
+    Use ``historical_source`` when reviewing a saved producer tree. Return
+    a mapping with the manifest, records, summary and statistics tables, and
+    a list of validation errors.
+    """
     output = Path(output)
     bundle = {"manifest":{},"records":[],"summary":pd.DataFrame(),
               "statistics":pd.DataFrame(),"errors":[]}

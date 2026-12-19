@@ -9,6 +9,12 @@ from src.portable_paths import artifact_path
 
 
 def prepare(output):
+    """Restore the trusted producer source for the run directory ``output``.
+
+    Read each recorded source file from the manifest's independently anchored
+    local Git revision and verify it before writing. Return the path of the
+    verified producer snapshot.
+    """
     manifest_path = Path(output).resolve() / "manifest.json"
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
     registry = json.loads((ROOT / "references/historical_runs.json").read_text(encoding="utf-8"))

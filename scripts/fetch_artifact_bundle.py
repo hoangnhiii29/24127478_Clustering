@@ -18,6 +18,11 @@ from src.portable_paths import artifact_path
 
 
 def extract_verified(archive, expected_sha256, destination):
+    """Verify the ZIP or TAR ``archive`` against ``expected_sha256`` and extract it.
+
+    ``destination`` must be a new path. Reject unsafe paths and unsupported
+    archive members before writing. Return the destination as a Path.
+    """
     archive, destination = Path(archive), Path(destination)
     if not re.fullmatch(r"[0-9a-f]{64}", expected_sha256):
         raise ValueError("Require an independently published SHA256")
@@ -61,6 +66,11 @@ def extract_verified(archive, expected_sha256, destination):
 
 
 def main():
+    """Download the HTTPS URL supplied on the CLI and verify and extract the bundle.
+
+    Read the expected hash and destination from the process arguments. Print
+    the extracted directory and return None.
+    """
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--url", required=True); parser.add_argument("--sha256", required=True)
     parser.add_argument("--destination", required=True)

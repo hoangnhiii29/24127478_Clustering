@@ -161,7 +161,12 @@ def valid_record(record, base):
 
 
 def validate_run(output, check_current_source=True, *, historical_source=None):
-    """Verify source identity, checkpoint outputs, datasets and generated artifacts."""
+    """Verify the recorded source, checkpoints, datasets, and artifacts at ``output``.
+
+    ``check_current_source`` enables source matching against the current tree.
+    When ``historical_source`` is supplied, verify against the recorded producer
+    instead. Return a validation mapping with validity, errors, and checked counts.
+    """
     output = Path(output)
     if historical_source is not None:
         from .provenance import review_run
@@ -223,6 +228,12 @@ class WandbTracker:
     """Optional W&B logging; local checkpoints remain the source of truth."""
 
     def __init__(self, mode, project=None, entity=None, *, scope=None, stage=None):
+        """Configure tracking for a single experiment runner and return None.
+
+        ``mode`` selects tracking behavior and ``project`` and ``entity`` select the
+        destination. Online mode requires a project. ``scope`` and ``stage`` supply
+        the scientific scope and benchmark stage for run metadata.
+        """
         self.mode, self.project, self.entity = mode, project, entity
         self.scope, self.stage = scope, stage
         if mode == "online" and not project:

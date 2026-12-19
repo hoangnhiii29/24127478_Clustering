@@ -361,6 +361,7 @@ def _exp06_record_bindings(output, inventory):
 
 
 def _is_sha256(value):
+    """Return whether `value` is a lowercase 64-digit hexadecimal SHA-256 string."""
     return isinstance(value, str) and len(value) == 64 and all(c in "0123456789abcdef" for c in value)
 
 

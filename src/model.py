@@ -157,6 +157,14 @@ class TANGO(ClusterMixin, BaseEstimator):
     def __init__(self, k=20, n_clusters=2, random_state=42, max_memory_gb=2.0,
                  *, dependency_weighting="rank", density_weighted_path_similarity=True,
                  aggregation_normalization="none"):
+        """Store the estimator settings for validation and use during fitting.
+
+        ``k`` is the neighbor count, ``n_clusters`` the target cluster count, and
+        ``random_state`` the spectral aggregation seed. ``max_memory_gb`` limits the
+        dense affinity workspace. The three keyword-only options control dependency
+        weights, endpoint density weighting, and affinity normalization as documented
+        on the class. The constructor returns None.
+        """
         self.k = k
         self.n_clusters = n_clusters
         self.random_state = random_state

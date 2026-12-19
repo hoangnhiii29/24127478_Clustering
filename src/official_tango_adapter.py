@@ -33,6 +33,10 @@ class OfficialExecutionError(RuntimeError):
     """A failed isolated call, with captured diagnostics for its failed record."""
 
     def __init__(self, message, *, diagnostics=None):
+        """Attach ``message`` and optional worker ``diagnostics`` to the exception.
+
+        Missing diagnostics become an empty mapping. The constructor returns None.
+        """
         super().__init__(message)
         self.diagnostics = diagnostics or {}
 

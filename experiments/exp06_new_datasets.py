@@ -53,10 +53,15 @@ def computation_version():
 
 
 def _read(path):
+    """Return the JSON data stored at `path`."""
     return json.loads(Path(path).read_text(encoding="utf-8"))
 
 
 def _save_record(output, record):
+    """Update the checksum in ``record`` and save the configuration under ``output``.
+
+    The configuration ID determines the file name. Return None.
+    """
     payload = {k: v for k, v in record.items() if k != "record_checksum"}
     record["record_checksum"] = stable_digest(payload)
     save_json(output / "configurations" / f"{record['config_id']}.json", record)
@@ -73,12 +78,19 @@ def _npz(path, **arrays):
 
 
 def _values(value):
+    """Return `value` as grid values, expanding an inclusive range specification when supplied."""
     return value if isinstance(value, list) else list(range(
         value["start"], value["stop_inclusive"] + 1, value["step"]))
 
 
 def build_plan(config, mode, datasets, version):
-    """Freeze grids from features only, before either selector sees labels."""
+    """Build and return the ordered EXP06 search configurations.
+
+    Read the grid for ``mode`` from ``config``. ``datasets`` maps names to
+    dataset records, scaled features, and evaluation indices. DBSCAN uses
+    feature distances to compute epsilon. ``version`` supplies the producer
+    fingerprint used in each configuration's ID.
+    """
     grid = config[mode]
     plan = []
     for name, (data, X, _) in datasets.items():
@@ -112,7 +124,12 @@ def build_plan(config, mode, datasets, version):
 
 
 def fit_candidate(X, algorithm, parameters, seed, n_clusters):
-    """Run an estimator on features only; return labels and fitted TANGO if any."""
+    """Fit ``algorithm`` on the feature matrix ``X`` with the supplied ``parameters``.
+
+    ``seed`` controls the random generators. ``n_clusters`` is the target
+    count for algorithms that require it. Return ``(labels, model)``, with a
+    fitted TANGO estimator only when TANGO was selected and None otherwise.
+    """
     random.seed(seed)
     np.random.seed(seed)
     model = None
@@ -136,7 +153,11 @@ def fit_candidate(X, algorithm, parameters, seed, n_clusters):
 
 
 def tango_diagnostics(model):
-    """Summarize observed graphs without retaining every dense affinity."""
+    """Summarize dependency, mode, and affinity statistics from fitted TANGO ``model``.
+
+    Return a mapping of counts, compression and connectivity measures, and
+    summaries of density and typicality.
+    """
     n, q = model.n_samples_, model.n_modes_
     original = int(np.sum(model.leaders_ >= 0))
     retained = int(np.sum(model.parents_ >= 0))
@@ -162,6 +183,13 @@ def tango_diagnostics(model):
 
 
 def _execute(entry, data, X, indices, output, environment_id, min_coverage):
+    """Fit one configuration ``entry`` on scaled features ``X`` from ``data``.
+
+    ``indices`` select samples for silhouette evaluation and ``min_coverage``
+    sets the required non-noise coverage. Use ``output`` for artifacts and
+    record ``environment_id`` with the timing. Return the saved checkpoint
+    record, including scores or failure details.
+    """
     record = {**entry, "status": "failed", "environment_id": environment_id,
               "execution_timestamp": utc_now(), "warnings": [], "metrics": {},
               "internal": {}, "diagnostics": {}, "stage_timings": {}, "output_hashes": {}}
@@ -212,6 +240,10 @@ def _execute(entry, data, X, indices, output, environment_id, min_coverage):
 
 
 def _records(output, plan):
+    """Read checkpoints under ``output`` for configuration IDs in ``plan``.
+
+    Return a mapping keyed by configuration ID, omitting missing files.
+    """
     return {e["config_id"]: _read(output / "configurations" / f"{e['config_id']}.json")
             for e in plan if (output / "configurations" / f"{e['config_id']}.json").is_file()}
 
@@ -293,6 +325,12 @@ def _select_and_score(output, manifest, data_map):
 
 
 def _repeat_plan(manifest, selection):
+    """Add missing repeat seeds for selected stochastic configurations.
+
+    Use the Protocol A and B choices in ``selection`` and append repeats to
+    ``manifest`` in place. The search run supplies its own seed observation,
+    and existing repeat IDs are preserved. Return None.
+    """
     existing = {e["config_id"] for e in manifest["plan"]}
     search = {e["config_id"]: e for e in manifest["plan"] if e["stage"] == "search"}
     for selected_id in sorted(set(v for p in ("A", "B") for v in selection[p].values() if v)):
@@ -467,6 +505,11 @@ def run_experiment(mode="smoke", output=None, datasets=("wine", "optdigits"),
             save_json(manifest_path, manifest)
             attempts = 0
             def execute_plan(stage):
+                """Run eligible configurations for ``stage`` and return None.
+
+                Apply the run's filters, retry policy, and remaining attempt
+                budget. Score completed repeat predictions against ground truth.
+                """
                 nonlocal attempts
                 for entry in list(manifest["plan"]):
                     if entry["stage"] != stage or entry["dataset"] not in datasets or entry["algorithm"] not in algorithms:
@@ -510,6 +553,10 @@ def run_experiment(mode="smoke", output=None, datasets=("wine", "optdigits"),
 
 
 def main():
+    """Parse EXP06 CLI options, call the runner, and print a compact JSON summary.
+
+    Read arguments from the process. The entry point returns None.
+    """
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--mode", choices=("smoke", "full", "load_results"), default="smoke")
     parser.add_argument("--output", type=Path)
