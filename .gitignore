@@ -67,6 +67,8 @@ _data_cache/
 /.codex/
 /.agents/
 /.aws/
+/AGENTS.md
+/PARAMETER_PROVENANCE_AUDIT.md
 .DS_Store
 Thumbs.db
 Desktop.ini
@@ -111,24 +113,16 @@ Desktop.ini
 # Internal verification archive
 /.verification_archive/
 
-# Preserve historical reports locally; publish only the selected data/index.
+# Keep historical review metadata local and publish selected experiment evidence.
 /reports/*
 !/reports/paper_fidelity_verification/
 /reports/paper_fidelity_verification/*
 !/reports/paper_fidelity_verification/NUMERICAL_COMPARISON.csv
 !/reports/release_preparation/
 /reports/release_preparation/*
-!/reports/release_preparation/ARTIFACT_BUNDLE_INDEX.json
 !/reports/release_preparation/bundle_inventories/
 /reports/release_preparation/bundle_inventories/*
-!/reports/release_preparation/bundle_inventories/exp01_full.json
-!/reports/release_preparation/bundle_inventories/exp02_grid.json
-!/reports/release_preparation/bundle_inventories/exp02_reported.json
-!/reports/release_preparation/bundle_inventories/exp03_full.json
-!/reports/release_preparation/bundle_inventories/exp04_full.json
 !/reports/release_preparation/bundle_inventories/exp05_core.json
-!/reports/release_preparation/bundle_inventories/exp05_extended.json
-!/reports/release_preparation/bundle_inventories/exp06_full.json
 
 # Local-only legacy documents, harnesses and their tests; retain original paths.
 /docs/continuation_status.md
@@ -178,3 +172,4 @@ Desktop.ini
 
 # Local environment logs only; scientific logs are covered by local output roots.
 /.venv/**/*.log
+/audits/

@@ -48,7 +48,7 @@ Resume is enabled by default; completed/invalid records are retained, failed rec
 
 ## Historical review
 
-Use `exp06_full` from the [bundle index](../reports/release_preparation/ARTIFACT_BUNDLE_INDEX.json), verify/extract it into a new root, and use its exact producer tree. Current-source CLI `--mode load_results --output ACTUAL_EXTRACTED_RUN` is read-only: no fitting, lock, rendering or tracking mutation. Notebook review uses `TANGO_WORKFLOW_MODE=historical_review`, `TANGO_EXP06_MODE=load_results`, explicit `TANGO_EXP06_OUTPUT_DIR` and `TANGO_HISTORICAL_SOURCE`.
+Use `exp06_full` from the local bundle index `reports/release_preparation/ARTIFACT_BUNDLE_INDEX.json`, verify/extract it into a new root, and use its exact producer tree. Current-source CLI `--mode load_results --output ACTUAL_EXTRACTED_RUN` is read-only: no fitting, lock, rendering or tracking mutation. Notebook review uses `TANGO_WORKFLOW_MODE=historical_review`, `TANGO_EXP06_MODE=load_results`, explicit `TANGO_EXP06_OUTPUT_DIR` and `TANGO_HISTORICAL_SOURCE`.
 
 Strict validation binds 474 records through manifest-hashed CSV record checksums and 448 prediction hashes, plus dataset/config/selection/derived identities. Self-checksums alone are insufficient. Historical internal Silhouettes retain their original evidence scope; external rescoring does not prove the entire historical chronology.
 

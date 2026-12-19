@@ -2,7 +2,7 @@
 
 An independent Python implementation of **TANGO: Clustering with Typicality-Aware Nonlocal Mode-Seeking and Graph-Cut Optimization** for the Clustering and Applications project. The implementation follows the equations and pseudocode in the [original paper](paper/TANGO.pdf) and uses NumPy, SciPy, and scikit-learn. EXP07 calls the authors' reference implementation in a separate subprocess for comparison.
 
-The instructor approved **Jupyter Notebook and Google Colab** for this project. Shared modules live in `src/` and experiment runners in `experiments/`. W&B can record runs offline when authentication is unavailable. [Platform requirements](AGENTS.md)
+The instructor approved **Jupyter Notebook and Google Colab** for this project. Shared modules live in `src/` and experiment runners in `experiments/`. W&B can record runs offline when authentication is unavailable.
 
 ## Submission
 
@@ -103,7 +103,9 @@ EXP05 generates datasets from the frozen configurations. EXP06 uses Wine (178 ×
 
 The submission exports contain the original tables, figures, and a source map with SHA256 checksums. [Selected results](results/submission/README.md)
 
-The eight reproducibility bundle entries list paths, contents, and SHA256 checksums. Public `download_url` fields are pending. Historical review requires the matching archives on local storage or Drive. [Bundle index](reports/release_preparation/ARTIFACT_BUNDLE_INDEX.json)
+Browse the saved experiment outputs in the [Google Drive results folder](https://drive.google.com/drive/folders/1ezPPrV9674skq7ydnAgbocoNUDWpKb3J?usp=sharing).
+
+Historical review requires the local bundle index and matching archives. [Colab setup guide](docs/google_colab_setup_guide.md)
 
 ## Testing
 

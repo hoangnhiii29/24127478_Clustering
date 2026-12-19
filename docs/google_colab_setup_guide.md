@@ -137,7 +137,7 @@ publication.
 | 00 debug | No bundle |
 
 Cell C verifies the archive checksum before extraction, checks the manifest
-anchor in the [bundle index](../reports/release_preparation/ARTIFACT_BUNDLE_INDEX.json),
+anchor in the local bundle index `reports/release_preparation/ARTIFACT_BUNDLE_INDEX.json`,
 and validates the producer, configuration, data, and artifacts. Existing
 extractions are checked in place. The review reads producer source for
 provenance, while execution imports the current checkout. Select the full

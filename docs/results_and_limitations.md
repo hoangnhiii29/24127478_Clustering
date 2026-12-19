@@ -27,8 +27,7 @@ The assignment allows a core reproduction scope.
 The [public tables and figures](../results/submission/README.md) are byte-exact
 copies from selected runs. The [source map](../results/submission/source_map.json)
 records original paths, SHA256 checksums, manifests, and producer fingerprints.
-The export date applies to packaging. Use the [full bundles](../reports/release_preparation/ARTIFACT_BUNDLE_INDEX.json)
-to review records and predictions. The [numerical comparison](../reports/paper_fidelity_verification/NUMERICAL_COMPARISON.csv)
+The export date applies to packaging. The local bundle index `reports/release_preparation/ARTIFACT_BUNDLE_INDEX.json` lists the full bundles for reviewing records and predictions. The [numerical comparison](../reports/paper_fidelity_verification/NUMERICAL_COMPARISON.csv)
 contains 387 rows.
 
 ## Provenance and execution evidence

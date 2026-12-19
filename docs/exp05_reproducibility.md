@@ -208,7 +208,7 @@ Source fingerprints include numerical `src` and runner modules plus numerical
 package versions. The Windows I/O launcher, documentation and notebook/export
 scripts are separate non-numerical assets. Old development smoke directories
 retain their original fingerprints; only `smoke_verified` is final-source smoke.
-Raw run directories remain ignored; selected [submission tables/figures](../results/submission/README.md) and the [bundle index](../reports/release_preparation/ARTIFACT_BUNDLE_INDEX.json) are public source assets. Complete bundles still require publication. No prior EXP01–EXP04 output was replaced.
+Git tracks the selected submission tables and figures. The historical review bundle index is stored locally at `reports/release_preparation/ARTIFACT_BUNDLE_INDEX.json`. Complete bundles still require publication. No prior EXP01–EXP04 output was replaced. [Selected results](../results/submission/README.md)
 
 The existing tracking convention is project `tango-reproduction`; no verified
 account/entity was configured. Delivered W&B data are offline and **not synced**.

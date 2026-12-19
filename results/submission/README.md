@@ -3,7 +3,7 @@
 These tables and figures preserve the original bytes from historical runs. PNG files are for GitHub previews, and PDF files are for the report.
 
 The [source map](source_map.json) lists original paths, SHA256 checksums, manifest hashes, and producer fingerprints.
-Use the [complete bundle index](../../reports/release_preparation/ARTIFACT_BUNDLE_INDEX.json) to locate records and predictions in the full artifacts. Public bundle URLs are pending. [Scope and limitations](../../docs/results_and_limitations.md)
+The local bundle index `reports/release_preparation/ARTIFACT_BUNDLE_INDEX.json` lists the full artifacts containing records and predictions. [Scope and limitations](../../docs/results_and_limitations.md)
 
 | Scope | Selected files | Size |
 |---|---:|---:|
