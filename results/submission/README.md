@@ -1,9 +1,8 @@
-# Selected submission results
+# Historical Exports
 
-These tables and figures preserve the original bytes from historical runs. PNG files are for GitHub previews, and PDF files are for the report.
+These tables and figures preserve the original bytes from historical runs. The report's numerical results and configuration IDs can be checked against the [Official Frozen Evidence](official/README.md).
 
-The [source map](source_map.json) lists original paths, SHA256 checksums, manifest hashes, and producer fingerprints.
-The local bundle index `reports/release_preparation/ARTIFACT_BUNDLE_INDEX.json` lists the full artifacts containing records and predictions. [Scope and limitations](../../docs/results_and_limitations.md)
+The [source map](source_map.json) lists original paths, SHA-256 checksums, manifest hashes, and producer fingerprints.
 
 | Scope | Selected files | Size |
 |---|---:|---:|
@@ -16,4 +15,4 @@ The local bundle index `reports/release_preparation/ARTIFACT_BUNDLE_INDEX.json` 
 | [exp05_extended](exp05_extended/) | 10 | 0.60 MiB |
 | [exp06_full](exp06_full/) | 35 | 2.14 MiB |
 
-References, metrics, error statuses, seeds, and configurations are reproduced as recorded. The complete bundles and local originals retain raw configurations, arrays, predictions, detailed diagnostics, and all supplementary figures. The source map was created while organizing the repository. It documents provenance after execution.
+References, metrics, error statuses, seeds, and configurations are reproduced as recorded. The source map documents provenance after execution. The current campaign's saved outputs are organized by run in Google Drive. [Google Drive run outputs](https://drive.google.com/drive/folders/1ezPPrV9674skq7ydnAgbocoNUDWpKb3J?usp=sharing)

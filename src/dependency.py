@@ -98,13 +98,35 @@ def build_dependency(A, rho):
 def dependency_weights(A, leaders, ranks, strategy="rank"):
     """Weight a fixed initial forest without changing leaders or density.
 
-    ``rank`` is Equation (6). The remaining strategies are EXP05 controls:
-    ``similarity`` divides edge similarities by the global off-diagonal maximum
-    of A; ``uniform_matched`` uses the mean rank weight on this forest;
-    ``uniform`` removes attenuation; ``similarity_scale_matched`` maps edge
-    similarity monotonically to the observed rank-weight range. If every edge
-    similarity is tied, the latter uses the mean rank weight. No labels enter
-    any transformation. Roots retain zero weights, including an empty forest.
+    Parameters
+    ----------
+    A : scipy sparse matrix of shape (n_samples, n_samples)
+        Nonempty, real similarity graph with finite nonnegative entries, zero
+        diagonal, and symmetry within an absolute tolerance of ``1e-12``.
+    leaders : integer array-like of shape (n_samples,)
+        Parent indices in the fixed forest, with ``-1`` for roots. Each nonroot
+        must point to another sample with positive similarity in ``A``.
+    ranks : integer array-like of shape (n_samples,)
+        One-based ranks of leaders among positive-similarity neighbors, with
+        zero for roots.
+    strategy : str, default="rank"
+        Accepted strategies are ``rank``, ``similarity``, ``uniform_matched``,
+        ``uniform``, and ``similarity_scale_matched``. ``rank`` uses Equation
+        (6). ``similarity`` divides dependency-edge similarities by the global
+        off-diagonal maximum in ``A``. ``uniform_matched`` assigns the mean
+        rank weight on the forest. ``uniform`` assigns weight one.
+        ``similarity_scale_matched`` maps the range of dependency-edge
+        similarities to the observed rank-weight range and uses the mean
+        rank weight when all dependency-edge similarities are tied.
+    Returns
+    -------
+    ndarray of float, shape (n_samples,)
+        One outgoing dependency weight per sample. Roots retain weight zero,
+        including when the forest has no edges.
+    Raises
+    ------
+    ValueError
+        If the graph, parent indices, ranks, or strategy fail validation.
     """
     strategies = {"rank", "similarity", "uniform_matched", "uniform",
                   "similarity_scale_matched"}

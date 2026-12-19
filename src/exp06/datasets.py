@@ -27,6 +27,10 @@ OPTDIGITS_URL = (
     "https://archive.ics.uci.edu/static/public/80/"
     "optical%2Brecognition%2Bof%2Bhandwritten%2Bdigits.zip"
 )
+_OPTDIGITS_SPLIT_SHA256 = {
+    "optdigits.tra": "e1b683cc211604fe8fd8c4417e6a69f31380e0c61d4af22e93cc21e9257ffedd",
+    "optdigits.tes": "6ebb3d2fee246a4e99363262ddf8a00a3c41bee6014c373ed9d9216ba7f651b8",
+}
 SOURCE_URLS = {
     "wine": "https://archive.ics.uci.edu/dataset/109/wine",
     "optdigits": "https://archive.ics.uci.edu/dataset/80/optical+recognition+of+handwritten+digits",
@@ -151,12 +155,25 @@ def _read_archive(content):
         raise DatasetMismatch("Optdigits source is not a valid ZIP archive") from error
 
 
+def _optdigits_hashes(raw):
+    """Return the SHA-256 of each Optdigits split payload."""
+    return {f"optdigits.{split}": hashlib.sha256(content).hexdigest()
+            for split, content in raw.items()}
+
+
+def _verify_optdigits_source(hashes):
+    """Reject automatically managed split bytes that differ from the UCI source."""
+    for filename, expected in _OPTDIGITS_SPLIT_SHA256.items():
+        if hashes.get(filename) != expected:
+            raise DatasetMismatch(f"{filename} SHA256 differs from the verified UCI source")
+
+
 def load_dataset(name, cache_dir=None, manual_path=None, download=True):
     """Load raw Wine or full Optdigits, validating schema and source provenance.
 
     ``cache_dir`` may be a persistent Google Drive directory. ``manual_path``
     accepts a directory containing both Optdigits files, or the official ZIP.
-    Automatic downloads are never replaced with sklearn's 1,797-row digits.
+    Automatic downloads and caches must match the two verified UCI split hashes.
     Raises DatasetUnavailable for missing/download failures and DatasetMismatch
     for malformed assets. Wine uses sklearn's bundled UCI Wine representation.
     """
@@ -186,17 +203,21 @@ def load_dataset(name, cache_dir=None, manual_path=None, download=True):
             details = {"loader": "manual ZIP", "archive_sha256": digest_file(manual)}
         else:
             raise DatasetUnavailable(f"Manual Optdigits path does not exist: {manual}")
+        source_hashes = _optdigits_hashes(raw)
+        X, y, ids = _parse_optdigits(raw)
     elif all((folder / f"optdigits.{split}").is_file() for split in ("tra", "tes")):
         raw = {split: (folder / f"optdigits.{split}").read_bytes() for split in ("tra", "tes")}
+        source_hashes = _optdigits_hashes(raw)
         details = {"loader": "local cache", "download_url": OPTDIGITS_URL}
         cache_manifest = folder / "optdigits_source.json"
         if cache_manifest.is_file():
             import json
             saved = json.loads(cache_manifest.read_text(encoding="utf-8"))
-            for split, content in raw.items():
-                expected = saved["source_hashes"].get(f"optdigits.{split}")
-                if expected != hashlib.sha256(content).hexdigest():
-                    raise DatasetMismatch(f"Cached optdigits.{split} SHA256 differs from its download manifest")
+            for filename, checksum in source_hashes.items():
+                if saved["source_hashes"].get(filename) != checksum:
+                    raise DatasetMismatch(f"Cached {filename} SHA256 differs from its download manifest")
+        X, y, ids = _parse_optdigits(raw)
+        _verify_optdigits_source(source_hashes)
     else:
         if not download:
             raise DatasetUnavailable(f"Full Optdigits cache is absent in {folder}; enable download or set manual_path to the official ZIP/directory")
@@ -207,7 +228,9 @@ def load_dataset(name, cache_dir=None, manual_path=None, download=True):
             raw = _read_archive(content)
         except (OSError, urllib.error.URLError) as error:
             raise DatasetUnavailable(f"Could not download full Optdigits from {OPTDIGITS_URL}: {type(error).__name__}: {error}. Supply manual_path to the official ZIP or directory with both files.") from error
-        _parse_optdigits(raw)  # Never commit malformed download bytes to cache.
+        source_hashes = _optdigits_hashes(raw)
+        _verify_optdigits_source(source_hashes)
+        X, y, ids = _parse_optdigits(raw)  # Reject malformed data before caching.
         folder.mkdir(parents=True, exist_ok=True)
         import os
         for split, contents in raw.items():
@@ -218,10 +241,8 @@ def load_dataset(name, cache_dir=None, manual_path=None, download=True):
         details = {"loader": "official UCI ZIP download", "download_url": OPTDIGITS_URL,
                    "archive_sha256": hashlib.sha256(content).hexdigest()}
         save_json(folder / "optdigits_source.json", {
-            **details, "source_hashes": {f"optdigits.{split}": hashlib.sha256(raw[split]).hexdigest() for split in ("tra", "tes")}})
-    X, y, ids = _parse_optdigits(raw)
-    return _finish(name, X, y, ids,
-                   {f"optdigits.{split}": hashlib.sha256(raw[split]).hexdigest() for split in ("tra", "tes")},
+            **details, "source_hashes": source_hashes})
+    return _finish(name, X, y, ids, source_hashes,
                    {**details, "splits": {"tra": 3823, "tes": 1797}}, [f"pixel_{i}" for i in range(64)])
 
 

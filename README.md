@@ -9,8 +9,9 @@ The instructor approved **Jupyter Notebook and Google Colab** for this project. 
 **Group 53** · Nguyễn Hoàng Nhi · Student ID 24127478 · Class 24KHMT1.
 
 - [IEEE report](Report.pdf) · [Original paper](paper/TANGO.pdf)
+- [Official Frozen Evidence](results/submission/official/README.md) · [Datasets and versions](#datasets)
 - [Colab notebooks and W&B runs](#experiments) · [W&B workspace](https://forge.coreweave.com/wandb/nhnhi2436-faculty-of-it-university-of-science-vnuhcm/tango_reproduction_final/workspace)
-- The nine executed Colab notebooks are pinned to [`565238a`](https://github.com/hoangnhiii29/24127478_Clustering/tree/565238a5e076f918cb363f1ea4749ee2de1e9cdc).
+- For grading, open the **Saved Colab notebook** in the experiment table. All nine notebooks designated for grading use producer revision [`565238a`](https://github.com/hoangnhiii29/24127478_Clustering/tree/565238a5e076f918cb363f1ea4749ee2de1e9cdc).
 
 ## Work allocation
 
@@ -40,8 +41,35 @@ EXP00 illustrates the pipeline. EXP01–04 reproduce selected evaluations from t
 ### Colab and W&B verification
 
 - **Public access, checked 19 December 2026.** All nine Colab links resolved, and anonymous Drive downloads returned the expected `.ipynb` files. The W&B workspace was reachable, and the project and all 13 linked runs were readable through the anonymous W&B API. [W&B workspace](https://forge.coreweave.com/wandb/nhnhi2436-faculty-of-it-university-of-science-vnuhcm/tango_reproduction_final/workspace)
-- **Hosted Run All evidence.** The notebooks saved on 17–18 December 2026 UTC contain their final outputs. All 148 code cells have consecutive execution counts within their respective notebooks, ordered timestamps, and Colab status `ok`. The public notebook sources differ from the pinned revision only in the configuration cell. EXP02 and EXP03 continued from Drive checkpoints. Infeasible settings and unavailable adapters are recorded as outcomes of the corresponding experiment configurations. Verification applies to the saved runs listed above.
-- **Run a fresh copy.** Make a copy, select a CPU runtime, and retain the pinned `SOURCE_REF` to use the same version. Set `WORKFLOW="fresh"`, `RUN_SCOPE="smoke"`, and a new `RUN_LABEL`. For a temporary run, set `USE_DRIVE=False` and leave `OUTPUT_ROOT` blank. Then select **Runtime → Run all**. Resuming a saved run requires its original checkpoint directory. [Colab guide](docs/google_colab_setup_guide.md)
+- **Hosted Run All evidence at the producer pin.** The saved notebooks contain outputs from 17–18 December 2026 UTC. All 148 code cells have consecutive execution counts within their respective notebooks, ordered timestamps, and Colab status `ok`. Their sources match the producer pin apart from the configuration cell. The table gives each executed profile. EXP02 and EXP03 continued their full profiles from Drive checkpoints. EXP00 ran a reduced smoke profile. Verification applies to the saved profiles at that pin.
+- **Run a fresh copy.** In a copy on a new CPU runtime, keep the existing `SOURCE_REF` to test the saved notebook's source. For a notebook from the **Repository notebook** column, use the full published SHA of that file and its helpers. Set `WORKFLOW="fresh"`, `RUN_SCOPE="smoke"`, `USE_DRIVE=False`, `WANDB_MODE="disabled"` and a unique `RUN_LABEL`. Leave `OUTPUT_ROOT` blank for an isolated run under `/content/tango_runs/`. For EXP02 Grid, also set `BENCHMARK_STAGE="grid"`. Choose **Runtime → Run all**. A smoke run checks the reduced profile. Resume requires the original checkpoint directory and compatible source and environment. [Colab guide](docs/google_colab_setup_guide.md)
+
+## Repository structure
+
+These are the top-level paths tracked by Git.
+
+| Path | Purpose |
+|---|---|
+| [`.gitattributes`](.gitattributes) | Defines line-ending and binary-file handling and preserves exact file bytes for checksummed artifacts. |
+| [`.gitignore`](.gitignore) | Ignores local environments, caches, downloaded datasets, generated run outputs, and internal audit files. |
+| [`configs/`](configs/) | Stores experiment settings, including the protocol for EXP01–04, the EXP05 profiles, and the EXP06 configuration. |
+| [`data/`](data/) | Stores manifests for retrieving and verifying datasets at the pinned upstream revision. |
+| [`docs/`](docs/) | Contains algorithm notes, experiment guides, findings, and documentation for Colab, W&B, and result provenance. |
+| [`experiments/`](experiments/) | Contains Python runners for EXP01–07 and shared runner logic for configuring experiments, evaluating results, and saving outputs. |
+| [`notebooks/`](notebooks/) | Contains the nine Jupyter notebooks used to explain and run the experiments on Google Colab. |
+| [`paper/`](paper/) | Contains the original TANGO paper as `TANGO.pdf`. |
+| [`pytest.ini`](pytest.ini) | Configures pytest to discover tests in `tests/`. |
+| [`README.md`](README.md) | Serves as the submission index and explains how to install and run the project. |
+| [`references/`](references/) | Stores dataset and baseline manifests, values from the original paper, and records used to verify their provenance and compare results. |
+| [`Report.pdf`](Report.pdf) | Contains the final IEEE-format report with the method analysis, experiments, and limitations. |
+| [`reports/`](reports/) | Stores the numerical comparison CSV and the EXP05 Core artifact inventory used as supporting evidence. |
+| [`requirements.txt`](requirements.txt) | Pins dependencies for the local Windows environment, including JupyterLab and pytest. |
+| [`requirements-colab.txt`](requirements-colab.txt) | Pins the portable experiment dependencies for Colab and Linux. Colab supplies its own notebook runtime. |
+| [`requirements-exp05.txt`](requirements-exp05.txt) | Pins the portable dependency subset for EXP05 and its notebook validation. |
+| [`results/`](results/) | Stores selected submission tables and figures under `submission/`, with a source map linking them to their original runs. |
+| [`scripts/`](scripts/) | Contains project utilities for preparing datasets, building and validating notebooks, and packaging results. |
+| [`src/`](src/) | Contains the reusable TANGO implementation, baselines, evaluation metrics, and helpers imported by notebooks and runners. |
+| [`tests/`](tests/) | Contains automated tests for the algorithm, experiment runners, notebook controls, and reproducibility checks. |
 
 ## Installation and execution
 
@@ -78,7 +106,7 @@ Fresh runs default to `tango_reproduction_final` and set names, groups, tags, an
 
 To log new results to W&B, add `WANDB_API_KEY` to **Colab Secrets** and enable **Notebook access** for each notebook. Select `WANDB_PROJECT` and `WANDB_ENTITY` in cell A. Cell D authenticates and configures the runner. If the key or connection is unavailable, tracking records are saved offline. Historical review keeps tracking read-only. [W&B setup](docs/google_colab_setup_guide.md#wb-and-execution-evidence)
 
-To inspect historical results, select `WORKFLOW="historical_review"` and the corresponding bundle in cell A. EXP03 and EXP04 use their full bundles. A successful review requires the artifacts and their verification chain. Run `python -m scripts.validate_notebook_controls` for local validation. The validator saves executed notebooks, logs, HTML, and scientific outputs in a separate evidence directory.
+To inspect the report's results, start with the official evidence index. The advanced `historical_review` workflow requires separately retained verified archives, their bundle index, and their producer source. Run `python -m scripts.validate_notebook_controls` for local validation. The validator saves executed notebooks, logs, HTML, and scientific outputs in a separate evidence directory. [Official Frozen Evidence](results/submission/official/README.md)
 
 ## EXP07 — Reference implementation comparison
 
@@ -91,21 +119,32 @@ EXP07 compares the published scores and both implementations. It reports predict
 
 Smoke uses wdbc and heartEW, seed 42, and Min–Max-scaled float64 inputs. Select `--mode full` and a new output directory to compare all 16 datasets at the `k` values from Table 2. The native raw float32 mode is a separate diagnostic with different preprocessing. The linked Colab notebook records the full controlled run.
 
-## Data and artifacts
+## Datasets
 
-To retrieve the datasets EXP01–04 use from the pinned upstream data revision, run the dataset preparation script.
+The inventory links to each input's original and actual source and records the exact variant, revision, shape, size, checksum, storage and preparation. Fresh notebook runs prepare their own inputs. EXP01–04 prepare the pinned author files in `data/official/`. EXP07 prepares the needed files in its isolated cache. EXP05 generates its controls from the experiment configurations and seeds. EXP06 loads bundled Wine and downloads and unpacks full Optdigits into its run cache. [Detailed dataset inventory](references/submission_dataset_inventory.csv) · [Dataset and baseline provenance](docs/dataset_and_baseline_provenance.md)
+
+| Datasets | Version and source |
+|---|---|
+| DS1–DS4 | Authors' Fig. 4 synthetic files. The published coordinates and ground-truth labels are retained. [Pinned downloads](https://github.com/SWJTU-ML/TANGO_code/tree/8ce4d380293b29853f4e4cbb13679e8e1f6722aa/Datasets/Synthetic) |
+| wdbc, heartEW, segmentation, semeion, semeionEW, ver2, synthetic-control, waveform, CongressEW, mfeat-zer, ionosphereEW, banknote and Leukemia | Exact published benchmark variants, including the EW representations. [Pinned downloads](https://github.com/SWJTU-ML/TANGO_code/tree/8ce4d380293b29853f4e4cbb13679e8e1f6722aa/Datasets/Real-world) · [Per-file URLs and SHA-256](data/official/download_manifest.json) |
+| MNIST (AE) and Umist (AE) | Authors' 64-feature autoencoder embeddings. The inputs have 10,000 and 575 rows respectively. [Pinned downloads and SHA-256](data/official/download_manifest.json) |
+| `isolet1234.txt` | Authors' 6,238 × 617 ISOLET variant, 91.92 MiB. The author commit is `8ce4d380293b29853f4e4cbb13679e8e1f6722aa` and SHA-256 is `ede8bd357b8cc4ab7da009e5ce04444167625b8eb33afa3eacb3a5a0ceca1d88`. The UCI training file has different feature values. The author-pinned download remains the verified source while acceptance of that host is pending. [Exact download](https://raw.githubusercontent.com/SWJTU-ML/TANGO_code/8ce4d380293b29853f4e4cbb13679e8e1f6722aa/Datasets/Real-world/isolet1234.txt) · [Original ISOLET at UCI](https://archive.ics.uci.edu/dataset/54/isolet) |
+| EXP05 generated controls | Geometry, profile, and seed lists are pinned in the project configuration. Runtime generation uses those settings. [Smoke](configs/exp05_smoke.json) · [Core](configs/exp05_core.json) · [Extended](configs/exp05_extended.json) |
+| Wine and full UCI Optdigits | Wine is the 178 × 13 representation bundled with scikit-learn `1.9.1`. Optdigits has 5,620 samples and 64 features, with `.tra` followed by `.tes`. The inventory records the archive and member checksums. [Wine original](https://archive.ics.uci.edu/dataset/109/wine) · [Optdigits source](https://archive.ics.uci.edu/dataset/80/optical+recognition+of+handwritten+digits) · [Optdigits download](https://archive.ics.uci.edu/static/public/80/optical%2Brecognition%2Bof%2Bhandwritten%2Bdigits.zip) |
+
+For command-line preparation of the EXP01–04 input cache, run the same script that those notebooks call.
 
 ```powershell
 .\.venv\Scripts\python.exe -m scripts.prepare_datasets
 ```
 
-EXP05 generates datasets from the frozen configurations. EXP06 uses Wine (178 × 13) and full UCI Optdigits (5,620 × 64), pooling the `.tra` and `.tes` files. [Dataset and baseline provenance](docs/dataset_and_baseline_provenance.md) · [Dataset manifest](references/dataset_manifest.csv)
+## Official Frozen Evidence
 
-The submission exports contain the original tables, figures, and a source map with SHA256 checksums. [Selected results](results/submission/README.md)
+Start with the freeze referenced in [Report.pdf](Report.pdf), Appendix D. The index links to the scope, manifest, parameter registry and claim-to-configuration table, with SHA-256 and instructions for following records to W&B and per-run outputs. [Official evidence index](results/submission/official/README.md) · [Public Google Drive outputs by run](https://drive.google.com/drive/folders/1ezPPrV9674skq7ydnAgbocoNUDWpKb3J?usp=sharing)
 
-Browse the saved experiment outputs in the [Google Drive results folder](https://drive.google.com/drive/folders/1ezPPrV9674skq7ydnAgbocoNUDWpKb3J?usp=sharing).
+## Historical Exports
 
-Historical review requires the local bundle index and matching archives. [Colab setup guide](docs/google_colab_setup_guide.md)
+The selected historical tables and figures preserve their original run bytes. Their provenance is available through the source map. Use the official evidence index for the configuration IDs and outcomes in the final report. [Historical Exports](results/submission/README.md)
 
 ## Testing
 
@@ -117,7 +156,7 @@ $trackedTests = git ls-files 'tests/test_*.py' |
 .\.venv\Scripts\python.exe -B -m pytest -q $trackedTests
 ```
 
-For the bundle integration tests, extract **EXP06 full and EXP05 Core and Extended** with their exact producer trees at the paths in the bundle inventories.
+If you have the locally retained **EXP06 full and EXP05 Core and Extended** archives and inventories, extract them with their exact producer trees before running the historical bundle integration test.
 
 ```powershell
 .\.venv\Scripts\python.exe -B -m pytest tests/test_exp06_historical_provenance.py -q

@@ -125,9 +125,24 @@ def _validate_sub_labels(sub_labels, n):
 def aggregation_scale(A, normalization="none"):
     """Return a common label-free aggregation scale without modifying raw A.
 
-    ``none`` preserves the verified original contracted interpretation.
-    ``global_max`` uses max(1, max(A)), so inter-sub-cluster edges cannot exceed
-    unit intra-sub-cluster connectivity when normalized densities are used.
+    Parameters
+    ----------
+    A : scipy sparse matrix of shape (n_samples, n_samples)
+        Nonempty, real similarity graph with finite nonnegative entries, zero
+        diagonal, and symmetry within an absolute tolerance of ``1e-12``.
+    normalization : {"none", "global_max"}, default="none"
+        ``none`` keeps the raw similarity scale. ``global_max`` scales large
+        similarities so that density-weighted inter-sub-cluster edges are at
+        most one when densities are normalized to ``[0, 1]``.
+    Returns
+    -------
+    float
+        Divisor ``1.0`` for ``none`` or a graph without edges. Otherwise, the
+        divisor is the greater of ``1.0`` and the maximum similarity in ``A``.
+    Raises
+    ------
+    ValueError
+        If ``A`` or ``normalization`` is invalid.
     """
     if normalization not in ("none", "global_max"):
         raise ValueError("aggregation_normalization must be 'none' or 'global_max'")
@@ -137,12 +152,33 @@ def aggregation_scale(A, normalization="none"):
 
 def build_adjusted_similarity(A, rho, sub_labels, *, density_weighted=True,
                               normalization="none"):
-    """Expose sparse point-edge C, preserving original graph edge support.
+    """Build the sparse point-edge affinity C for diagnostics and reference checks.
 
-    Existing intra-sub-cluster edges are assigned one. Inter edges receive
-    A/s times endpoint densities, or A/s for NoDensity. Nonedges stay absent;
-    connected dependency trees supply all required internal unit paths.
-    This utility is intended for diagnostics and tiny reference validations.
+    Parameters
+    ----------
+    A : scipy sparse matrix of shape (n_samples, n_samples)
+        Nonempty, real similarity graph with finite nonnegative entries, zero
+        diagonal, and symmetry within an absolute tolerance of ``1e-12``.
+    rho : array-like of shape (n_samples,)
+        Finite, real, nonnegative density per sample.
+    sub_labels : integer array-like of shape (n_samples,)
+        Sub-cluster index per sample. Distinct indices must be contiguous from
+        zero.
+    density_weighted : bool, default=True
+        When true, multiply inter-sub-cluster affinities by both endpoint
+        densities. When false, use scaled similarities alone.
+    normalization : {"none", "global_max"}, default="none"
+        Mode passed to ``aggregation_scale`` to obtain the divisor ``s``.
+    Returns
+    -------
+    csr_matrix of float, shape (n_samples, n_samples)
+        Existing intra-sub-cluster edges have weight ``1.0``. Inter-sub-cluster
+        edges use ``A[i, j] / s`` with the optional density factor. Nonedges
+        remain absent and zero-weight entries are removed.
+    Raises
+    ------
+    ValueError
+        If the graph, densities, sub-cluster indices, or mode are invalid.
     """
     A = validate_similarity(A)
     rho = validate_vector(rho, "rho", A.shape[0])
